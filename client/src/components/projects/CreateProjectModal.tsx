@@ -93,7 +93,12 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     try {
       const result = await generateAI.mutateAsync({ 
         type: 'business_description', 
-        context: { segment: projectData.segment } 
+        context: { 
+          companyName: projectData.companyName,
+          segment: projectData.segment,
+          location: projectData.location,
+          siteType: selectedSiteType
+        } 
       });
       setProjectData(prev => ({ ...prev, businessDescription: result.content }));
     } catch (error) {
@@ -105,7 +110,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     try {
       const result = await generateAI.mutateAsync({ 
         type: 'site_objectives', 
-        context: { siteType: selectedSiteType, segment: projectData.segment } 
+        context: { 
+          companyName: projectData.companyName,
+          siteType: selectedSiteType, 
+          segment: projectData.segment,
+          location: projectData.location,
+          businessDescription: projectData.businessDescription
+        } 
       });
       setProjectData(prev => ({ ...prev, siteObjectives: result.content }));
     } catch (error) {

@@ -377,10 +377,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       switch (type) {
         case 'business_description':
-          generatedContent = 'Empresa especializada em oferecer soluções de qualidade para seus clientes, com atendimento personalizado e foco na excelência. Nossa equipe experiente trabalha com dedicação para superar expectativas e entregar resultados excepcionais.';
+          const { companyName, segment, location, siteType } = context || {};
+          
+          // Customize content based on segment and context
+          const segmentDescriptions = {
+            'Medicina e Saúde': `A ${companyName || 'nossa empresa'} é uma ${siteType === 'corporativo' ? 'clínica médica' : siteType === 'servicos' ? 'prestadora de serviços de saúde' : 'instituição de saúde'} localizada em ${location || 'nossa região'}, especializada em oferecer cuidados médicos de excelência com atendimento humanizado e tecnologia de ponta.`,
+            'Tecnologia': `A ${companyName || 'nossa empresa'} é uma ${siteType === 'corporativo' ? 'empresa de tecnologia' : siteType === 'servicos' ? 'prestadora de serviços tecnológicos' : 'plataforma tecnológica'} sediada em ${location || 'nossa região'}, focada em desenvolver soluções inovadoras que transformam negócios e facilitam a vida das pessoas.`,
+            'Educação': `A ${companyName || 'nossa instituição'} é uma ${siteType === 'curso_online' ? 'plataforma de ensino online' : siteType === 'corporativo' ? 'instituição educacional' : 'prestadora de serviços educacionais'} localizada em ${location || 'nossa região'}, dedicada a formar profissionais qualificados através de metodologias modernas e conteúdo atualizado.`,
+            'Advocacia e Direito': `O ${companyName || 'nosso escritório'} é um escritório de advocacia localizado em ${location || 'nossa região'}, especializado em oferecer assessoria jurídica completa com excelência técnica, ética profissional e atendimento personalizado aos nossos clientes.`,
+            'Arquitetura e Design': `A ${companyName || 'nossa empresa'} é um ${siteType === 'corporativo' ? 'escritório de arquitetura' : 'estúdio de design'} localizado em ${location || 'nossa região'}, especializado em criar projetos únicos que combinam funcionalidade, estética e sustentabilidade.`,
+            'Marketing e Publicidade': `A ${companyName || 'nossa agência'} é uma agência de marketing localizada em ${location || 'nossa região'}, especializada em estratégias digitais inovadoras que aumentam a visibilidade e resultados dos nossos clientes.`,
+            'Consultoria Empresarial': `A ${companyName || 'nossa consultoria'} é uma empresa de consultoria empresarial sediada em ${location || 'nossa região'}, focada em otimizar processos, aumentar eficiência e impulsionar o crescimento sustentável dos negócios.`,
+            'Alimentação e Gastronomia': `O ${companyName || 'nosso estabelecimento'} é um ${siteType === 'corporativo' ? 'restaurante' : 'negócio gastronômico'} localizado em ${location || 'nossa região'}, especializado em oferecer experiências culinárias únicas com ingredientes de qualidade.`,
+            'Beleza e Estética': `O ${companyName || 'nosso espaço'} é um ${siteType === 'corporativo' ? 'centro de estética' : 'salão de beleza'} localizado em ${location || 'nossa região'}, especializado em tratamentos e serviços que realçam a beleza natural de nossos clientes.`,
+            'Fitness e Esportes': `A ${companyName || 'nossa academia'} é um ${siteType === 'corporativo' ? 'centro de treinamento' : 'espaço fitness'} localizado em ${location || 'nossa região'}, dedicado a promover saúde e bem-estar através de exercícios e acompanhamento profissional.`
+          };
+          
+          generatedContent = segmentDescriptions[segment as keyof typeof segmentDescriptions] || 
+            `A ${companyName || 'nossa empresa'} é uma empresa do segmento de ${segment || 'diversos setores'} localizada em ${location || 'nossa região'}, especializada em oferecer soluções de qualidade para seus clientes, com atendimento personalizado e foco na excelência.`;
           break;
+          
         case 'site_objectives':
-          generatedContent = 'Gerar leads qualificados, aumentar a credibilidade da empresa no mercado, apresentar os serviços de forma profissional e facilitar o contato com potenciais clientes através de uma presença digital forte e confiável.';
+          const siteContext = context || {};
+          const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription } = siteContext;
+          
+          const objectiveTemplates = {
+            'corporativo': `Fortalecer a presença digital da ${company || 'empresa'}, gerar leads qualificados, aumentar a credibilidade no mercado de ${seg || 'atuação'} em ${loc || 'nossa região'} e facilitar o contato com potenciais clientes.`,
+            'servicos': `Apresentar os serviços da ${company || 'empresa'} de forma profissional, captar novos clientes interessados em ${seg || 'nossos serviços'}, demonstrar expertise e facilitar agendamentos e orçamentos.`,
+            'curso_online': `Promover os cursos e programas educacionais, captar novos alunos interessados em ${seg || 'educação'}, demonstrar a qualidade do ensino e facilitar matrículas online.`
+          };
+          
+          generatedContent = objectiveTemplates[type as keyof typeof objectiveTemplates] || 
+            `Gerar leads qualificados, aumentar a credibilidade da ${company || 'empresa'} no mercado de ${seg || 'atuação'}, apresentar os serviços de forma profissional e facilitar o contato com potenciais clientes através de uma presença digital forte e confiável.`;
           break;
         case 'briefing':
           const briefingData = {
