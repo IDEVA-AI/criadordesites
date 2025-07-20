@@ -396,36 +396,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case 'business_description':
           const { companyName, segment, location, siteType } = context || {};
           
-          // Generate robust, strategic business descriptions based on deep market analysis
-          const segmentDescriptions = {
-            'Medicina e Saúde': `A ${companyName || 'nossa empresa'} representa um marco na medicina moderna em ${location || 'nossa região'}, combinando expertise clínica de décadas com tecnologia de ponta para transformar vidas através do cuidado humanizado. Nossa abordagem multidisciplinar e protocolos de excelência garantem diagnósticos precisos e tratamentos personalizados que superam expectativas, estabelecendo novos padrões de qualidade no setor de saúde. Com profissionais altamente qualificados e infraestrutura de última geração, oferecemos uma experiência médica diferenciada que prioriza o bem-estar integral de cada paciente.`,
-            'Tecnologia': `A ${companyName || 'nossa empresa'} é líder em inovação tecnológica em ${location || 'nossa região'}, desenvolvendo soluções disruptivas que revolucionam a forma como empresas operam e crescem no mercado digital. Nossa expertise em transformação digital, aliada a uma visão estratégica de futuro, permite criar sistemas robustos e escaláveis que otimizam processos, reduzem custos e maximizam resultados. Com uma equipe de especialistas em tecnologias emergentes, entregamos projetos que não apenas atendem às necessidades atuais, mas antecipam tendências e posicionam nossos clientes na vanguarda da inovação.`,
-            'Educação': `A ${companyName || 'nossa instituição'} revoluciona o ensino em ${location || 'nossa região'} através de metodologias pedagógicas inovadoras que preparam profissionais para os desafios do futuro. Nossa abordagem educacional combina teoria aplicada com prática intensiva, criando um ambiente de aprendizado dinâmico e estimulante. Com corpo docente altamente qualificado e infraestrutura tecnológica avançada, oferecemos programas educacionais que desenvolvem competências técnicas e habilidades comportamentais essenciais para o sucesso profissional em um mercado cada vez mais competitivo.`,
-            'Advocacia e Direito': `O escritório ${companyName || 'nosso escritório'} é referência em excelência jurídica em ${location || 'nossa região'}, oferecendo assessoria legal estratégica que protege interesses e maximiza oportunidades para nossos clientes. Nossa equipe de advogados especialistas combina profundo conhecimento técnico com visão de negócios, desenvolvendo soluções jurídicas inovadoras e eficazes. Com histórico comprovado de sucessos em casos complexos e relacionamento próximo com clientes, garantimos segurança jurídica e resultados excepcionais em todas as áreas do direito.`,
-            'Arquitetura e Design': `O ${companyName || 'nosso estúdio'} transforma sonhos em realidade através de projetos arquitetônicos únicos que redefinem espaços e experiências em ${location || 'nossa região'}. Nossa filosofia de design integra funcionalidade, sustentabilidade e estética, criando ambientes que inspiram e agregam valor. Com expertise em tendências globais e conhecimento profundo das necessidades locais, desenvolvemos projetos personalizados que refletem a identidade de cada cliente enquanto otimizam recursos e maximizam potencial dos espaços.`,
-            'Marketing e Publicidade': `A agência ${companyName || 'nossa agência'} é catalisadora de crescimento para marcas em ${location || 'nossa região'}, desenvolvendo estratégias de marketing disruptivas que geram resultados mensuráveis e impacto duradouro. Nossa abordagem data-driven combina criatividade estratégica com análise profunda de mercado, criando campanhas que conectam marcas ao seu público-alvo de forma autêntica e persuasiva. Com expertise em todas as plataformas digitais e tradicionais, transformamos investimentos em marketing em crescimento sustentável e ROI comprovado.`,
-            'Consultoria Empresarial': `A ${companyName || 'nossa consultoria'} é parceira estratégica de empresas visionárias em ${location || 'nossa região'}, transformando desafios complexos em oportunidades de crescimento exponencial. Nossa metodologia proprietária combina análise profunda de mercado com implementação prática de soluções customizadas, gerando resultados tangíveis e sustentáveis. Com expertise em otimização de processos, gestão estratégica e inovação organizacional, impulsionamos empresas a alcançarem seu máximo potencial competitivo.`,
-            'Alimentação e Gastronomia': `O ${companyName || 'nosso estabelecimento'} redefine a experiência gastronômica em ${location || 'nossa região'}, criando momentos únicos através de sabores autênticos e atendimento excepcional. Nossa culinária combina técnicas tradicionais com inovação contemporânea, utilizando ingredientes premium cuidadosamente selecionados para criar pratos que despertam sentidos e criam memórias afetivas. Com ambiente acolhedor e serviço impecável, oferecemos uma experiência completa que supera expectativas e fideliza clientes.`,
-            'Beleza e Estética': `O ${companyName || 'nosso centro'} é santuário de transformação e autoestima em ${location || 'nossa região'}, oferecendo tratamentos estéticos de vanguarda que realçam a beleza natural e renovam a confiança. Nossa abordagem holística combina técnicas avançadas com atendimento personalizado, criando experiências transformadoras que vão além da estética. Com profissionais especializados e equipamentos de última geração, proporcionamos resultados excepcionais que elevam autoestima e qualidade de vida.`,
-            'Fitness e Esportes': `O ${companyName || 'nosso centro'} é epicentro de transformação física e mental em ${location || 'nossa região'}, desenvolvendo programas de treinamento personalizados que superam limites e conquistam objetivos. Nossa metodologia científica combina exercícios funcionais com acompanhamento nutricional e motivacional, criando jornadas de transformação sustentáveis e duradouras. Com equipamentos de ponta e equipe multidisciplinar, oferecemos uma experiência completa de wellness que transforma vidas através do movimento.`
+          // Use the structured prompt format for business description
+          const businessPrompt = `Você é um especialista em marketing digital e copywriting. Crie uma descrição profissional e atrativa para a empresa "${companyName || 'nossa empresa'}".
+
+INFORMAÇÕES DA EMPRESA:
+- [Nome da Empresa]: ${companyName || 'Nossa Empresa'}
+- [Segmento]: ${segment || 'Diversos Setores'}
+- [Localização]: ${location || 'Nossa Região'}
+- [Tipo de site]: ${siteType === 'corporativo' ? 'Site corporativo' : siteType === 'servicos' ? 'Site de serviços' : siteType === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
+
+INSTRUÇÕES:
+0. [Busque as informações gerais do segmento e os dados da empresa para gerar]
+1. Escreva entre 80-120 palavras
+2. Use linguagem profissional mas acessível
+3. Destaque os principais serviços/produtos
+4. Mencione diferenciais competitivos
+5. Inclua benefícios para o cliente
+6. Use tom confiante e credível
+7. NÃO use frases clichês como "excelência" ou "qualidade superior"
+8. Seja específico sobre o que a empresa oferece`;
+          
+          // Generate content following the structured prompt guidelines
+          const generateBusinessDescription = (name: string, segment: string, location: string, siteType: string) => {
+            const segmentServices: Record<string, string> = {
+              'Veterinária e Pet Shop': 'serviços veterinários completos, produtos premium para pets, grooming especializado e acessórios exclusivos',
+              'Tecnologia': 'desenvolvimento de software, consultoria em TI, soluções digitais personalizadas e automação de processos',
+              'Medicina e Saúde': 'consultas especializadas, exames diagnósticos avançados, tratamentos personalizados e acompanhamento médico integral',
+              'Educação': 'cursos especializados, metodologias inovadoras de ensino, certificações reconhecidas e desenvolvimento profissional',
+              'Advocacia e Direito': 'consultoria jurídica especializada, representação legal, elaboração de contratos e assessoria empresarial',
+              'Marketing e Publicidade': 'estratégias digitais personalizadas, campanhas publicitárias, branding e gestão de redes sociais',
+              'Arquitetura e Design': 'projetos arquitetônicos únicos, design de interiores, consultoria em construção e reformas personalizadas'
+            };
+            
+            const segmentDifferentials: Record<string, string> = {
+              'Veterinária e Pet Shop': 'atendimento 24h, profissionais especializados, equipamentos modernos e amor genuíno pelos animais',
+              'Tecnologia': 'metodologias ágeis, suporte técnico contínuo, soluções escaláveis e experiência em projetos complexos',
+              'Medicina e Saúde': 'tecnologia de ponta, equipe multidisciplinar, atendimento humanizado e protocolos rigorosos de segurança',
+              'Educação': 'professores qualificados, conteúdo atualizado, suporte individualizado e networking profissional',
+              'Advocacia e Direito': 'experiência comprovada, atendimento personalizado, estratégias eficazes e transparência total',
+              'Marketing e Publicidade': 'resultados mensuráveis, criatividade estratégica, análise de dados e ROI comprovado',
+              'Arquitetura e Design': 'projetos sustentáveis, atenção aos detalhes, prazos cumpridos e orçamentos transparentes'
+            };
+            
+            const services = segmentServices[segment] || 'soluções personalizadas e serviços especializados';
+            const differentials = segmentDifferentials[segment] || 'atendimento personalizado, qualidade comprovada e compromisso com resultados';
+            
+            return `A ${name} atua no mercado de ${segment} em ${location}, oferecendo ${services}. Nossos diferenciais incluem ${differentials}, garantindo que cada cliente receba a atenção e o resultado que merece. Com foco em inovação e satisfação do cliente, construímos relacionamentos duradouros baseados em confiança, transparência e resultados consistentes que superam expectativas.`;
           };
           
-          generatedContent = segmentDescriptions[segment as keyof typeof segmentDescriptions] || 
-            `A ${companyName || 'nossa empresa'} é uma empresa do segmento de ${segment || 'diversos setores'} localizada em ${location || 'nossa região'}, especializada em oferecer soluções de qualidade para seus clientes, com atendimento personalizado e foco na excelência.`;
+          generatedContent = generateBusinessDescription(
+            companyName || 'nossa empresa', 
+            segment || 'diversos setores', 
+            location || 'nossa região', 
+            siteType || 'corporativo'
+          );
           break;
           
         case 'site_objectives':
           const siteContext = context || {};
           const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription: businessDesc } = siteContext;
           
-          const objectiveTemplates = {
-            'corporativo': `Consolidar o branding da ${company || 'empresa'} como referência no mercado de ${seg || 'atuação'} em ${loc || 'nossa região'}, apresentando produtos e serviços de forma estratégica que destaque diferenciais competitivos e benefícios únicos. Gerar interesse qualificado em prospects ideais, criando jornadas de conversão otimizadas que direcionem leads para contato via WhatsApp, facilitando relacionamento próximo e personalizado que resulte em vendas efetivas e fidelização de clientes.`,
-            'servicos': `Posicionar a ${company || 'empresa'} como autoridade no segmento de ${seg || 'serviços'}, apresentando portfólio de soluções de forma convincente que evidencie expertise, resultados comprovados e benefícios tangíveis para o cliente. Desenvolver confiança através de cases de sucesso e depoimentos, criando fluxos de conversão estratégicos que despertem interesse e direcionem prospects qualificados para contato via WhatsApp, maximizando oportunidades de negócio e construindo relacionamentos duradouros.`,
-            'curso_online': `Estabelecer a ${company || 'plataforma'} como referência em educação de qualidade no segmento de ${seg || 'ensino'}, apresentando cursos e metodologias de forma envolvente que destaque benefícios de carreira, oportunidades de crescimento e diferenciais pedagógicos. Criar jornadas educacionais atrativas que despertem interesse genuíno no aprendizado, direcionando futuros alunos para contato via WhatsApp onde possam esclarecer dúvidas, conhecer detalhes dos programas e realizar matrículas com confiança total.`
+          // Use the structured prompt format for site objectives
+          const objectivesPrompt = `Você é um consultor de estratégia digital. Defina os objetivos principais que o site da empresa "${company || 'nossa empresa'}" deve alcançar.
+
+INFORMAÇÕES DA EMPRESA:
+- [Nome da Empresa]: ${company || 'Nossa Empresa'}
+- [Segmento]: ${seg || 'Diversos Setores'}
+- [Localização]: ${loc || 'Nossa Região'}
+- [Tipo de site]: ${type === 'corporativo' ? 'Site corporativo' : type === 'servicos' ? 'Site de serviços' : type === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
+
+INSTRUÇÕES:
+0. [Busque os dados e descrição do negócio para gerar]
+1. Escreva entre 60-100 palavras
+2. Foque em objetivos práticos e mensuráveis
+3. Priorize: Apresentação da marca, facilitar contato via whatsapp, mostrar credibilidade
+4. Mencione integração com WhatsApp se aplicável
+5. Use linguagem direta e orientada a resultados
+6. Gere insights
+7. Evite gerar formulários`;
+          
+          // Generate objectives following the structured prompt guidelines
+          const generateSiteObjectives = (name: string, segment: string, siteType: string, location: string) => {
+            const typeObjectives = {
+              'corporativo': `Apresentar a marca ${name} como referência no mercado de ${segment}, destacando credibilidade e expertise. Facilitar contato direto via WhatsApp para consultas e orçamentos. Demonstrar resultados através de cases e depoimentos que comprovem nossa capacidade de entregar soluções eficazes.`,
+              'servicos': `Posicionar ${name} como especialista confiável em ${segment}, mostrando portfólio e metodologia de trabalho. Gerar leads qualificados através de WhatsApp para conversas personalizadas. Construir autoridade no mercado através de conteúdo relevante e resultados comprovados.`,
+              'curso_online': `Estabelecer ${name} como plataforma educacional de referência em ${segment}. Atrair estudantes interessados através de conteúdo de valor e depoimentos. Facilitar matrículas e esclarecimentos via WhatsApp, criando relacionamento próximo com futuros alunos.`
+            };
+            
+            return typeObjectives[siteType as keyof typeof typeObjectives] || 
+              `Fortalecer presença digital da ${name}, gerar leads qualificados no segmento de ${segment} e facilitar contato via WhatsApp para conversões efetivas.`;
           };
           
-          generatedContent = objectiveTemplates[type as keyof typeof objectiveTemplates] || 
-            `Gerar leads qualificados, aumentar a credibilidade da ${company || 'empresa'} no mercado de ${seg || 'atuação'}, apresentar os serviços de forma profissional e facilitar o contato com potenciais clientes através de uma presença digital forte e confiável.`;
+          generatedContent = generateSiteObjectives(
+            company || 'nossa empresa', 
+            seg || 'atuação', 
+            type || 'corporativo',
+            loc || 'nossa região'
+          );
           break;
         case 'briefing':
           const briefingData = {
