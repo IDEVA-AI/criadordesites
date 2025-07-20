@@ -159,6 +159,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch('/api/projects/:id', authMiddleware, async (req, res) => {
+    try {
+      const alunoId = req.aluno!.id;
+      const projectId = parseInt(req.params.id);
+      
+      const project = await storage.updateProject(projectId, alunoId, req.body);
+      if (!project) {
+        return res.status(404).json({ message: "Projeto não encontrado" });
+      }
+      
+      res.json(project);
+    } catch (error) {
+      console.error("Error updating project:", error);
+      res.status(500).json({ message: "Falha ao atualizar projeto" });
+    }
+  });
+
   app.delete('/api/projects/:id', authMiddleware, async (req, res) => {
     try {
       const alunoId = req.aluno!.id;

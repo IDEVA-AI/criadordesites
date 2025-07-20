@@ -254,15 +254,29 @@ export default function ContentPage() {
     try {
       // Save all sections
       for (const sectionKey of sectionsWithContent) {
+        const sectionName = getSectionDisplayName(sectionKey);
+        console.log(`Saving section: ${sectionKey} with content length: ${contentData[sectionKey].length}`);
+        
         await saveContentSection.mutateAsync({
           sectionKey,
           content: contentData[sectionKey]
         });
       }
 
+      // Update project step and status
+      await apiRequest("PATCH", `/api/projects/${projectId}`, {
+        currentStep: 3,
+        status: 'template'
+      });
+
       setLocation(`/projeto/${projectId}/template`);
     } catch (error) {
       console.error("Error saving sections:", error);
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar todas as seções. Tente novamente.",
+        variant: "destructive",
+      });
     }
   };
 
