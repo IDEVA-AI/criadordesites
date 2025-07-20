@@ -36,13 +36,20 @@ export default function Login() {
         body: JSON.stringify(data),
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
+    onSuccess: async () => {
+      console.log("Login successful, updating auth state...");
+      
+      // Force immediate refresh of auth query
+      await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/aluno"] });
+      
       toast({
         title: "Login realizado com sucesso!",
         description: "Bem-vindo de volta ao Criador de Sites IA.",
       });
-      setLocation("/");
+      
+      // Use window.location for a hard redirect
+      window.location.href = "/";
     },
     onError: (error: any) => {
       toast({

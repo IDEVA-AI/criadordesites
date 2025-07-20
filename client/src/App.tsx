@@ -31,14 +31,20 @@ function Router() {
 
   return (
     <Switch>
-      {/* Public routes - always accessible */}
-      <Route path="/login" component={Login} />
-      <Route path="/register" component={Register} />
+      {/* Authenticated users should not see login/register pages */}
+      {!isAuthenticated && (
+        <>
+          <Route path="/login" component={Login} />
+          <Route path="/register" component={Register} />
+        </>
+      )}
       
       {/* Protected routes - only for authenticated users */}
       {isAuthenticated ? (
         <>
           <Route path="/" component={Dashboard} />
+          <Route path="/login" component={Dashboard} />
+          <Route path="/register" component={Dashboard} />
           <Route path="/projeto/:id/briefing" component={Briefing} />
           <Route path="/projeto/:id/conteudo" component={Content} />
           <Route path="/projeto/:id/template" component={Template} />

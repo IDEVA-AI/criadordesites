@@ -48,13 +48,20 @@ export default function Register() {
         body: JSON.stringify(registerData),
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
+    onSuccess: async () => {
+      console.log("Registration successful, updating auth state...");
+      
+      // Force immediate refresh of auth query  
+      await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/aluno"] });
+      
       toast({
         title: "Conta criada com sucesso!",
         description: "Bem-vindo ao Criador de Sites IA.",
       });
-      setLocation("/");
+      
+      // Use window.location for a hard redirect
+      window.location.href = "/";
     },
     onError: (error: any) => {
       toast({
