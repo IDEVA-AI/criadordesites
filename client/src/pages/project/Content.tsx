@@ -29,46 +29,22 @@ export default function ContentPage() {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
 
   // Fetch project data
-  const { data: project, isLoading: projectLoading } = useQuery({
+  const { data: project = {}, isLoading: projectLoading } = useQuery({
     queryKey: ["/api/projects", projectId],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   });
 
   // Fetch content sections
-  const { data: sections, isLoading: sectionsLoading } = useQuery({
+  const { data: sections = [], isLoading: sectionsLoading } = useQuery({
     queryKey: ["/api/projects", projectId, "content"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   });
 
   // Get sections based on site type
-  const siteTypeConfig = SITE_TYPES.find(type => type.id === project?.siteType);
+  const siteTypeConfig = SITE_TYPES.find(type => type.id === (project as any)?.siteType);
   const availableSections = siteTypeConfig?.sections || [];
 
   // Initialize content data
   useEffect(() => {
-    if (sections && sections.length > 0) {
+    if (Array.isArray(sections) && sections.length > 0) {
       const contentMap: Record<string, string> = {};
       sections.forEach((section: ContentSection) => {
         contentMap[section.sectionKey] = section.content || "";
@@ -80,18 +56,21 @@ export default function ContentPage() {
   // Initialize active section only once
   useEffect(() => {
     if (availableSections.length > 0 && !activeSection) {
-      setActiveSection(availableSections[0]);
+      setActiveSection(availableSections[0] || "");
     }
-  }, [availableSections]); // Remove activeSection from deps to prevent loop
+  }, [availableSections, activeSection]);
 
   // Save content section mutation
   const saveContentSection = useMutation({
     mutationFn: async ({ sectionKey, content }: { sectionKey: string; content: string }) => {
       const sectionName = getSectionDisplayName(sectionKey);
-      const response = await apiRequest("POST", `/api/projects/${projectId}/content`, {
-        sectionKey,
-        sectionName,
-        content
+      const response = await apiRequest(`/api/projects/${projectId}/content`, {
+        method: "POST",
+        body: JSON.stringify({
+          sectionKey,
+          sectionName,
+          content
+        })
       });
       return response.json();
     },

@@ -12,17 +12,16 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff } from "lucide-react";
 
-const registerSchema = z.object({
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
-  email: z.string().email("Email inválido"),
-  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
+import { registerSchema } from "@shared/schema";
+
+const extendedRegisterSchema = registerSchema.extend({
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Senhas não coincidem",
   path: ["confirmPassword"],
 });
 
-type RegisterFormData = z.infer<typeof registerSchema>;
+type RegisterFormData = z.infer<typeof extendedRegisterSchema>;
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -32,7 +31,7 @@ export default function Register() {
   const queryClient = useQueryClient();
 
   const form = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(extendedRegisterSchema),
     defaultValues: {
       name: "",
       email: "",
@@ -50,7 +49,7 @@ export default function Register() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
       toast({
         title: "Conta criada com sucesso!",
         description: "Bem-vindo ao Criador de Sites IA.",
