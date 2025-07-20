@@ -1,6 +1,6 @@
 export interface Project {
   id: number;
-  userId: string;
+  alunoId: number;
   name: string;
   clientName: string;
   companyName: string;

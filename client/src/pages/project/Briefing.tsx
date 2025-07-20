@@ -69,8 +69,10 @@ export default function BriefingPage() {
   // Save briefing mutation
   const saveBriefing = useMutation({
     mutationFn: async (data: Partial<Briefing>) => {
-      const response = await apiRequest("POST", `/api/projects/${projectId}/briefing`, data);
-      return response.json();
+      return await apiRequest(`/api/projects/${projectId}/briefing`, {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId] });
