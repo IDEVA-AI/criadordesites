@@ -66,7 +66,7 @@ export default function ContentPage() {
   const siteTypeConfig = SITE_TYPES.find(type => type.id === project?.siteType);
   const availableSections = siteTypeConfig?.sections || [];
 
-  // Initialize content data and active section
+  // Initialize content data
   useEffect(() => {
     if (sections && sections.length > 0) {
       const contentMap: Record<string, string> = {};
@@ -75,11 +75,14 @@ export default function ContentPage() {
       });
       setContentData(contentMap);
     }
-    
+  }, [sections]);
+
+  // Initialize active section only once
+  useEffect(() => {
     if (availableSections.length > 0 && !activeSection) {
       setActiveSection(availableSections[0]);
     }
-  }, [sections, availableSections, activeSection]);
+  }, [availableSections]); // Remove activeSection from deps to prevent loop
 
   // Save content section mutation
   const saveContentSection = useMutation({

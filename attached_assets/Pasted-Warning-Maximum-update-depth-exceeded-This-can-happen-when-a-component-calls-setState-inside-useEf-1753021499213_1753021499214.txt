@@ -1,0 +1,17 @@
+Warning: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn&#x27;t have a dependency array, or one of the dependencies changes on every render.
+    at ContentPage (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/src/pages/project/Content.tsx:35:18)
+    at Route (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=156967ac:323:16)
+    at Switch (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=156967ac:379:17)
+    at Router (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/src/App.tsx?v=1rB7HEaix0GKIPRQNT5aS:35:42)
+    at Provider (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=156967ac:38:15)
+    at TooltipProvider (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=156967ac:62:5)
+    at QueryClientProvider (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=156967ac:2805:3)
+    at App
+Saving section: home with content length: 474
+Error saving sections: 
+SyntaxError {}
+
+at t.value (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://6b2acb21-f6d0-4e59-a783-0d3ba1ab036b-00-1zfgn83flv6e0.picard.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400

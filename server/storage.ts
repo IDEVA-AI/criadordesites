@@ -123,10 +123,30 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProject(id: number, alunoId: number): Promise<boolean> {
-    const result = await db
-      .delete(projects)
-      .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)));
-    return (result.rowCount ?? 0) > 0;
+    try {
+      // Delete in correct order to handle foreign key constraints
+      // First delete prompts
+      await db.delete(prompts).where(eq(prompts.projectId, id));
+      
+      // Then delete templates  
+      await db.delete(templates).where(eq(templates.projectId, id));
+      
+      // Then delete content sections
+      await db.delete(contentSections).where(eq(contentSections.projectId, id));
+      
+      // Then delete briefings
+      await db.delete(briefings).where(eq(briefings.projectId, id));
+      
+      // Finally delete the project
+      const result = await db
+        .delete(projects)
+        .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)));
+      
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error("Error deleting project:", error);
+      return false;
+    }
   }
 
   // Briefing operations
