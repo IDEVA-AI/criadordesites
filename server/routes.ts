@@ -254,14 +254,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
-        return res.status(404).json({ message: "Project not found" });
+        return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
       const sections = await storage.getContentSections(projectId);
       res.json(sections);
     } catch (error) {
       console.error("Error fetching content:", error);
-      res.status(500).json({ message: "Failed to fetch content" });
+      res.status(500).json({ message: "Falha ao buscar conteúdo" });
     }
   });
 
@@ -275,7 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
-        return res.status(404).json({ message: "Project not found" });
+        return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
       const sectionData = insertContentSectionSchema.parse({ ...req.body, projectId });
@@ -290,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Dados inválidos", errors: error.errors });
       }
-      res.status(500).json({ message: "Failed to save content section" });
+      res.status(500).json({ message: "Falha ao salvar seção de conteúdo" });
     }
   });
 
@@ -303,14 +303,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
-        return res.status(404).json({ message: "Project not found" });
+        return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
       const template = await storage.getTemplate(projectId);
       res.json(template);
     } catch (error) {
       console.error("Error fetching template:", error);
-      res.status(500).json({ message: "Failed to fetch template" });
+      res.status(500).json({ message: "Falha ao buscar template" });
     }
   });
 
@@ -322,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
-        return res.status(404).json({ message: "Project not found" });
+        return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
       const templateData = insertTemplateSchema.parse({ ...req.body, projectId });
@@ -339,7 +339,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(template);
     } catch (error) {
       console.error("Error saving template:", error);
-      res.status(400).json({ message: "Failed to save template" });
+      res.status(400).json({ message: "Falha ao salvar template" });
     }
   });
 
@@ -352,14 +352,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
-        return res.status(404).json({ message: "Project not found" });
+        return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
       const prompt = await storage.getPrompt(projectId);
       res.json(prompt);
     } catch (error) {
       console.error("Error fetching prompt:", error);
-      res.status(500).json({ message: "Failed to fetch prompt" });
+      res.status(500).json({ message: "Falha ao buscar prompt" });
     }
   });
 
@@ -371,7 +371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
-        return res.status(404).json({ message: "Project not found" });
+        return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
       const promptData = insertPromptSchema.parse({ ...req.body, projectId });
@@ -386,7 +386,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(prompt);
     } catch (error) {
       console.error("Error saving prompt:", error);
-      res.status(400).json({ message: "Failed to save prompt" });
+      res.status(400).json({ message: "Falha ao salvar prompt" });
     }
   });
 
