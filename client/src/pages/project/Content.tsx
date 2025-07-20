@@ -255,22 +255,40 @@ export default function ContentPage() {
     }
 
     try {
-      // Save all sections
+      // Save all sections sequentially to avoid race conditions
       for (const sectionKey of sectionsWithContent) {
         const sectionName = getSectionDisplayName(sectionKey);
         console.log(`Saving section: ${sectionKey} with content length: ${contentData[sectionKey].length}`);
         
-        await saveContentSection.mutateAsync({
+        const response = await apiRequest("POST", `/api/projects/${projectId}/content`, {
           sectionKey,
+          sectionName,
           content: contentData[sectionKey]
         });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error(`Failed to save section ${sectionKey}:`, errorText);
+          throw new Error(`Failed to save section ${sectionKey}: ${response.statusText}`);
+        }
+        
+        const result = await response.json();
+        console.log(`Successfully saved section ${sectionKey}:`, result);
       }
 
       // Update project step and status
-      await apiRequest("PATCH", `/api/projects/${projectId}`, {
+      const updateResponse = await apiRequest("PATCH", `/api/projects/${projectId}`, {
         currentStep: 3,
         status: 'template'
       });
+
+      if (!updateResponse.ok) {
+        throw new Error('Failed to update project status');
+      }
+
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "content"] });
 
       setLocation(`/projeto/${projectId}/template`);
     } catch (error) {
