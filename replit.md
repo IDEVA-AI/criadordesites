@@ -58,6 +58,8 @@ The application uses a modern full-stack architecture with the following compone
 - Upgraded prompts to focus on branding, product/service benefits, and WhatsApp conversion
 - Added support for 10+ business segments with detailed industry-specific descriptions
 - Objectives now emphasize authority positioning, trust building, and lead generation via WhatsApp
+- Fixed content section generation to use personalized templates based on company data
+- Content now includes company name, segment-specific language, and WhatsApp CTAs
 - All authentication and project management features now fully functional with alunos table
 
 ### Project Workflow

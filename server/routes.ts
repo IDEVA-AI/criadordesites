@@ -399,7 +399,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
         case 'site_objectives':
           const siteContext = context || {};
-          const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription } = siteContext;
+          const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription: businessDesc } = siteContext;
           
           const objectiveTemplates = {
             'corporativo': `Consolidar o branding da ${company || 'empresa'} como referência no mercado de ${seg || 'atuação'} em ${loc || 'nossa região'}, apresentando produtos e serviços de forma estratégica que destaque diferenciais competitivos e benefícios únicos. Gerar interesse qualificado em prospects ideais, criando jornadas de conversão otimizadas que direcionem leads para contato via WhatsApp, facilitando relacionamento próximo e personalizado que resulte em vendas efetivas e fidelização de clientes.`,
@@ -422,14 +422,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
           return res.json({ content: briefingData });
         case 'content_section':
-          const sectionTemplates: Record<string, string> = {
-            home: 'Bem-vindos à nossa empresa! Oferecemos soluções inovadoras e personalizadas para atender às suas necessidades. Nossa equipe experiente está pronta para transformar suas ideias em realidade.',
-            sobre: 'Somos uma empresa comprometida com a excelência e a inovação. Com anos de experiência no mercado, desenvolvemos soluções que fazem a diferença na vida dos nossos clientes.',
-            servicos: 'Nossos serviços são desenvolvidos com foco na qualidade e na satisfação do cliente. Oferecemos soluções completas e personalizadas para cada necessidade específica.',
-            contato: 'Entre em contato conosco e descubra como podemos ajudar seu negócio a crescer. Nossa equipe está pronta para atender você com excelência e agilidade.'
+          const contentContext = context || {};
+          const { sectionKey = 'home', companyName: companyN, segment: segmentN, siteType: siteTypeN, businessDescription: businessDesc2 } = contentContext;
+          
+          // Generate personalized content based on company context and section
+          const generateSectionContent = (section: string, company: string, segment: string, siteType: string, description: string) => {
+            const templates = {
+              home: {
+                corporativo: `Bem-vindos à ${company}! Somos uma empresa líder no segmento de ${segment}, oferecendo soluções inovadoras e personalizadas que transformam negócios e geram resultados excepcionais. ${description ? description.substring(0, 200) + '...' : 'Nossa equipe experiente está pronta para superar suas expectativas.'} Entre em contato via WhatsApp e descubra como podemos impulsionar seu sucesso.`,
+                servicos: `Olá! Sou ${company?.split(' ')[0] || 'um profissional'} especializado em ${segment}, oferecendo serviços personalizados que fazem a diferença. ${description ? description.substring(0, 200) + '...' : 'Com experiência comprovada no mercado, desenvolvo soluções que atendem exatamente suas necessidades.'} Vamos conversar no WhatsApp e descobrir como posso ajudar você a alcançar seus objetivos.`,
+                curso_online: `Transforme sua carreira com o curso da ${company}! Se você busca crescer no segmento de ${segment}, este é o programa completo que vai levar suas habilidades ao próximo nível. ${description ? description.substring(0, 200) + '...' : 'Metodologia prática, conteúdo atualizado e suporte completo para seu sucesso.'} Clique no WhatsApp e garante sua vaga com desconto especial!`
+              },
+              sobre: {
+                corporativo: `A ${company} nasceu da paixão por ${segment} e do desejo de fazer a diferença no mercado. ${description || 'Somos uma empresa comprometida com a excelência e inovação, construindo soluções que realmente impactam nossos clientes.'} Nossa trajetória é marcada por resultados excepcionais e relacionamentos duradouros. Hoje, nos orgulhamos de ser referência em qualidade e confiabilidade, sempre priorizando o sucesso de quem confia em nosso trabalho.`,
+                servicos: `Minha jornada no segmento de ${segment} começou com o objetivo de oferecer serviços que realmente fazem a diferença. ${description || 'Sou um profissional dedicado, sempre buscando formas inovadoras de atender às necessidades dos meus clientes.'} Ao longo dos anos, desenvolvi uma metodologia única que combina expertise técnica com atendimento personalizado. Cada projeto é uma oportunidade de superar expectativas e construir relacionamentos sólidos baseados em resultados.`,
+                curso_online: `O curso da ${company} foi criado por quem realmente entende de ${segment} e sabe o que o mercado precisa. ${description || 'Nossa metodologia é baseada em anos de experiência prática e resultados comprovados.'} Desenvolvemos um programa completo que combina teoria aplicada com exercícios práticos, garantindo que você saia preparado para os desafios reais do mercado. Nosso compromisso é com sua transformação profissional.`
+              },
+              servicos: {
+                corporativo: `A ${company} oferece um portfólio completo de soluções em ${segment}, desenvolvido para atender às mais diversas necessidades do mercado. Nossos serviços são resultado de anos de experiência e constante inovação, garantindo qualidade excepcional e resultados mensuráveis. Cada projeto recebe atenção personalizada de nossa equipe especializada, assegurando que suas expectativas não apenas sejam atendidas, mas superadas. Entre em contato via WhatsApp e descubra como nossas soluções podem impulsionar seu negócio.`,
+                servicos: `Como especialista em ${segment}, ofereço uma gama abrangente de serviços personalizados para atender suas necessidades específicas. Minha abordagem combina técnica apurada com atenção aos detalhes, garantindo resultados que fazem a diferença. Cada cliente recebe um atendimento único, com soluções desenvolvidas especialmente para seus objetivos. Trabalho com transparência total, prazos definidos e foco no seu sucesso. Vamos conversar no WhatsApp e planejar como posso ajudar você.`,
+                curso_online: `O programa da ${company} está estruturado em módulos práticos que cobrem todos os aspectos essenciais de ${segment}. Você terá acesso a conteúdos exclusivos, exercícios aplicados e mentorias personalizadas que aceleram seu aprendizado. Nosso método é baseado na prática real do mercado, garantindo que você desenvolva habilidades imediatamente aplicáveis. Além do conteúdo técnico, você recebe orientação sobre como posicionar-se no mercado e conquistar seus primeiros clientes.`
+              },
+              contato: {
+                corporativo: `Pronto para transformar seu negócio com as soluções da ${company}? Nossa equipe especializada em ${segment} está aguardando sua mensagem no WhatsApp. Oferecemos atendimento personalizado, orçamentos sem compromisso e propostas desenvolvidas especialmente para suas necessidades. Não perca mais tempo com soluções genéricas - venha descobrir como nossa expertise pode fazer a diferença no seu projeto. Clique no botão e vamos conversar agora mesmo!`,
+                servicos: `Vamos conversar sobre seu projeto? Como especialista em ${segment}, estou pronto para entender suas necessidades e desenvolver a solução perfeita para você. Meu atendimento é 100% personalizado e focado no seu sucesso. Entre em contato via WhatsApp agora mesmo - respondo rapidamente e com proposta sob medida. Não deixe para depois, sua transformação começa com uma simples mensagem!`,
+                curso_online: `Sua transformação profissional está a um clique de distância! Entre em contato via WhatsApp agora e garante sua vaga no curso de ${segment} da ${company}. Nossa equipe está pronta para esclarecer todas suas dúvidas, apresentar o programa completo e oferecer condições especiais. Vagas limitadas e descontos por tempo limitado. Não perca esta oportunidade única de alavancar sua carreira!`
+              },
+              diferenciais: {
+                corporativo: `O que torna a ${company} única no mercado de ${segment}? Nossa abordagem diferenciada combina inovação com resultados comprovados. Oferecemos atendimento personalizado, soluções customizadas e um time de especialistas dedicados ao seu sucesso. Trabalhamos com transparência total, prazos realistas e foco em ROI. Além disso, nossa metodologia exclusiva garante entregas que superam expectativas. Escolha a ${company} e experimente a diferença de trabalhar com quem realmente se importa com seu resultado.`,
+                servicos: `Por que escolher meus serviços de ${segment}? Porque você merece um profissional que entende suas necessidades e vai além do básico. Minha metodologia personalizada, atenção aos detalhes e compromisso com prazos fazem toda a diferença. Ofereço acompanhamento completo, suporte contínuo e garantia de satisfação. Cada projeto é tratado como único, com soluções desenvolvidas especialmente para seus objetivos. Experimente trabalhar com quem coloca seu sucesso em primeiro lugar.`,
+                curso_online: `O que faz o curso da ${company} ser diferente? Nossa metodologia exclusiva combina teoria com prática real de mercado. Você terá acesso direto aos instrutores, suporte individualizado e uma comunidade engajada de alunos. Nosso conteúdo é constantemente atualizado e focado em resultados práticos. Além disso, oferecemos certificado reconhecido, networking qualificado e suporte na colocação profissional. Investir na ${company} é investir no seu futuro.`
+              }
+            };
+            
+            const sectionTemplates = templates[section as 'home' | 'sobre' | 'servicos' | 'contato' | 'diferenciais'];
+            return sectionTemplates?.[siteType as 'corporativo' | 'servicos' | 'curso_online'] || 
+                   `Conteúdo personalizado da ${company} sobre ${segment}. Entre em contato via WhatsApp e saiba mais sobre nossos serviços especializados.`;
           };
-          const sectionKey = context?.sectionKey || 'home';
-          generatedContent = sectionTemplates[sectionKey] || 'Conteúdo gerado pela IA baseado no contexto fornecido.';
+          
+          generatedContent = generateSectionContent(sectionKey, companyN || 'nossa empresa', segmentN || 'nossos serviços', siteTypeN || 'corporativo', businessDesc2 || '');
           break;
         default:
           generatedContent = 'Conteúdo gerado pela inteligência artificial.';
