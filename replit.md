@@ -48,18 +48,19 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 20, 2025)
-- Fixed critical content section saving bug: SyntaxError when trying to parse HTML instead of JSON
-- Corrected apiRequest syntax in saveContentSection mutation (removed duplicate POST parameter)
-- Resolved handleContinue function to properly save multiple sections sequentially
-- Fixed server route duplication issue (duplicate PATCH endpoints)
-- Enhanced error handling with detailed logging for content section operations
-- Implemented proper JSON response handling to prevent "<!DOCTYPE..." parsing errors
-- Project deletion system now works correctly with cascading foreign key constraints
-- Eliminated infinite loop in Content component useEffect dependencies
-- AI prompts updated to follow structured format with specific word count requirements
-- Content generation now uses business context for personalized, non-generic descriptions
-- All 4 workflow steps (Briefing → Content → Template → Prompt) now functional
-- Database operations optimized with proper error handling and transaction safety
+- Simplified project creation form to use only "Company Name" as both project name and client name
+- Fixed AI generation API calls across all components (CreateProject, Briefing, Content, Template)
+- Repositioned AI generation buttons to avoid overlapping textarea content
+- Auto-advance functionality added - selecting site type automatically moves to step 2
+- Resolved database schema conflicts by removing legacy user_id column from projects table
+- Enhanced AI generation system to use complete company context (name, segment, location, site type)
+- AI now generates robust, strategic content as if deeply studying each business
+- Upgraded prompts to focus on branding, product/service benefits, and WhatsApp conversion
+- Added support for 10+ business segments with detailed industry-specific descriptions
+- Objectives now emphasize authority positioning, trust building, and lead generation via WhatsApp
+- Fixed content section generation to use personalized templates based on company data
+- Content now includes company name, segment-specific language, and WhatsApp CTAs
+- All authentication and project management features now fully functional with alunos table
 
 ### Project Workflow
 1. **Briefing Step**: Collect strategic information about the website

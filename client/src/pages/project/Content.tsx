@@ -88,13 +88,10 @@ export default function ContentPage() {
   const saveContentSection = useMutation({
     mutationFn: async ({ sectionKey, content }: { sectionKey: string; content: string }) => {
       const sectionName = getSectionDisplayName(sectionKey);
-      const response = await apiRequest(`/api/projects/${projectId}/content`, {
-        method: "POST",
-        body: JSON.stringify({
-          sectionKey,
-          sectionName,
-          content
-        })
+      const response = await apiRequest("POST", `/api/projects/${projectId}/content`, {
+        sectionKey,
+        sectionName,
+        content
       });
       return response.json();
     },
