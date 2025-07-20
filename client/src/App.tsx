@@ -17,13 +17,26 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-2 text-sm text-gray-600">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
+      {/* Public routes - always accessible */}
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
+      
+      {/* Protected routes - only for authenticated users */}
+      {isAuthenticated ? (
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/projeto/:id/briefing" component={Briefing} />
@@ -31,7 +44,11 @@ function Router() {
           <Route path="/projeto/:id/template" component={Template} />
           <Route path="/projeto/:id/prompt" component={Prompt} />
         </>
+      ) : (
+        /* Landing page for non-authenticated users */
+        <Route path="/" component={Landing} />
       )}
+      
       <Route component={NotFound} />
     </Switch>
   );
