@@ -4,9 +4,9 @@ export function useAuth() {
   const { data: aluno, isLoading, error } = useQuery({
     queryKey: ["/api/aluno"],
     retry: false,
-    staleTime: 0, // Always check fresh
+    staleTime: 1000 * 60 * 5, // 5 minutes cache
     refetchOnMount: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
   });
 
   // More robust authentication check

@@ -39,17 +39,18 @@ export default function Login() {
     onSuccess: async () => {
       console.log("Login successful, updating auth state...");
       
-      // Force immediate refresh of auth query
-      await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/aluno"] });
-      
       toast({
         title: "Login realizado com sucesso!",
         description: "Bem-vindo de volta ao Criador de Sites IA.",
       });
       
-      // Use window.location for a hard redirect
-      window.location.href = "/";
+      // Force immediate refresh of auth query
+      await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
+      
+      // Use a small delay to ensure the query refresh happens
+      setTimeout(() => {
+        setLocation("/");
+      }, 100);
     },
     onError: (error: any) => {
       toast({
