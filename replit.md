@@ -54,8 +54,10 @@ The application uses a modern full-stack architecture with the following compone
 - Auto-advance functionality added - selecting site type automatically moves to step 2
 - Resolved database schema conflicts by removing legacy user_id column from projects table
 - Enhanced AI generation system to use complete company context (name, segment, location, site type)
-- AI now generates personalized content based on industry-specific templates and business context
-- Added support for 10+ business segments with customized descriptions and objectives
+- AI now generates robust, strategic content as if deeply studying each business
+- Upgraded prompts to focus on branding, product/service benefits, and WhatsApp conversion
+- Added support for 10+ business segments with detailed industry-specific descriptions
+- Objectives now emphasize authority positioning, trust building, and lead generation via WhatsApp
 - All authentication and project management features now fully functional with alunos table
 
 ### Project Workflow
