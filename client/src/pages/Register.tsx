@@ -46,7 +46,6 @@ export default function Register() {
       const { confirmPassword, ...registerData } = data;
       return await apiRequest("/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(registerData),
       });
     },
