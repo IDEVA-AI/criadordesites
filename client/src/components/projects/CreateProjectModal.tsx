@@ -30,7 +30,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
 
   const generateAI = useMutation({
     mutationFn: async (data: { type: string; context?: any }) => {
-      const response = await apiRequest("POST", "/api/ai/generate", data);
+      const response = await apiRequest("/api/ai/generate", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
       return response.json();
     }
   });
@@ -55,13 +58,19 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleCreateProject = async () => {
-    if (!projectData.name || !projectData.clientName || !projectData.companyName || 
-        !projectData.segment || !projectData.location || !projectData.whatsapp) {
+    if (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp) {
       return;
     }
 
+    // Use company name as both project name and client name
+    const finalProjectData = {
+      ...projectData,
+      name: projectData.companyName,
+      clientName: projectData.companyName
+    } as CreateProjectData;
+
     try {
-      const newProject = await createProject.mutateAsync(projectData as CreateProjectData);
+      const newProject = await createProject.mutateAsync(finalProjectData);
       onOpenChange(false);
       resetModal();
       setLocation(`/projeto/${newProject.id}/briefing`);
@@ -209,27 +218,6 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="projectName">Nome do Projeto *</Label>
-                  <Input
-                    id="projectName"
-                    placeholder="Ex: Site Clínica Bem Estar"
-                    value={projectData.name || ""}
-                    onChange={(e) => setProjectData(prev => ({ ...prev, name: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="clientName">Nome do Cliente *</Label>
-                  <Input
-                    id="clientName"
-                    placeholder="Ex: Dr. Ana Carvalho"
-                    value={projectData.clientName || ""}
-                    onChange={(e) => setProjectData(prev => ({ ...prev, clientName: e.target.value }))}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
                   <Label htmlFor="companyName">Nome da Empresa *</Label>
                   <Input
                     id="companyName"
@@ -360,8 +348,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               onClick={handleNext}
               disabled={
                 (currentStep === 1 && !selectedSiteType) ||
-                (currentStep === 2 && (!projectData.name || !projectData.clientName || !projectData.companyName || 
-                  !projectData.segment || !projectData.location || !projectData.whatsapp)) ||
+                (currentStep === 2 && (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp)) ||
                 createProject.isPending
               }
               className="bg-gradient-to-r from-primary to-primary-600 text-white hover:opacity-90"

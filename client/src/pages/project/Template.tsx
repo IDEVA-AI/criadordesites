@@ -200,7 +200,10 @@ export default function TemplatePage() {
   // AI generation mutation
   const generateAI = useMutation({
     mutationFn: async (data: { type: string; context?: any }) => {
-      const response = await apiRequest("POST", "/api/ai/generate", data);
+      const response = await apiRequest("/api/ai/generate", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
       return response.json();
     },
     onError: (error: Error) => {
