@@ -4,6 +4,8 @@
 
 This is a SaaS web application called "Criador de Sites IA" (AI Website Creator) that collects company data and generates perfect prompts for creating professional websites using AI tools like Replit, Cursor, and Lovable. The application follows a 4-step wizard approach: Strategic Briefing, Content Sections, Visual Template, and Final Prompt generation.
 
+**System Map**: Complete architectural documentation available in `MAPA_SISTEMA.md` including visual diagrams, data flow, and component interactions.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -48,30 +50,38 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 20, 2025)
+- **MAJOR SYSTEM CLEANUP COMPLETED**: Resolved 7 categories of critical issues identified in comprehensive audit
+- **Authentication unified**: Removed duplicate OAuth system, keeping only JWT + alunos table authentication  
+- **Code cleanup**: Deleted replitAuth.ts file (154 lines), removed users/sessions tables from schema
+- **API consistency**: Fixed useAuth hook endpoint from broken /api/auth/user to working /api/aluno
+- **Schema consolidation**: Removed duplicate type definitions, cleaned unused User/UpsertUser types
+- **LSP errors resolved**: Fixed all TypeScript errors in Content.tsx and other components
+- **System map created**: Complete architectural documentation in MAPA_SISTEMA.md with visual diagrams
 - Simplified project creation form to use only "Company Name" as both project name and client name
 - Fixed AI generation API calls across all components (CreateProject, Briefing, Content, Template)
-- Repositioned AI generation buttons to avoid overlapping textarea content
 - Auto-advance functionality added - selecting site type automatically moves to step 2
-- Resolved database schema conflicts by removing legacy user_id column from projects table
 - Enhanced AI generation system to use complete company context (name, segment, location, site type)
-- AI now generates robust, strategic content as if deeply studying each business
-- Upgraded prompts to focus on branding, product/service benefits, and WhatsApp conversion
 - Added support for 10+ business segments with detailed industry-specific descriptions
-- Objectives now emphasize authority positioning, trust building, and lead generation via WhatsApp
-- Fixed content section generation to use personalized templates based on company data
-- Content now includes company name, segment-specific language, and WhatsApp CTAs
-- All authentication and project management features now fully functional with alunos table
 - Fixed infinite loop in Content component useEffect causing "Maximum update depth exceeded"
 - Implemented cascading deletion system for projects (prompts → templates → content → briefings → project)
-- Completed comprehensive system audit identifying critical issues and code cleanup opportunities
-- Updated AI prompt system to use structured prompts following user specifications (80-120 words, no clichés)
 
-### Critical Issues Identified (Audit - July 20, 2025)
-- Duplicate authentication systems: JWT (active) vs OAuth (inactive code)
-- Schema duplications in Login/Register components vs shared schema
-- Inconsistent API endpoints: useAuth expects /api/auth/user but /api/aluno exists
-- Code cleanup needed: ~200 lines of dead code in replitAuth.ts and unused types
-- Content saving SyntaxError in handleContinue function needs resolution
+### System Status (Audit Completed - July 20, 2025)
+✅ **RESOLVED (Priority High)**:
+- Authentication system unified (JWT + alunos only)
+- API endpoints now consistent (/api/aluno working)
+- Schema duplications removed from Login/Register
+- ~200 lines of dead code eliminated
+- All LSP TypeScript errors fixed
+
+🔄 **IN PROGRESS (Priority Medium)**:
+- Query optimization and caching improvements
+- User experience enhancements
+- Additional error handling
+
+⏳ **PLANNED (Priority Low)**:
+- Automated testing implementation
+- Performance monitoring
+- API documentation expansion
 
 ### Project Workflow
 1. **Briefing Step**: Collect strategic information about the website

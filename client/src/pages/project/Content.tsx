@@ -172,10 +172,10 @@ export default function ContentPage() {
         type: 'content_section',
         context: {
           sectionKey,
-          companyName: project?.companyName,
-          segment: project?.segment,
-          siteType: project?.siteType,
-          businessDescription: project?.businessDescription
+          companyName: (project as any)?.companyName || "",
+          segment: (project as any)?.segment || "",
+          siteType: (project as any)?.siteType || "",
+          businessDescription: (project as any)?.businessDescription || ""
         }
       });
       
@@ -198,10 +198,10 @@ export default function ContentPage() {
           type: 'content_section',
           context: {
             sectionKey,
-            companyName: project?.companyName,
-            segment: project?.segment,
-            siteType: project?.siteType,
-            businessDescription: project?.businessDescription
+            companyName: (project as any)?.companyName || "",
+            segment: (project as any)?.segment || "",
+            siteType: (project as any)?.siteType || "",
+            businessDescription: (project as any)?.businessDescription || ""
           }
         });
         
@@ -538,7 +538,7 @@ export default function ContentPage() {
                     
                     <footer className="border-t pt-4 text-center">
                       <div className="text-sm text-gray-600">
-                        Contato: {project.whatsapp}
+                        Contato: {(project as any)?.whatsapp || ""}
                       </div>
                     </footer>
                   </div>
