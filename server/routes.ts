@@ -270,6 +270,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const alunoId = req.aluno!.id;
       const projectId = parseInt(req.params.id);
       
+      console.log(`Saving content section for project ${projectId}:`, req.body);
+      
       // Verify project ownership
       const project = await storage.getProject(projectId, alunoId);
       if (!project) {
@@ -277,12 +279,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const sectionData = insertContentSectionSchema.parse({ ...req.body, projectId });
+      console.log(`Parsed section data:`, sectionData);
+      
       const section = await storage.upsertContentSection(sectionData);
+      console.log(`Saved section result:`, section);
       
       res.json(section);
     } catch (error) {
       console.error("Error saving content section:", error);
-      res.status(400).json({ message: "Failed to save content section" });
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Dados inválidos", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to save content section" });
     }
   });
 

@@ -260,31 +260,23 @@ export default function ContentPage() {
         const sectionName = getSectionDisplayName(sectionKey);
         console.log(`Saving section: ${sectionKey} with content length: ${contentData[sectionKey].length}`);
         
-        const response = await apiRequest("POST", `/api/projects/${projectId}/content`, {
+        // Use the mutation function directly for consistency
+        await saveContentSection.mutateAsync({
           sectionKey,
-          sectionName,
           content: contentData[sectionKey]
         });
         
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error(`Failed to save section ${sectionKey}:`, errorText);
-          throw new Error(`Failed to save section ${sectionKey}: ${response.statusText}`);
-        }
-        
-        const result = await response.json();
-        console.log(`Successfully saved section ${sectionKey}:`, result);
+        console.log(`Successfully saved section ${sectionKey}`);
       }
 
       // Update project step and status
-      const updateResponse = await apiRequest("PATCH", `/api/projects/${projectId}`, {
-        currentStep: 3,
-        status: 'template'
+      const updateResponse = await apiRequest(`/api/projects/${projectId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          currentStep: 3,
+          status: 'template'
+        })
       });
-
-      if (!updateResponse.ok) {
-        throw new Error('Failed to update project status');
-      }
 
       // Invalidate queries to refresh data
       queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId] });
