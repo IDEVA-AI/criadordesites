@@ -29,20 +29,23 @@ The application uses a modern full-stack architecture with the following compone
 
 ## Key Components
 
-### Authentication System
-- Uses Replit's OpenID Connect for user authentication
-- Session-based authentication with secure cookies
-- User data stored in PostgreSQL with automatic user creation/updates
+### Authentication System  
+- Uses database-based email/password authentication with "alunos" table
+- JWT token-based authentication with HTTP-only cookies
+- BCrypt password hashing for security
+- User registration and login forms with validation
+- Session management with 7-day token expiration
 - Protected routes requiring authentication
 
 ### Database Schema
-- **Users**: Stores user profile information from Replit auth
-- **Projects**: Main project entities with metadata and status tracking
+- **Alunos**: User authentication table with email, password, and name
+- **Projects**: Main project entities with metadata and status tracking (references alunos.id)
 - **Briefings**: Strategic planning data for each project
 - **Content Sections**: Generated content for different website sections
 - **Templates**: Visual design and layout configurations
 - **Prompts**: Final generated prompts for AI tools
-- **Sessions**: Session storage for authentication
+- **Sessions**: Session storage for cookie-based sessions
+- **Users**: Legacy table kept for compatibility
 
 ### Project Workflow
 1. **Briefing Step**: Collect strategic information about the website
@@ -58,7 +61,7 @@ The application uses a modern full-stack architecture with the following compone
 
 ## Data Flow
 
-1. **User Authentication**: Replit OAuth → Express session → Database user record
+1. **User Authentication**: Login/Register form → JWT token → HTTP-only cookie → Database aluno record
 2. **Project Creation**: Frontend form → API validation → Database storage
 3. **Step Navigation**: Linear progression through 4 steps with state persistence
 4. **Content Generation**: User input → AI processing → Database storage
@@ -75,10 +78,10 @@ The application uses a modern full-stack architecture with the following compone
 - **tailwindcss**: Utility-first CSS framework
 
 ### Authentication
-- **openid-client**: OpenID Connect client for Replit auth
-- **passport**: Authentication middleware
-- **express-session**: Session management
-- **connect-pg-simple**: PostgreSQL session store
+- **jsonwebtoken**: JWT token generation and verification
+- **bcrypt**: Password hashing and comparison
+- **cookie-parser**: HTTP cookie parsing
+- **express-session**: Session management (for cookies)
 
 ### Development Tools
 - **typescript**: Type safety
@@ -113,10 +116,11 @@ The application uses a modern full-stack architecture with the following compone
 - Complex relational data modeling
 - Serverless compatibility with Neon
 
-**Authentication Strategy**: Replit OpenID Connect selected for:
-- Seamless integration with Replit environment
-- No need for separate user management
-- Built-in security and session handling
+**Authentication Strategy**: Database-based authentication selected for:
+- Direct control over user management
+- Email/password login with secure JWT tokens
+- BCrypt password hashing for security
+- Flexible user registration and authentication flow
 
 **Frontend Framework**: React with TypeScript for:
 - Component reusability and maintainability

@@ -1,11 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, Lightbulb, FileText, Layout, Code } from "lucide-react";
+import { Check, Lightbulb, FileText, Layout, Code, LogIn, UserPlus } from "lucide-react";
+import { useLocation } from "wouter";
 
 export default function Landing() {
+  const [, setLocation] = useLocation();
+
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    setLocation("/login");
+  };
+
+  const handleRegister = () => {
+    setLocation("/register");
   };
 
   return (
@@ -76,19 +83,29 @@ export default function Landing() {
               </div>
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Bem-vindo</h2>
-            <p className="text-gray-600">Entre na sua conta para continuar</p>
+            <p className="text-gray-600">Entre na sua conta ou crie uma conta para começar</p>
           </div>
           
-          <div className="space-y-6">
+          <div className="space-y-4">
             <Button 
               onClick={handleLogin}
               className="w-full h-12 bg-gradient-to-r from-primary to-primary-600 hover:opacity-90 transition-opacity text-white font-medium"
             >
-              Entrar com Replit
+              <LogIn className="w-5 h-5 mr-2" />
+              Entrar
+            </Button>
+            
+            <Button 
+              onClick={handleRegister}
+              variant="outline"
+              className="w-full h-12 font-medium"
+            >
+              <UserPlus className="w-5 h-5 mr-2" />
+              Criar Conta
             </Button>
             
             <div className="text-center text-sm text-gray-500">
-              Faça login para acessar sua conta e criar sites profissionais com IA
+              Faça login ou crie sua conta para começar a criar sites profissionais com IA
             </div>
           </div>
         </div>

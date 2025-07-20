@@ -1,12 +1,12 @@
 import {
-  users,
+  alunos,
   projects,
   briefings,
   contentSections,
   templates,
   prompts,
-  type User,
-  type UpsertUser,
+  type Aluno,
+  type InsertAluno,
   type Project,
   type InsertProject,
   type Briefing,
@@ -17,21 +17,26 @@ import {
   type InsertTemplate,
   type Prompt,
   type InsertPrompt,
+  type LoginData,
+  type RegisterData,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
+import bcrypt from "bcrypt";
 
 export interface IStorage {
-  // User operations (required for Replit Auth)
-  getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  // Authentication operations
+  registerAluno(data: RegisterData): Promise<Aluno>;
+  loginAluno(data: LoginData): Promise<Aluno | null>;
+  getAluno(id: number): Promise<Aluno | undefined>;
+  getAlunoByEmail(email: string): Promise<Aluno | undefined>;
   
   // Project operations
-  getUserProjects(userId: string): Promise<Project[]>;
+  getAlunoProjects(alunoId: number): Promise<Project[]>;
   createProject(project: InsertProject): Promise<Project>;
-  getProject(id: number, userId: string): Promise<Project | undefined>;
-  updateProject(id: number, userId: string, updates: Partial<Project>): Promise<Project | undefined>;
-  deleteProject(id: number, userId: string): Promise<boolean>;
+  getProject(id: number, alunoId: number): Promise<Project | undefined>;
+  updateProject(id: number, alunoId: number, updates: Partial<Project>): Promise<Project | undefined>;
+  deleteProject(id: number, alunoId: number): Promise<boolean>;
   
   // Briefing operations
   getBriefing(projectId: number): Promise<Briefing | undefined>;
@@ -51,33 +56,44 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  // User operations
-  async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
-  }
-
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
+  // Authentication operations
+  async registerAluno(data: RegisterData): Promise<Aluno> {
+    const hashedPassword = await bcrypt.hash(data.password, 12);
+    const [aluno] = await db
+      .insert(alunos)
+      .values({
+        email: data.email,
+        password: hashedPassword,
+        name: data.name,
       })
       .returning();
-    return user;
+    return aluno;
+  }
+
+  async loginAluno(data: LoginData): Promise<Aluno | null> {
+    const aluno = await this.getAlunoByEmail(data.email);
+    if (!aluno) return null;
+    
+    const isValid = await bcrypt.compare(data.password, aluno.password);
+    return isValid ? aluno : null;
+  }
+
+  async getAluno(id: number): Promise<Aluno | undefined> {
+    const [aluno] = await db.select().from(alunos).where(eq(alunos.id, id));
+    return aluno;
+  }
+
+  async getAlunoByEmail(email: string): Promise<Aluno | undefined> {
+    const [aluno] = await db.select().from(alunos).where(eq(alunos.email, email));
+    return aluno;
   }
 
   // Project operations
-  async getUserProjects(userId: string): Promise<Project[]> {
+  async getAlunoProjects(alunoId: number): Promise<Project[]> {
     return await db
       .select()
       .from(projects)
-      .where(eq(projects.userId, userId))
+      .where(eq(projects.alunoId, alunoId))
       .orderBy(desc(projects.updatedAt));
   }
 
@@ -89,28 +105,28 @@ export class DatabaseStorage implements IStorage {
     return newProject;
   }
 
-  async getProject(id: number, userId: string): Promise<Project | undefined> {
+  async getProject(id: number, alunoId: number): Promise<Project | undefined> {
     const [project] = await db
       .select()
       .from(projects)
-      .where(and(eq(projects.id, id), eq(projects.userId, userId)));
+      .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)));
     return project;
   }
 
-  async updateProject(id: number, userId: string, updates: Partial<Project>): Promise<Project | undefined> {
+  async updateProject(id: number, alunoId: number, updates: Partial<Project>): Promise<Project | undefined> {
     const [project] = await db
       .update(projects)
       .set({ ...updates, updatedAt: new Date() })
-      .where(and(eq(projects.id, id), eq(projects.userId, userId)))
+      .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)))
       .returning();
     return project;
   }
 
-  async deleteProject(id: number, userId: string): Promise<boolean> {
+  async deleteProject(id: number, alunoId: number): Promise<boolean> {
     const result = await db
       .delete(projects)
-      .where(and(eq(projects.id, id), eq(projects.userId, userId)));
-    return result.rowCount > 0;
+      .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)));
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Briefing operations

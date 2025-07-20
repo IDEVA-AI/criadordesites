@@ -1,14 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 
 export function useAuth() {
-  const { data: user, isLoading } = useQuery({
+  const { data: aluno, isLoading, error } = useQuery({
     queryKey: ["/api/auth/user"],
     retry: false,
   });
 
   return {
-    user,
+    aluno,
+    user: aluno, // Keep for compatibility
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated: !!aluno && !error,
   };
 }

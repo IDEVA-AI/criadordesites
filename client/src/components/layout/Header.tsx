@@ -9,10 +9,17 @@ interface HeaderProps {
 }
 
 export default function Header({ onNewProject }: HeaderProps) {
-  const { user } = useAuth();
+  const { aluno, user } = useAuth(); // Keep user for compatibility
+  const currentUser = aluno || user;
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.href = "/";
+    } catch (error) {
+      console.error("Logout error:", error);
+      window.location.href = "/";
+    }
   };
 
   const getInitials = (name?: string) => {
@@ -52,17 +59,17 @@ export default function Header({ onNewProject }: HeaderProps) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                 <Avatar className="h-10 w-10">
-                  <AvatarImage src={user?.profileImageUrl} alt={user?.firstName || "User"} />
+                  <AvatarImage src={currentUser?.profileImageUrl} alt={currentUser?.name || currentUser?.firstName || "User"} />
                   <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white">
-                    {getInitials(`${user?.firstName} ${user?.lastName}`)}
+                    {getInitials(currentUser?.name || `${currentUser?.firstName} ${currentUser?.lastName}` || currentUser?.email)}
                   </AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <div className="flex flex-col space-y-1 p-2">
-                <p className="text-sm font-medium leading-none">{user?.firstName} {user?.lastName}</p>
-                <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
+                <p className="text-sm font-medium leading-none">{currentUser?.name || `${currentUser?.firstName} ${currentUser?.lastName}` || "Usuário"}</p>
+                <p className="text-xs leading-none text-muted-foreground">{currentUser?.email}</p>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem className="cursor-pointer">
