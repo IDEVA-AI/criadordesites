@@ -47,6 +47,14 @@ The application uses a modern full-stack architecture with the following compone
 - **Sessions**: Session storage for cookie-based sessions
 - **Users**: Legacy table kept for compatibility
 
+### Recent Changes (July 20, 2025)
+- Simplified project creation form to use only "Company Name" as both project name and client name
+- Fixed AI generation API calls across all components (CreateProject, Briefing, Content, Template)
+- Repositioned AI generation buttons to avoid overlapping textarea content
+- Auto-advance functionality added - selecting site type automatically moves to step 2
+- Resolved database schema conflicts by removing legacy user_id column from projects table
+- All authentication and project management features now fully functional with alunos table
+
 ### Project Workflow
 1. **Briefing Step**: Collect strategic information about the website
 2. **Content Step**: Generate professional content for different sections

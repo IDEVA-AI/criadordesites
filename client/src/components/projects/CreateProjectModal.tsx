@@ -41,6 +41,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   const handleSiteTypeSelect = (siteType: string) => {
     setSelectedSiteType(siteType);
     setProjectData(prev => ({ ...prev, siteType: siteType as any }));
+    // Auto-advance to step 2
+    setTimeout(() => {
+      setCurrentStep(2);
+    }, 300);
   };
 
   const handleNext = () => {
@@ -274,19 +278,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               </div>
 
               <div>
-                <Label htmlFor="businessDescription">Descrição do Negócio *</Label>
-                <div className="relative">
-                  <Textarea
-                    id="businessDescription"
-                    placeholder="Descreva brevemente o negócio, seus principais serviços e diferenciais..."
-                    rows={3}
-                    value={projectData.businessDescription || ""}
-                    onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
-                  />
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="businessDescription">Descrição do Negócio *</Label>
                   <Button
                     type="button"
                     size="sm"
-                    className="absolute bottom-3 right-3 h-7 bg-gradient-to-r from-purple-500 to-blue-500 hover:opacity-90"
+                    variant="outline"
+                    className="h-7 bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90 border-0"
                     onClick={handleGenerateBusinessDescription}
                     disabled={generateAI.isPending}
                   >
@@ -298,22 +296,23 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     Gerar com IA
                   </Button>
                 </div>
+                <Textarea
+                  id="businessDescription"
+                  placeholder="Descreva brevemente o negócio, seus principais serviços e diferenciais..."
+                  rows={3}
+                  value={projectData.businessDescription || ""}
+                  onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
+                />
               </div>
 
               <div>
-                <Label htmlFor="siteObjectives">Objetivos do Site *</Label>
-                <div className="relative">
-                  <Textarea
-                    id="siteObjectives"
-                    placeholder="Ex: Gerar leads qualificados, aumentar credibilidade, apresentar serviços..."
-                    rows={3}
-                    value={projectData.siteObjectives || ""}
-                    onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
-                  />
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="siteObjectives">Objetivos do Site *</Label>
                   <Button
                     type="button"
                     size="sm"
-                    className="absolute bottom-3 right-3 h-7 bg-gradient-to-r from-purple-500 to-blue-500 hover:opacity-90"
+                    variant="outline"
+                    className="h-7 bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90 border-0"
                     onClick={handleGenerateSiteObjectives}
                     disabled={generateAI.isPending}
                   >
@@ -325,6 +324,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     Gerar com IA
                   </Button>
                 </div>
+                <Textarea
+                  id="siteObjectives"
+                  placeholder="Ex: Gerar leads qualificados, aumentar credibilidade, apresentar serviços..."
+                  rows={3}
+                  value={projectData.siteObjectives || ""}
+                  onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
+                />
               </div>
             </div>
           </div>

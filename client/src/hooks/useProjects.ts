@@ -38,7 +38,10 @@ export function useCreateProject() {
 
   return useMutation({
     mutationFn: async (data: CreateProjectData) => {
-      const response = await apiRequest("POST", "/api/projects", data);
+      const response = await apiRequest("/api/projects", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
       return response.json();
     },
     onSuccess: (newProject: Project) => {
@@ -104,7 +107,10 @@ export function useUpdateProject() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: number; data: Partial<Project> }) => {
-      const response = await apiRequest("PATCH", `/api/projects/${id}`, data);
+      const response = await apiRequest(`/api/projects/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data)
+      });
       return response.json();
     },
     onSuccess: (updatedProject: Project) => {
@@ -138,7 +144,9 @@ export function useDeleteProject() {
 
   return useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/projects/${id}`);
+      await apiRequest(`/api/projects/${id}`, {
+        method: "DELETE"
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
