@@ -44,13 +44,12 @@ export default function Login() {
         description: "Bem-vindo de volta ao Criador de Sites IA.",
       });
       
-      // Force immediate refresh of auth query
+      // Invalidate and refetch to ensure the auth state is updated
       await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/aluno"] });
       
-      // Use a small delay to ensure the query refresh happens
-      setTimeout(() => {
-        setLocation("/");
-      }, 100);
+      // Navigate after ensuring auth state is updated
+      setLocation("/");
     },
     onError: (error: any) => {
       toast({

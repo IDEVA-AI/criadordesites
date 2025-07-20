@@ -98,6 +98,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Aluno endpoint for authentication check
+  app.get('/api/aluno', authMiddleware, async (req, res) => {
+    try {
+      const { password, ...alunoWithoutPassword } = req.aluno!;
+      res.json(alunoWithoutPassword);
+    } catch (error) {
+      console.error("Error fetching aluno:", error);
+      res.status(500).json({ message: "Falha ao buscar aluno" });
+    }
+  });
+
   // Project routes
   app.get('/api/projects', authMiddleware, async (req, res) => {
     try {
