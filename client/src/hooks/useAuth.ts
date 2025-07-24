@@ -9,8 +9,7 @@ export function useAuth() {
     refetchOnWindowFocus: false,
   });
 
-  // Debug logging
-  console.log("Auth state:", { aluno, isLoading, error, hasAluno: !!aluno });
+
 
   // More robust authentication check
   const isAuthenticated = !isLoading && !!aluno && !error;

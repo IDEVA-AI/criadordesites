@@ -37,8 +37,6 @@ export default function Login() {
       });
     },
     onSuccess: async () => {
-      console.log("Login successful, updating auth state...");
-      
       toast({
         title: "Login realizado com sucesso!",
         description: "Bem-vindo de volta ao Criador de Sites IA.",

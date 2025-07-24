@@ -17,12 +17,8 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { isAuthenticated, isLoading, aluno } = useAuth();
 
-  // Debug logging
-  console.log("Router state:", { isAuthenticated, isLoading, hasAluno: !!aluno });
-
   // Loading state
   if (isLoading) {
-    console.log("Router: showing loading state");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
