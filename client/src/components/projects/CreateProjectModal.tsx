@@ -142,8 +142,9 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           siteType: selectedSiteType, 
           segment: projectData.segment,
           location: projectData.location,
-          businessDescription: projectData.businessDescription,
-          businessSummary: projectData.businessSummary
+          businessSummary: projectData.businessSummary,
+          businessProposal: projectData.businessProposal,
+          businessDescription: projectData.businessDescription
         } 
       });
       setProjectData(prev => ({ ...prev, siteObjectives: result.content }));
@@ -344,56 +345,38 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           </div>
         )}
 
-        {/* Step 3: Triple Agent System */}
+        {/* Step 3: AI-Powered Final Configuration */}
         {currentStep === 3 && (
           <div className="space-y-6">
             <div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Finalização do Projeto</h4>
-              <p className="text-gray-600">Três agentes IA irão gerar automaticamente o conteúdo final</p>
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">Configuração Final Inteligente</h4>
+              <p className="text-gray-600">Nossa IA criará automaticamente a proposta e conteúdo otimizado para seu negócio</p>
             </div>
 
             <div className="space-y-6">
-              {/* Agente 1: Proposta Automática */}
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h5 className="text-sm font-semibold text-gray-900">🎯 Proposta do Negócio</h5>
-                    <p className="text-xs text-gray-600">Gerada automaticamente ao entrar na etapa 3</p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-7 bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 border-0"
-                    onClick={handleGenerateBusinessProposal}
-                    disabled={generateAI.isPending}
-                  >
-                    {generateAI.isPending ? (
-                      <Spinner size="sm" className="mr-1" />
-                    ) : (
-                      <Zap className="w-3 h-3 mr-1" />
-                    )}
-                    Gerar Proposta
-                  </Button>
-                </div>
-                <div className="p-3 bg-white rounded border">
-                  {generateAI.isPending && !projectData.businessProposal ? (
-                    <div className="flex items-center space-x-2">
-                      <Spinner size="sm" />
-                      <p className="text-sm text-gray-600">Gerando proposta automaticamente...</p>
-                    </div>
-                  ) : (
-                    <p className="text-sm text-gray-800 font-medium">
-                      {projectData.businessProposal || "A proposta será gerada automaticamente ao entrar na etapa 3"}
-                    </p>
-                  )}
-                </div>
+              {/* Auto-Generated Business Proposal */}
+              <div>
+                <Label htmlFor="businessProposal">Proposta do Negócio *</Label>
+                <Textarea
+                  id="businessProposal"
+                  placeholder="Proposta gerada automaticamente baseada nos dados fornecidos..."
+                  rows={3}
+                  value={projectData.businessProposal || ""}
+                  onChange={(e) => setProjectData(prev => ({ ...prev, businessProposal: e.target.value }))}
+                  className={generateAI.isPending && !projectData.businessProposal ? "animate-pulse" : ""}
+                />
+                {generateAI.isPending && !projectData.businessProposal && (
+                  <p className="text-xs text-blue-600 mt-1 flex items-center">
+                    <Spinner size="sm" className="mr-2" />
+                    Gerando proposta automaticamente...
+                  </p>
+                )}
               </div>
 
-              {/* Agente 2: Descrição Detalhada */}
+              {/* Business Description */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="businessDescription">📝 Descrição Detalhada do Negócio *</Label>
+                  <Label htmlFor="businessDescription">Descrição Detalhada do Negócio *</Label>
                   <Button
                     type="button"
                     size="sm"
@@ -407,22 +390,22 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar Descrição IA
+                    Gerar com IA
                   </Button>
                 </div>
                 <Textarea
                   id="businessDescription"
-                  placeholder="A IA irá gerar uma descrição detalhada usando todos os dados fornecidos anteriormente..."
+                  placeholder="Descrição profissional será gerada usando a proposta e dados anteriores..."
                   rows={4}
                   value={projectData.businessDescription || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
                 />
               </div>
 
-              {/* Agente 3: Objetivos do Site */}
+              {/* Site Objectives */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="siteObjectives">🎯 Objetivos do Site *</Label>
+                  <Label htmlFor="siteObjectives">Objetivos do Site *</Label>
                   <Button
                     type="button"
                     size="sm"
@@ -436,31 +419,17 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar Objetivos IA
+                    Gerar com IA
                   </Button>
                 </div>
                 <Textarea
                   id="siteObjectives"
-                  placeholder="A IA irá gerar objetivos específicos baseados em todas as informações coletadas..."
+                  placeholder="Objetivos estratégicos serão criados com base em todo o contexto coletado..."
                   rows={4}
                   value={projectData.siteObjectives || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
                 />
               </div>
-
-              {/* Resumo de Dados */}
-              {projectData.businessSummary && (
-                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <p className="text-sm text-gray-700 font-medium mb-2">📋 Dados utilizados pelos agentes:</p>
-                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
-                    <div><strong>Empresa:</strong> {projectData.companyName}</div>
-                    <div><strong>Segmento:</strong> {projectData.segment}</div>
-                    <div><strong>Localização:</strong> {projectData.location}</div>
-                    <div><strong>Tipo:</strong> {selectedSiteType}</div>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-2"><strong>Resumo:</strong> {projectData.businessSummary}</p>
-                </div>
-              )}
             </div>
           </div>
         )}

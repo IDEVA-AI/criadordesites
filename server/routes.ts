@@ -507,7 +507,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
         case 'site_objectives':
           const siteContext = context || {};
-          const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription: businessDesc, businessSummary: businessSum } = siteContext;
+          const { companyName: company, segment: seg, siteType: type, location: loc, businessSummary: businessSum, businessProposal: businessProp, businessDescription: businessDesc } = siteContext;
           
           // Use the structured prompt format for site objectives
           const objectivesPrompt = `Você é um consultor de estratégia digital. Defina os objetivos principais que o site da empresa "${company || 'nossa empresa'}" deve alcançar.
@@ -518,6 +518,7 @@ INFORMAÇÕES DA EMPRESA:
 - [Localização]: ${loc || 'Nossa Região'}
 - [Tipo de site]: ${type === 'corporativo' ? 'Site corporativo' : type === 'servicos' ? 'Site de serviços' : type === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
 - [Resumo do Negócio]: ${businessSum || 'Informações não fornecidas'}
+- [Proposta do Negócio]: ${businessProp || 'Não disponível'}
 - [Descrição Completa]: ${businessDesc || 'Não disponível'}
 
 INSTRUÇÕES:
