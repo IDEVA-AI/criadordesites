@@ -24,7 +24,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedSiteType, setSelectedSiteType] = useState<string>("");
-  const [projectData, setProjectData] = useState<Partial<CreateProjectData>>({});
+  const [projectData, setProjectData] = useState<Partial<CreateProjectData & { businessSummary: string }>>({});
   
   const createProject = useCreateProject();
 
@@ -51,6 +51,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     if (currentStep === 1 && selectedSiteType) {
       setCurrentStep(2);
     } else if (currentStep === 2) {
+      setCurrentStep(3);
+    } else if (currentStep === 3) {
       handleCreateProject();
     }
   };
@@ -62,7 +64,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleCreateProject = async () => {
-    if (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp) {
+    if (!projectData.companyName || !projectData.segment || !projectData.location || 
+        !projectData.whatsapp || !projectData.businessDescription || !projectData.siteObjectives) {
       return;
     }
 
@@ -97,7 +100,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           companyName: projectData.companyName,
           segment: projectData.segment,
           location: projectData.location,
-          siteType: selectedSiteType
+          siteType: selectedSiteType,
+          businessSummary: projectData.businessSummary
         } 
       });
       setProjectData(prev => ({ ...prev, businessDescription: result.content }));
@@ -115,7 +119,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           siteType: selectedSiteType, 
           segment: projectData.segment,
           location: projectData.location,
-          businessDescription: projectData.businessDescription
+          businessDescription: projectData.businessDescription,
+          businessSummary: projectData.businessSummary
         } 
       });
       setProjectData(prev => ({ ...prev, siteObjectives: result.content }));
@@ -162,6 +167,17 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               </div>
               <span className={`text-sm ${currentStep >= 2 ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
                 Dados da Empresa
+              </span>
+            </div>
+            <div className="w-12 h-px bg-gray-300"></div>
+            <div className="flex items-center space-x-2">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                currentStep >= 3 ? 'bg-primary text-white' : 'bg-gray-300 text-gray-500'
+              }`}>
+                3
+              </div>
+              <span className={`text-sm ${currentStep >= 3 ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
+                Descrição & Objetivos
               </span>
             </div>
           </div>
@@ -289,6 +305,32 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               </div>
 
               <div>
+                <Label htmlFor="businessSummary">Resumo do Negócio *</Label>
+                <Textarea
+                  id="businessSummary"
+                  placeholder="Descreva brevemente o que a empresa faz, os serviços que presta e outros detalhes importantes..."
+                  rows={4}
+                  value={projectData.businessSummary || ""}
+                  onChange={(e) => setProjectData(prev => ({ ...prev, businessSummary: e.target.value }))}
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  Este resumo será usado pela IA para gerar a descrição detalhada do negócio e os objetivos do site.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Business Description & Site Objectives */}
+        {currentStep === 3 && (
+          <div className="space-y-6">
+            <div>
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">Descrição do Negócio & Objetivos</h4>
+              <p className="text-gray-600">Finalize os dados do projeto com descrição detalhada e objetivos</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
                 <div className="flex items-center justify-between mb-2">
                   <Label htmlFor="businessDescription">Descrição do Negócio *</Label>
                   <Button
@@ -309,8 +351,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 </div>
                 <Textarea
                   id="businessDescription"
-                  placeholder="Descreva brevemente o negócio, seus principais serviços e diferenciais..."
-                  rows={3}
+                  placeholder="Descrição completa do negócio será gerada pela IA..."
+                  rows={4}
                   value={projectData.businessDescription || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
                 />
@@ -337,8 +379,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 </div>
                 <Textarea
                   id="siteObjectives"
-                  placeholder="Ex: Gerar leads qualificados, aumentar credibilidade, apresentar serviços..."
-                  rows={3}
+                  placeholder="Objetivos específicos do site serão gerados pela IA..."
+                  rows={4}
                   value={projectData.siteObjectives || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
                 />
@@ -365,7 +407,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               onClick={handleNext}
               disabled={
                 (currentStep === 1 && !selectedSiteType) ||
-                (currentStep === 2 && (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp)) ||
+                (currentStep === 2 && (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp || !projectData.businessSummary)) ||
+                (currentStep === 3 && (!projectData.businessDescription || !projectData.siteObjectives)) ||
                 createProject.isPending
               }
               className="bg-gradient-to-r from-primary to-primary-600 text-white hover:opacity-90"
@@ -376,7 +419,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                   Criando...
                 </>
               ) : (
-                currentStep === 2 ? 'Criar Projeto' : 'Continuar'
+                currentStep === 3 ? 'Criar Projeto' : 'Continuar →'
               )}
             </Button>
           </div>

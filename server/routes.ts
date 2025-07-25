@@ -366,7 +366,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       switch (type) {
         case 'business_description':
-          const { companyName, segment, location, siteType } = context || {};
+          const { companyName, segment, location, siteType, businessSummary } = context || {};
           
           // Use the structured prompt format for business description
           const businessPrompt = `Você é um especialista em marketing digital e copywriting. Crie uma descrição profissional e atrativa para a empresa "${companyName || 'nossa empresa'}".
@@ -376,17 +376,18 @@ INFORMAÇÕES DA EMPRESA:
 - [Segmento]: ${segment || 'Diversos Setores'}
 - [Localização]: ${location || 'Nossa Região'}
 - [Tipo de site]: ${siteType === 'corporativo' ? 'Site corporativo' : siteType === 'servicos' ? 'Site de serviços' : siteType === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
+- [Resumo do Negócio]: ${businessSummary || 'Informações não fornecidas'}
 
 INSTRUÇÕES:
-0. [Busque as informações gerais do segmento e os dados da empresa para gerar]
+0. [Use o resumo do negócio fornecido para gerar uma descrição mais detalhada e profissional]
 1. Escreva entre 80-120 palavras
 2. Use linguagem profissional mas acessível
-3. Destaque os principais serviços/produtos
+3. Destaque os principais serviços/produtos mencionados no resumo
 4. Mencione diferenciais competitivos
 5. Inclua benefícios para o cliente
 6. Use tom confiante e credível
 7. NÃO use frases clichês como "excelência" ou "qualidade superior"
-8. Seja específico sobre o que a empresa oferece`;
+8. Seja específico sobre o que a empresa oferece baseado no resumo fornecido`;
           
           // Generate content following the structured prompt guidelines
           const generateBusinessDescription = (name: string, segment: string, location: string, siteType: string) => {
@@ -426,7 +427,7 @@ INSTRUÇÕES:
           
         case 'site_objectives':
           const siteContext = context || {};
-          const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription: businessDesc } = siteContext;
+          const { companyName: company, segment: seg, siteType: type, location: loc, businessDescription: businessDesc, businessSummary: businessSum } = siteContext;
           
           // Use the structured prompt format for site objectives
           const objectivesPrompt = `Você é um consultor de estratégia digital. Defina os objetivos principais que o site da empresa "${company || 'nossa empresa'}" deve alcançar.
@@ -436,6 +437,8 @@ INFORMAÇÕES DA EMPRESA:
 - [Segmento]: ${seg || 'Diversos Setores'}
 - [Localização]: ${loc || 'Nossa Região'}
 - [Tipo de site]: ${type === 'corporativo' ? 'Site corporativo' : type === 'servicos' ? 'Site de serviços' : type === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
+- [Resumo do Negócio]: ${businessSum || 'Informações não fornecidas'}
+- [Descrição Completa]: ${businessDesc || 'Não disponível'}
 
 INSTRUÇÕES:
 0. [Busque os dados e descrição do negócio para gerar]
