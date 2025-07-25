@@ -125,6 +125,122 @@ export default function PromptPage() {
     },
   });
 
+  // Function to generate design instructions for each section
+  const generateSectionDesignInstructions = (sectionKey: string, content: string, project: any, briefing: any) => {
+    const sectionDesigns: Record<string, any> = {
+      'home': {
+        layout: 'Hero section com header fixo',
+        ui: 'Banner principal fullscreen, título impactante, subtítulo explicativo, CTA primário destacado',
+        ux: 'Primeira impressão decisiva, navegação clara, call-to-action evidente',
+        copy: 'Título: máximo 8 palavras, subtítulo: benefício principal, CTA: ação específica'
+      },
+      'sobre': {
+        layout: 'Seção informativa com grid 50/50',
+        ui: 'Imagem/vídeo institucional à esquerda, texto estruturado à direita, ícones de credibilidade',
+        ux: 'Construção de confiança, storytelling visual, elementos de prova social',
+        copy: 'História da empresa, missão clara, números/conquistas, tom pessoal e confiável'
+      },
+      'sobre-mim': {
+        layout: 'Seção pessoal com foto profissional',
+        ui: 'Foto profissional destacada, texto biográfico, certificações/formações, experiência',
+        ux: 'Humanização da marca, construção de autoridade, conexão emocional',
+        copy: 'Apresentação pessoal, credenciais, experiência relevante, abordagem humanizada'
+      },
+      'diferenciais': {
+        layout: 'Grid de cards ou lista destacada',
+        ui: 'Cards com ícones, títulos chamativos, descrições concisas, hierarquia visual clara',
+        ux: 'Escaneabilidade, compreensão rápida, destaque dos pontos fortes',
+        copy: 'Títulos objetivos, benefícios mensuráveis, linguagem de impacto, máximo 3-4 diferenciais'
+      },
+      'servicos': {
+        layout: 'Grid responsivo de serviços',
+        ui: 'Cards organizados, ícones representativos, preços/pacotes se aplicável, CTAs secundários',
+        ux: 'Organização clara, facilidade de comparação, caminho para conversão',
+        copy: 'Títulos dos serviços, descrições objetivas, benefícios específicos, indicação de resultados'
+      },
+      'portfolio': {
+        layout: 'Galeria visual com filtros',
+        ui: 'Grid de projetos, filtros por categoria, modal com detalhes, before/after se aplicável',
+        ux: 'Demonstração de competência, navegação intuitiva, foco nos resultados',
+        copy: 'Títulos dos projetos, resultados alcançados, tecnologias/métodos utilizados'
+      },
+      'depoimentos': {
+        layout: 'Carousel ou grid de testimonials',
+        ui: 'Cards com fotos dos clientes, estrelas/rating, aspas destacadas, dados do cliente',
+        ux: 'Credibilidade social, rotação automática, elementos de confiança',
+        copy: 'Depoimentos específicos, resultados mencionados, nomes e empresas reais, linguagem autêntica'
+      },
+      'contato': {
+        layout: 'Formulário + informações de contato',
+        ui: 'Formulário simplificado, informações de contato visíveis, mapa se aplicável, WhatsApp destacado',
+        ux: 'Redução de fricção, múltiplas formas de contato, resposta rápida esperada',
+        copy: 'CTA claro, campos essenciais apenas, expectativa de retorno, urgência controlada'
+      },
+      'problema': {
+        layout: 'Seção de identificação de dor',
+        ui: 'Título impactante, lista de dores/problemas, elementos visuais que reforçam urgência',
+        ux: 'Identificação imediata, conexão emocional, preparação para solução',
+        copy: 'Linguagem de dor, problemas específicos do público, questionamentos direcionados'
+      },
+      'solucao': {
+        layout: 'Apresentação da proposta de valor',
+        ui: 'Título da solução, explicação clara, benefícios listados, diferencial competitivo',
+        ux: 'Alívio após problema, clareza da proposta, transição suave',
+        copy: 'Solução específica, como funciona, benefícios diretos, promessa de resultado'
+      },
+      'beneficios': {
+        layout: 'Lista estruturada de vantagens',
+        ui: 'Ícones + títulos + descrições, hierarquia de importância, elementos visuais de destaque',
+        ux: 'Facilidade de compreensão, ordem de prioridade, motivação crescente',
+        copy: 'Benefícios tangíveis, transformação prometida, linguagem de resultado'
+      },
+      'conteudo': {
+        layout: 'Módulos do curso estruturados',
+        ui: 'Accordion ou cards expansíveis, progresso visual, tempo estimado, nível de dificuldade',
+        ux: 'Transparência do conteúdo, expectativa clara, percepção de valor',
+        copy: 'Títulos dos módulos, objetivos de aprendizado, duração, material incluído'
+      },
+      'instrutor': {
+        layout: 'Seção de autoridade e credibilidade',
+        ui: 'Foto profissional grande, biografia destacada, certificações, cases de sucesso',
+        ux: 'Construção de autoridade, confiança no instrutor, validação social',
+        copy: 'Apresentação profissional, experiência relevante, resultados dos alunos, reconhecimentos'
+      },
+      'oferta': {
+        layout: 'Seção de conversão principal',
+        ui: 'Preço destacado, comparação de planos, urgência/escassez, garantias, CTA principal muito visível',
+        ux: 'Decisão facilitada, redução de riscos, urgência sem pressão excessiva',
+        copy: 'Preço com desconto, valor original riscado, garantia clara, prazo limitado, CTA de ação'
+      }
+    };
+
+    const sectionConfig = sectionDesigns[sectionKey] || {
+      layout: 'Seção padrão responsiva',
+      ui: 'Layout limpo, tipografia hierárquica, elementos visuais de apoio',
+      ux: 'Navegação intuitiva, informação clara, objetivo bem definido',
+      copy: 'Conteúdo relevante, linguagem adequada ao público, call-to-action quando necessário'
+    };
+
+    return `## ${sectionKey.toUpperCase()}
+
+📐 **LAYOUT & ESTRUTURA:**
+${sectionConfig.layout}
+
+🎨 **UI DESIGN:**
+${sectionConfig.ui}
+
+👤 **UX DESIGN:**
+${sectionConfig.ux}
+
+✍️ **COPY & CONTEÚDO:**
+${sectionConfig.copy}
+
+📝 **CONTEÚDO ESPECÍFICO:**
+${content}
+
+---`;
+  };
+
   const generatePrompt = () => {
     if (!project || !briefing || !sections) {
       toast({
@@ -165,11 +281,10 @@ export default function PromptPage() {
 - Funcionalidades: ${briefing.features}
 - Referências: ${briefing.references}
 
-📄 CONTEÚDO DAS SEÇÕES:
-${Object.entries(contentSections).map(([key, content]) => `
-${key.toUpperCase()}:
-${content}
-`).join('')}
+📄 INSTRUÇÕES DE DESIGN POR SEÇÃO:
+${Object.entries(contentSections).map(([key, content]) => {
+  return generateSectionDesignInstructions(key, content, project, briefing);
+}).join('\n\n')}
 
 🎨 DESIGN E ESTRUTURA:
 - Design moderno e profissional

@@ -1,0 +1,33 @@
+vou te trazer um contexto... a etapa que cria as seções e talz, a ia analisa cada seção e meio que gera um texto como se fosse a empresa falando dela para o cliente, gerando um material bruto interessante para que cada seção seja lida por outra ia que vai gerar as instruções pro codificador de ia, seção por seção, aplicando contexto e instruindo sobre com base no texto como gerar o ui e ux da seção, passando: Cada seção do site teria uma regra interna de transformação do texto bruto para UI/UX com base em: * Objetivo da seção * Intenção do conteúdo * Elementos visuais mais eficazes e outros elementos de copy, ui, ux, cta ....
+
+---
+
+prompt final gerado abaixo... porém, quero que ao invez da descrição, tenha instruçoes de ui design, ux design e copy simples e claras, separados por seção, para a ia que irá codificar entende?
+
+---
+
+📄 CONTEÚDO DAS SEÇÕES:
+
+DIFERENCIAIS:
+
+O que torna a Petshop Doguinhu única no mercado de Veterinária e Pet Shop? Nossa abordagem diferenciada combina inovação com resultados comprovados. Oferecemos atendimento personalizado, soluções customizadas e um time de especialistas dedicados ao seu sucesso. Trabalhamos com transparência total, prazos realistas e foco em ROI. Além disso, nossa metodologia exclusiva garante entregas que superam expectativas. Escolha a Petshop Doguinhu e experimente a diferença de trabalhar com quem realmente se importa com seu resultado.
+
+SERVICOS:
+
+A Petshop Doguinhu oferece um portfólio completo de soluções em Veterinária e Pet Shop, desenvolvido para atender às mais diversas necessidades do mercado. Nossos serviços são resultado de anos de experiência e constante inovação, garantindo qualidade excepcional e resultados mensuráveis. Cada projeto recebe atenção personalizada de nossa equipe especializada, assegurando que suas expectativas não apenas sejam atendidas, mas superadas. Entre em contato via WhatsApp e descubra como nossas soluções podem impulsionar seu negócio.
+
+DEPOIMENTOS:
+
+Conteúdo personalizado da Petshop Doguinhu sobre Veterinária e Pet Shop. Entre em contato via WhatsApp e saiba mais sobre nossos serviços especializados.
+
+HOME:
+
+Bem-vindos à Petshop Doguinhu! Somos uma empresa líder no segmento de Veterinária e Pet Shop, oferecendo soluções inovadoras e personalizadas que transformam negócios e geram resultados excepcionais. A Petshop Doguinhu atua no mercado de Veterinária e Pet Shop em São Paulo SP, oferecendo serviços veterinários completos, produtos premium para pets, grooming especializado e acessórios exclusivos. No... Entre em contato via WhatsApp e descubra como podemos impulsionar seu sucesso.
+
+SOBRE:
+
+A Petshop Doguinhu nasceu da paixão por Veterinária e Pet Shop e do desejo de fazer a diferença no mercado. A Petshop Doguinhu atua no mercado de Veterinária e Pet Shop em São Paulo SP, oferecendo serviços veterinários completos, produtos premium para pets, grooming especializado e acessórios exclusivos. Nossos diferenciais incluem atendimento 24h, profissionais especializados, equipamentos modernos e amor genuíno pelos animais, garantindo que cada cliente receba a atenção e o resultado que merece. Com foco em inovação e satisfação do cliente, construímos relacionamentos duradouros baseados em confiança, transparência e resultados consistentes que superam expectativas. Nossa trajetória é marcada por resultados excepcionais e relacionamentos duradouros. Hoje, nos orgulhamos de ser referência em qualidade e confiabilidade, sempre priorizando o sucesso de quem confia em nosso trabalho.
+
+CONTATO:
+
+Pronto para transformar seu negócio com as soluções da Petshop Doguinhu? Nossa equipe especializada em Veterinária e Pet Shop está aguardando sua mensagem no WhatsApp. Oferecemos atendimento personalizado, orçamentos sem compromisso e propostas desenvolvidas especialmente para suas necessidades. Não perca mais tempo com soluções genéricas - venha descobrir como nossa expertise pode fazer a diferença no seu projeto. Clique no botão e vamos conversar agora mesmo!
