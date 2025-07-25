@@ -550,6 +550,181 @@ INSTRUÇÕES:
             loc || 'nossa região'
           );
           break;
+          
+        case 'company_analysis':
+          const analysisContext = context || {};
+          const {
+            companyName: analysisCompany,
+            segment: analysisSegment,
+            location: analysisLocation,
+            siteType: analysisSiteType,
+            businessSummary: analysisSummary,
+            businessProposal: analysisProposal,
+            businessDescription: analysisDescription,
+            siteObjectives: analysisObjectives,
+            whatsapp: analysisWhatsapp
+          } = analysisContext;
+
+          // Generate comprehensive company analysis
+          const generateCompanyAnalysis = (
+            companyName: string,
+            segment: string,
+            location: string,
+            siteType: string,
+            businessSummary: string,
+            businessProposal: string,
+            businessDescription: string,
+            siteObjectives: string,
+            whatsapp: string
+          ) => {
+            // Analyze communication personality based on all inputs
+            let personalidadeComunicacao = "profissional";
+            let nivelFormalidade = "equilibrado";
+            let focoPrincipal = "servicos";
+            
+            // Determine communication style from content
+            const allContent = `${businessSummary} ${businessProposal} ${businessDescription} ${siteObjectives}`.toLowerCase();
+            
+            if (allContent.includes("acolhedor") || allContent.includes("carinho") || allContent.includes("família")) {
+              personalidadeComunicacao = "calorosa";
+            } else if (allContent.includes("técnic") || allContent.includes("especializ") || allContent.includes("tecnologia")) {
+              personalidadeComunicacao = "tecnica";
+            } else if (allContent.includes("próxim") || allContent.includes("amig") || allContent.includes("pessoal")) {
+              personalidadeComunicacao = "amigavel";
+            }
+
+            // Determine formality level
+            if (allContent.includes("inovador") || allContent.includes("jovem") || allContent.includes("dinâmic")) {
+              nivelFormalidade = "casual";
+            } else if (allContent.includes("corporativ") || allContent.includes("empresarial") || allContent.includes("institucional")) {
+              nivelFormalidade = "formal";
+            }
+
+            // Determine main focus
+            if (allContent.includes("produto") || allContent.includes("venda") || allContent.includes("mercadoria")) {
+              focoPrincipal = "produtos";
+            } else if (allContent.includes("conhecimento") || allContent.includes("expertise") || allContent.includes("especialista")) {
+              focoPrincipal = "expertise";
+            } else if (allContent.includes("atendimento") || allContent.includes("relacionamento") || allContent.includes("cuidado")) {
+              focoPrincipal = "atendimento";
+            }
+
+            // Analyze differential type
+            let tipoDiferencial = "especializacao";
+            let mensagemDiferencial = "Nossa expertise e compromisso com a qualidade";
+            let provaDiferencial = "metodologia_unica";
+
+            if (allContent.includes("anos") || allContent.includes("experiência") || allContent.includes("tradição")) {
+              tipoDiferencial = "experiencia";
+              provaDiferencial = "tempo_mercado";
+            } else if (allContent.includes("localiz") || allContent.includes("região") || allContent.includes("próxim")) {
+              tipoDiferencial = "localizacao";
+            } else if (allContent.includes("preço") || allContent.includes("custo") || allContent.includes("econômic")) {
+              tipoDiferencial = "preco";
+            } else if (allContent.includes("atend") || allContent.includes("personaliz") || allContent.includes("cuid")) {
+              tipoDiferencial = "atendimento";
+            }
+
+            // Extract key differential message from proposal
+            if (businessProposal && businessProposal.includes("para que possam")) {
+              const beneficioMatch = businessProposal.match(/para que possam ([^,]+)/);
+              if (beneficioMatch) {
+                mensagemDiferencial = beneficioMatch[1].trim();
+              }
+            }
+
+            // Determine contact motivation
+            let motivacaoContato = "orcamento";
+            let urgenciaContato = "media";
+            let tomConvite = "profissional";
+
+            if (siteType === "curso_online") {
+              motivacaoContato = "consulta";
+              tomConvite = "educativo";
+            } else if (allContent.includes("emergênc") || allContent.includes("urgent") || allContent.includes("ráp")) {
+              urgenciaContato = "alta";
+              tomConvite = "urgente";
+            } else if (allContent.includes("consulta") || allContent.includes("orientação")) {
+              motivacaoContato = "consulta";
+              tomConvite = "convidativo";
+            } else if (allContent.includes("agend") || allContent.includes("horário")) {
+              motivacaoContato = "agendamento";
+            }
+
+            // Define necessary sections based on site type and objectives
+            let secoesNecessarias = ["Home", "Sobre", "Contato"];
+            if (siteType === "servicos" || focoPrincipal === "servicos") {
+              secoesNecessarias.push("Serviços");
+            } else if (siteType === "curso_online") {
+              secoesNecessarias.push("Cursos", "Depoimentos");
+            } else if (focoPrincipal === "produtos") {
+              secoesNecessarias.push("Produtos");
+            }
+
+            if (allContent.includes("case") || allContent.includes("portfólio") || allContent.includes("trabalho")) {
+              secoesNecessarias.push("Portfólio");
+            }
+
+            // Determine visual emphasis
+            let enfaseVisual = "profissionalismo";
+            if (allContent.includes("confiança") || allContent.includes("credibilidade") || allContent.includes("referência")) {
+              enfaseVisual = "credibilidade";
+            } else if (allContent.includes("moderno") || allContent.includes("inovador") || allContent.includes("tecnológic")) {
+              enfaseVisual = "modernidade";
+            } else if (allContent.includes("próxim") || allContent.includes("familiar") || allContent.includes("acolhe")) {
+              enfaseVisual = "proximidade";
+            }
+
+            // Generate main CTA from objectives
+            let callToActionPrincipal = `Entre em contato via WhatsApp`;
+            if (siteObjectives.includes("orçamento")) {
+              callToActionPrincipal = "Solicite seu orçamento gratuito";
+            } else if (siteObjectives.includes("consulta")) {
+              callToActionPrincipal = "Agende sua consulta";
+            } else if (siteObjectives.includes("matrícula")) {
+              callToActionPrincipal = "Faça sua matrícula";
+            }
+
+            return {
+              apresentacao_empresa: {
+                nome_tratado: companyName || "Nossa Empresa",
+                personalidade_comunicacao: personalidadeComunicacao,
+                nivel_formalidade: nivelFormalidade,
+                foco_principal: focoPrincipal
+              },
+              diferencial_principal: {
+                tipo_diferencial: tipoDiferencial,
+                mensagem_diferencial: mensagemDiferencial,
+                prova_diferencial: provaDiferencial
+              },
+              facilitacao_contato: {
+                motivacao_contato: motivacaoContato,
+                urgencia_contato: urgenciaContato,
+                tom_convite: tomConvite
+              },
+              estrutura_site: {
+                secoes_necessarias: secoesNecessarias,
+                enfase_visual: enfaseVisual,
+                call_to_action_principal: callToActionPrincipal
+              }
+            };
+          };
+
+          const analysis = generateCompanyAnalysis(
+            analysisCompany || "Nossa Empresa",
+            analysisSegment || "Diversos Setores",
+            analysisLocation || "Nossa Região",
+            analysisSiteType || "corporativo",
+            analysisSummary || "",
+            analysisProposal || "",
+            analysisDescription || "",
+            analysisObjectives || "",
+            analysisWhatsapp || ""
+          );
+
+          generatedContent = JSON.stringify(analysis, null, 2);
+          break;
+          
         case 'briefing':
           const briefingData = {
             siteObjective: 'Gerar leads qualificados e aumentar a visibilidade da marca no mercado digital.',

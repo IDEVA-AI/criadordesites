@@ -50,14 +50,14 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 25, 2025)
-- **PROJECT CREATION WORKFLOW RESTRUCTURED**: Nova estrutura de 3 etapas implementada:
-  1. Etapa 1: Escolher tipo do site
-  2. Etapa 2: Dados da empresa + resumo do negócio (businessSummary)
-  3. Etapa 3: Proposta estruturada do negócio + objetivos (usando Agente de Declaração)
-- **Business Proposal Agent**: Implementado agente especializado que gera propostas no formato "Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]"
-- **Database schema updated**: Campo businessSummary adicionado à tabela projects para armazenar resumo fornecido pelo usuário na etapa 2
-- **UI improvements**: Modal de criação atualizado com 3 etapas claras, indicador de progresso e campos específicos para cada fase
-- **AI generation enhanced**: Prompts atualizados para usar o resumo do negócio como base para geração mais precisa
+- **COMPANY ANALYSIS AGENT IMPLEMENTED**: Sistema avançado de análise que processa todas as variáveis coletadas e gera JSON estruturado com insights sobre personalidade da comunicação, diferenciais, facilitação de contato e estrutura do site
+- **3-Agent Sequential System**: Sistema de 3 agentes IA implementado na etapa 3:
+  - Agente de Proposta: Gera automaticamente proposta no formato "Eu ajudo [Público]..."
+  - Agente de Descrição: Cria descrição detalhada usando proposta + contexto anterior
+  - Agente de Objetivos: Define objetivos baseado em todas as variáveis coletadas
+- **Automated Analysis on Project Creation**: Ao criar projeto, sistema analisa automaticamente todos os dados e gera padrão JSON com categorização inteligente de comunicação, diferenciais e estrutura
+- **Database enhancements**: Campos businessProposal e companyAnalysis (JSONB) adicionados para armazenar proposta estruturada e análise completa da empresa
+- **Interface refinements**: UI limpa sem emojis, títulos amigáveis, geração automática da proposta ao entrar na etapa 3
 
 ### Previous Changes (July 24, 2025)
 - **AUTHENTICATION SYSTEM COMPLETELY FIXED**: Login now works perfectly without any redirects or white screens

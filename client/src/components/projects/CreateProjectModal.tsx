@@ -73,14 +73,31 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
       return;
     }
 
-    // Use company name as both project name and client name
-    const finalProjectData = {
-      ...projectData,
-      name: projectData.companyName,
-      clientName: projectData.companyName
-    } as CreateProjectData & { businessProposal: string };
-
     try {
+      // Generate analytical JSON pattern before creating project
+      const analysisResult = await generateAI.mutateAsync({ 
+        type: 'company_analysis', 
+        context: { 
+          companyName: projectData.companyName,
+          segment: projectData.segment,
+          location: projectData.location,
+          siteType: selectedSiteType,
+          businessSummary: projectData.businessSummary,
+          businessProposal: projectData.businessProposal,
+          businessDescription: projectData.businessDescription,
+          siteObjectives: projectData.siteObjectives,
+          whatsapp: projectData.whatsapp
+        } 
+      });
+
+      // Use company name as both project name and client name
+      const finalProjectData = {
+        ...projectData,
+        name: projectData.companyName,
+        clientName: projectData.companyName,
+        companyAnalysis: analysisResult.content
+      } as CreateProjectData & { businessProposal: string; companyAnalysis: string };
+
       const newProject = await createProject.mutateAsync(finalProjectData);
       onOpenChange(false);
       resetModal();

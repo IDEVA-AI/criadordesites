@@ -38,6 +38,7 @@ export const projects = pgTable("projects", {
   businessProposal: text("business_proposal"),
   businessDescription: text("business_description"),
   siteObjectives: text("site_objectives"),
+  companyAnalysis: jsonb("company_analysis"),
   status: varchar("status").notNull().default("briefing"), // 'briefing' | 'conteudo' | 'prompt' | 'concluido'
   currentStep: integer("current_step").notNull().default(1), // 1, 2, 3
   createdAt: timestamp("created_at").defaultNow(),
