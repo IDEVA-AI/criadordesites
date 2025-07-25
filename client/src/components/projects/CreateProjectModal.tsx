@@ -24,7 +24,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedSiteType, setSelectedSiteType] = useState<string>("");
-  const [projectData, setProjectData] = useState<Partial<CreateProjectData & { businessSummary: string }>>({});
+  const [projectData, setProjectData] = useState<Partial<CreateProjectData & { businessSummary: string; businessProposal: string }>>({});
   
   const createProject = useCreateProject();
 
@@ -52,6 +52,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
       setCurrentStep(2);
     } else if (currentStep === 2) {
       setCurrentStep(3);
+      // Auto-generate business proposal when entering step 3
+      setTimeout(() => {
+        handleGenerateBusinessProposal();
+      }, 500);
     } else if (currentStep === 3) {
       handleCreateProject();
     }
@@ -65,7 +69,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
 
   const handleCreateProject = async () => {
     if (!projectData.companyName || !projectData.segment || !projectData.location || 
-        !projectData.whatsapp || !projectData.businessDescription || !projectData.siteObjectives) {
+        !projectData.whatsapp || !projectData.businessProposal || !projectData.businessDescription || !projectData.siteObjectives) {
       return;
     }
 
@@ -74,7 +78,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
       ...projectData,
       name: projectData.companyName,
       clientName: projectData.companyName
-    } as CreateProjectData;
+    } as CreateProjectData & { businessProposal: string };
 
     try {
       const newProject = await createProject.mutateAsync(finalProjectData);
@@ -92,6 +96,24 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     setProjectData({});
   };
 
+  const handleGenerateBusinessProposal = async () => {
+    try {
+      const result = await generateAI.mutateAsync({ 
+        type: 'business_proposal', 
+        context: { 
+          companyName: projectData.companyName,
+          segment: projectData.segment,
+          location: projectData.location,
+          siteType: selectedSiteType,
+          businessSummary: projectData.businessSummary
+        } 
+      });
+      setProjectData(prev => ({ ...prev, businessProposal: result.content }));
+    } catch (error) {
+      console.error("Error generating business proposal:", error);
+    }
+  };
+
   const handleGenerateBusinessDescription = async () => {
     try {
       const result = await generateAI.mutateAsync({ 
@@ -101,7 +123,8 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           segment: projectData.segment,
           location: projectData.location,
           siteType: selectedSiteType,
-          businessSummary: projectData.businessSummary
+          businessSummary: projectData.businessSummary,
+          businessProposal: projectData.businessProposal
         } 
       });
       setProjectData(prev => ({ ...prev, businessDescription: result.content }));
@@ -321,23 +344,61 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           </div>
         )}
 
-        {/* Step 3: Business Proposal Agent */}
+        {/* Step 3: Triple Agent System */}
         {currentStep === 3 && (
           <div className="space-y-6">
             <div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Proposta do Negócio</h4>
-              <p className="text-gray-600">Gere uma proposta estruturada do negócio usando IA especializada</p>
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">Finalização do Projeto</h4>
+              <p className="text-gray-600">Três agentes IA irão gerar automaticamente o conteúdo final</p>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="businessDescription">Descrição do Negócio *</Label>
+            <div className="space-y-6">
+              {/* Agente 1: Proposta Automática */}
+              <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h5 className="text-sm font-semibold text-gray-900">🎯 Proposta do Negócio</h5>
+                    <p className="text-xs text-gray-600">Gerada automaticamente ao entrar na etapa 3</p>
+                  </div>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="h-7 bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90 border-0"
+                    className="h-7 bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:opacity-90 border-0"
+                    onClick={handleGenerateBusinessProposal}
+                    disabled={generateAI.isPending}
+                  >
+                    {generateAI.isPending ? (
+                      <Spinner size="sm" className="mr-1" />
+                    ) : (
+                      <Zap className="w-3 h-3 mr-1" />
+                    )}
+                    Gerar Proposta
+                  </Button>
+                </div>
+                <div className="p-3 bg-white rounded border">
+                  {generateAI.isPending && !projectData.businessProposal ? (
+                    <div className="flex items-center space-x-2">
+                      <Spinner size="sm" />
+                      <p className="text-sm text-gray-600">Gerando proposta automaticamente...</p>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-gray-800 font-medium">
+                      {projectData.businessProposal || "A proposta será gerada automaticamente ao entrar na etapa 3"}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Agente 2: Descrição Detalhada */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="businessDescription">📝 Descrição Detalhada do Negócio *</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 bg-gradient-to-r from-green-500 to-blue-500 text-white hover:opacity-90 border-0"
                     onClick={handleGenerateBusinessDescription}
                     disabled={generateAI.isPending}
                   >
@@ -346,26 +407,27 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar Proposta IA
+                    Gerar Descrição IA
                   </Button>
                 </div>
                 <Textarea
                   id="businessDescription"
-                  placeholder="A IA irá gerar uma proposta estruturada no formato: 'Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]'..."
+                  placeholder="A IA irá gerar uma descrição detalhada usando todos os dados fornecidos anteriormente..."
                   rows={4}
                   value={projectData.businessDescription || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
                 />
               </div>
 
+              {/* Agente 3: Objetivos do Site */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <Label htmlFor="siteObjectives">Objetivos do Site *</Label>
+                  <Label htmlFor="siteObjectives">🎯 Objetivos do Site *</Label>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="h-7 bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90 border-0"
+                    className="h-7 bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-90 border-0"
                     onClick={handleGenerateSiteObjectives}
                     disabled={generateAI.isPending}
                   >
@@ -379,17 +441,24 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 </div>
                 <Textarea
                   id="siteObjectives"
-                  placeholder="Objetivos específicos do site serão gerados pela IA..."
+                  placeholder="A IA irá gerar objetivos específicos baseados em todas as informações coletadas..."
                   rows={4}
                   value={projectData.siteObjectives || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
                 />
               </div>
 
+              {/* Resumo de Dados */}
               {projectData.businessSummary && (
-                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <p className="text-sm text-blue-700 font-medium mb-2">Resumo base para geração:</p>
-                  <p className="text-sm text-blue-600">{projectData.businessSummary}</p>
+                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <p className="text-sm text-gray-700 font-medium mb-2">📋 Dados utilizados pelos agentes:</p>
+                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
+                    <div><strong>Empresa:</strong> {projectData.companyName}</div>
+                    <div><strong>Segmento:</strong> {projectData.segment}</div>
+                    <div><strong>Localização:</strong> {projectData.location}</div>
+                    <div><strong>Tipo:</strong> {selectedSiteType}</div>
+                  </div>
+                  <p className="text-xs text-gray-600 mt-2"><strong>Resumo:</strong> {projectData.businessSummary}</p>
                 </div>
               )}
             </div>
@@ -415,7 +484,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               disabled={
                 (currentStep === 1 && !selectedSiteType) ||
                 (currentStep === 2 && (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp || !projectData.businessSummary)) ||
-                (currentStep === 3 && (!projectData.businessDescription || !projectData.siteObjectives)) ||
+                (currentStep === 3 && (!projectData.businessProposal || !projectData.businessDescription || !projectData.siteObjectives)) ||
                 createProject.isPending
               }
               className="bg-gradient-to-r from-primary to-primary-600 text-white hover:opacity-90"

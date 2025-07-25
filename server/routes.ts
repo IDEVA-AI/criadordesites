@@ -365,8 +365,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let generatedContent = '';
       
       switch (type) {
-        case 'business_description':
-          const { companyName, segment, location, siteType, businessSummary } = context || {};
+        case 'business_proposal':
+          const { companyName: propCompany, segment: propSegment, location: propLocation, siteType: propSiteType, businessSummary: propSummary } = context || {};
           
           // Generate business proposition using the Business Proposal Agent
           const generateBusinessProposition = (companyName: string, segment: string, location: string, siteType: string, businessSummary: string) => {
@@ -465,11 +465,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
           
           generatedContent = generateBusinessProposition(
+            propCompany || 'nossa empresa',
+            propSegment || 'Diversos Setores',
+            propLocation || 'nossa região',
+            propSiteType || 'corporativo',
+            propSummary || ''
+          );
+          break;
+          
+        case 'business_description':
+          const { companyName, segment, location, siteType, businessSummary, businessProposal } = context || {};
+          
+          // Generate detailed business description using previous agent data
+          const generateDetailedDescription = (name: string, segment: string, location: string, siteType: string, summary: string, proposal: string) => {
+            const segmentDetails: Record<string, string> = {
+              'Veterinária e Pet Shop': `A ${name} é uma clínica veterinária completa localizada em ${location}, dedicada ao cuidado integral de animais de estimação. Oferecemos consultas veterinárias especializadas, exames diagnósticos modernos, cirurgias, vacinação e tratamentos preventivos. Nossa equipe de profissionais qualificados utiliza tecnologia de ponta para garantir o melhor atendimento. Além dos serviços clínicos, contamos com uma pet shop completa com produtos premium, rações especializadas, medicamentos e acessórios para pets.`,
+              'Tecnologia': `A ${name} é uma empresa de tecnologia sediada em ${location}, especializada em desenvolvimento de soluções digitais inovadoras. Oferecemos serviços de desenvolvimento de software personalizado, consultoria em TI, automação de processos e transformação digital. Nossa equipe técnica experiente trabalha com as mais modernas tecnologias para entregar soluções eficientes e escaláveis que atendem às necessidades específicas de cada cliente.`,
+              'Medicina e Saúde': `A ${name} é uma clínica médica localizada em ${location}, focada em oferecer atendimento médico especializado e humanizado. Contamos com profissionais qualificados, equipamentos modernos e uma abordagem integral da saúde. Nossos serviços incluem consultas especializadas, exames diagnósticos, tratamentos personalizados e acompanhamento médico contínuo, sempre priorizando o bem-estar e a qualidade de vida dos nossos pacientes.`,
+              'Educação': `A ${name} é uma instituição educacional situada em ${location}, comprometida com a excelência no ensino e desenvolvimento profissional. Oferecemos cursos especializados, treinamentos corporativos e programas de capacitação com metodologias inovadoras. Nossa equipe de educadores experientes proporciona um ambiente de aprendizado dinâmico, focado no desenvolvimento de competências práticas e conhecimentos atualizados para o mercado de trabalho.`
+            };
+            
+            const baseDescription = segmentDetails[segment] || `A ${name} é uma empresa líder em ${segment}, localizada em ${location}, dedicada a oferecer soluções de qualidade e atendimento personalizado.`;
+            
+            // Enhance with business summary if available
+            if (summary && summary.length > 20) {
+              return `${baseDescription} ${summary} Nossa missão é entregar resultados excepcionais e construir relacionamentos duradouros com nossos clientes através de transparência, inovação e compromisso com a qualidade.`;
+            }
+            
+            return baseDescription;
+          };
+          
+          generatedContent = generateDetailedDescription(
             companyName || 'nossa empresa',
-            segment || 'Diversos Setores',
+            segment || 'Diversos Setores', 
             location || 'nossa região',
             siteType || 'corporativo',
-            businessSummary || ''
+            businessSummary || '',
+            businessProposal || ''
           );
           break;
           

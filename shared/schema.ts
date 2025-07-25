@@ -35,6 +35,7 @@ export const projects = pgTable("projects", {
   email: varchar("email"),
   whatsapp: varchar("whatsapp").notNull(),
   businessSummary: text("business_summary"),
+  businessProposal: text("business_proposal"),
   businessDescription: text("business_description"),
   siteObjectives: text("site_objectives"),
   status: varchar("status").notNull().default("briefing"), // 'briefing' | 'conteudo' | 'prompt' | 'concluido'
