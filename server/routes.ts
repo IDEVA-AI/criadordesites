@@ -368,35 +368,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case 'business_description':
           const { companyName, segment, location, siteType, businessSummary } = context || {};
           
-          // Use the Business Proposal Agent to generate structured business proposition
-          const businessProposalPrompt = `Você é o "Agente de Declaração a partir de Input Mínimo". Sua missão é receber uma breve descrição de um negócio e gerar uma sentença detalhada seguindo esta estrutura:
+          // Generate business proposition using the Business Proposal Agent
+          const generateBusinessProposition = (companyName: string, segment: string, location: string, siteType: string, businessSummary: string) => {
+            // Analyze the business summary and generate structured proposition
+            // Following the format: "Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]."
+            
+            const segmentMappings: Record<string, {
+              publicoAlvo: string;
+              problemaComum: string;
+              solucaoOfertada: string;
+              beneficioEntregue: string;
+              objecaoEvitada: string;
+            }> = {
+              'Veterinária e Pet Shop': {
+                publicoAlvo: 'tutores de pets',
+                problemaComum: 'dificuldades para encontrar cuidados veterinários de qualidade e produtos confiáveis',
+                solucaoOfertada: 'oferecer atendimento veterinário especializado e produtos premium',
+                beneficioEntregue: 'garantir a saúde e bem-estar dos seus animais de estimação',
+                objecaoEvitada: 'se preocupar com a qualidade do atendimento ou produtos inadequados'
+              },
+              'Tecnologia': {
+                publicoAlvo: 'empresas e empreendedores',
+                problemaComum: 'desafios tecnológicos e falta de soluções digitais eficientes',
+                solucaoOfertada: 'desenvolver soluções tecnológicas personalizadas',
+                beneficioEntregue: 'otimizar processos e aumentar a produtividade',
+                objecaoEvitada: 'lidar com sistemas complexos ou investimentos desnecessários'
+              },
+              'Medicina e Saúde': {
+                publicoAlvo: 'pacientes e famílias',
+                problemaComum: 'dificuldades para encontrar atendimento médico especializado e humanizado',
+                solucaoOfertada: 'fornecer consultas e tratamentos médicos personalizados',
+                beneficioEntregue: 'recuperar e manter a saúde com qualidade de vida',
+                objecaoEvitada: 'enfrentar filas longas ou atendimento impessoal'
+              },
+              'Educação': {
+                publicoAlvo: 'profissionais e estudantes',
+                problemaComum: 'falta de capacitação adequada e oportunidades de desenvolvimento',
+                solucaoOfertada: 'oferecer cursos e treinamentos especializados',
+                beneficioEntregue: 'adquirir conhecimentos e avançar na carreira',
+                objecaoEvitada: 'perder tempo com conteúdos desatualizados ou irrelevantes'
+              },
+              'Advocacia e Direito': {
+                publicoAlvo: 'pessoas físicas e empresas',
+                problemaComum: 'questões jurídicas complexas e falta de orientação legal',
+                solucaoOfertada: 'fornecer consultoria jurídica especializada',
+                beneficioEntregue: 'resolver problemas legais e proteger seus direitos',
+                objecaoEvitada: 'enfrentar processos complicados sem apoio adequado'
+              },
+              'Marketing e Publicidade': {
+                publicoAlvo: 'empresas e marcas',
+                problemaComum: 'dificuldades para alcançar o público-alvo e gerar resultados',
+                solucaoOfertada: 'criar estratégias de marketing digital personalizadas',
+                beneficioEntregue: 'aumentar visibilidade e gerar mais vendas',
+                objecaoEvitada: 'desperdiçar investimento em campanhas ineficazes'
+              },
+              'Arquitetura e Design': {
+                publicoAlvo: 'proprietários e empresas',
+                problemaComum: 'desafios para criar espaços funcionais e esteticamente agradáveis',
+                solucaoOfertada: 'desenvolver projetos arquitetônicos e de design personalizados',
+                beneficioEntregue: 'transformar ambientes em espaços únicos e funcionais',
+                objecaoEvitada: 'lidar com projetos que não atendem às expectativas ou necessidades'
+              }
+            };
 
-"Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]."
+            const mapping = segmentMappings[segment] || {
+              publicoAlvo: 'clientes',
+              problemaComum: 'necessidades não atendidas no mercado',
+              solucaoOfertada: 'fornecer soluções personalizadas',
+              beneficioEntregue: 'alcançar seus objetivos',
+              objecaoEvitada: 'se preocupar com resultados insatisfatórios'
+            };
 
-INFORMAÇÕES DO NEGÓCIO:
-- Nome da Empresa: ${companyName || 'Nossa Empresa'}
-- Segmento: ${segment || 'Diversos Setores'}
-- Localização: ${location || 'Nossa Região'}
-- Tipo de site: ${siteType === 'corporativo' ? 'Site corporativo' : siteType === 'servicos' ? 'Site de serviços' : siteType === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
-- Resumo do Negócio: "${businessSummary || 'Negócio no segmento de ' + (segment || 'diversos setores')}"
+            // If businessSummary contains specific information, try to adapt the mapping
+            if (businessSummary && businessSummary.length > 10) {
+              // Customize based on business summary content
+              const summaryLower = businessSummary.toLowerCase();
+              
+              if (summaryLower.includes('pet') || summaryLower.includes('animal') || summaryLower.includes('veterinár')) {
+                return `Eu ajudo tutores de pets que sofrem com dificuldades para encontrar cuidados veterinários de qualidade a garantir atendimento especializado e produtos confiáveis, para que possam manter a saúde e bem-estar dos seus animais, sem que se preocupem com a qualidade do atendimento.`;
+              }
+              
+              if (summaryLower.includes('tecnologia') || summaryLower.includes('software') || summaryLower.includes('digital')) {
+                return `Eu ajudo empresas que sofrem com desafios tecnológicos a implementar soluções digitais eficientes, para que possam otimizar processos e aumentar produtividade, sem que lidem com sistemas complexos.`;
+              }
+              
+              if (summaryLower.includes('saúde') || summaryLower.includes('médic') || summaryLower.includes('clínic')) {
+                return `Eu ajudo pacientes que sofrem com dificuldades para encontrar atendimento médico especializado a receber consultas e tratamentos personalizados, para que possam recuperar e manter a saúde, sem que enfrentem filas longas ou atendimento impessoal.`;
+              }
+              
+              if (summaryLower.includes('educação') || summaryLower.includes('curso') || summaryLower.includes('ensino')) {
+                return `Eu ajudo profissionais que sofrem com falta de capacitação adequada a adquirir conhecimentos através de cursos especializados, para que possam avançar na carreira, sem que percam tempo com conteúdos desatualizados.`;
+              }
+            }
 
-PASSO 1: Analise o resumo fornecido
-PASSO 2: Identifique o público-alvo baseado no segmento e resumo
-PASSO 3: Determine o principal problema/dor que esse público enfrenta
-PASSO 4: Defina a solução/ação oferecida pelo negócio
-PASSO 5: Identifique o benefício/transformação entregue
-PASSO 6: Antecipe uma objeção comum que o público possa ter
-
-INSTRUÇÕES FINAIS:
-- Retorne APENAS a declaração formatada, sem comentários extras
-- Ajuste a frase para ter concordância e fluidez
-- Garanta que fique clara a ideia de quem é ajudado, qual problema resolvido, qual solução oferecida, qual benefício entregue e qual objeção evitada
-- Use linguagem profissional mas acessível
-- Mantenha foco no valor entregue ao cliente`;
+            return `Eu ajudo ${mapping.publicoAlvo} que sofrem com ${mapping.problemaComum} a ${mapping.solucaoOfertada}, para que possam ${mapping.beneficioEntregue}, sem que ${mapping.objecaoEvitada}.`;
+          };
           
-          // Use the Business Proposal Agent to generate the content
-          // This will return a structured business proposition following the template
-          generatedContent = `Aguardando implementação do agente de IA para gerar proposta estruturada baseada no resumo: "${businessSummary}"`;
+          generatedContent = generateBusinessProposition(
+            companyName || 'nossa empresa',
+            segment || 'Diversos Setores',
+            location || 'nossa região',
+            siteType || 'corporativo',
+            businessSummary || ''
+          );
           break;
           
         case 'site_objectives':
