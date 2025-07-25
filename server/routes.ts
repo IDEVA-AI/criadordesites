@@ -368,61 +368,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case 'business_description':
           const { companyName, segment, location, siteType, businessSummary } = context || {};
           
-          // Use the structured prompt format for business description
-          const businessPrompt = `Você é um especialista em marketing digital e copywriting. Crie uma descrição profissional e atrativa para a empresa "${companyName || 'nossa empresa'}".
+          // Use the Business Proposal Agent to generate structured business proposition
+          const businessProposalPrompt = `Você é o "Agente de Declaração a partir de Input Mínimo". Sua missão é receber uma breve descrição de um negócio e gerar uma sentença detalhada seguindo esta estrutura:
 
-INFORMAÇÕES DA EMPRESA:
-- [Nome da Empresa]: ${companyName || 'Nossa Empresa'}
-- [Segmento]: ${segment || 'Diversos Setores'}
-- [Localização]: ${location || 'Nossa Região'}
-- [Tipo de site]: ${siteType === 'corporativo' ? 'Site corporativo' : siteType === 'servicos' ? 'Site de serviços' : siteType === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
-- [Resumo do Negócio]: ${businessSummary || 'Informações não fornecidas'}
+"Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]."
 
-INSTRUÇÕES:
-0. [Use o resumo do negócio fornecido para gerar uma descrição mais detalhada e profissional]
-1. Escreva entre 80-120 palavras
-2. Use linguagem profissional mas acessível
-3. Destaque os principais serviços/produtos mencionados no resumo
-4. Mencione diferenciais competitivos
-5. Inclua benefícios para o cliente
-6. Use tom confiante e credível
-7. NÃO use frases clichês como "excelência" ou "qualidade superior"
-8. Seja específico sobre o que a empresa oferece baseado no resumo fornecido`;
+INFORMAÇÕES DO NEGÓCIO:
+- Nome da Empresa: ${companyName || 'Nossa Empresa'}
+- Segmento: ${segment || 'Diversos Setores'}
+- Localização: ${location || 'Nossa Região'}
+- Tipo de site: ${siteType === 'corporativo' ? 'Site corporativo' : siteType === 'servicos' ? 'Site de serviços' : siteType === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
+- Resumo do Negócio: "${businessSummary || 'Negócio no segmento de ' + (segment || 'diversos setores')}"
+
+PASSO 1: Analise o resumo fornecido
+PASSO 2: Identifique o público-alvo baseado no segmento e resumo
+PASSO 3: Determine o principal problema/dor que esse público enfrenta
+PASSO 4: Defina a solução/ação oferecida pelo negócio
+PASSO 5: Identifique o benefício/transformação entregue
+PASSO 6: Antecipe uma objeção comum que o público possa ter
+
+INSTRUÇÕES FINAIS:
+- Retorne APENAS a declaração formatada, sem comentários extras
+- Ajuste a frase para ter concordância e fluidez
+- Garanta que fique clara a ideia de quem é ajudado, qual problema resolvido, qual solução oferecida, qual benefício entregue e qual objeção evitada
+- Use linguagem profissional mas acessível
+- Mantenha foco no valor entregue ao cliente`;
           
-          // Generate content following the structured prompt guidelines
-          const generateBusinessDescription = (name: string, segment: string, location: string, siteType: string) => {
-            const segmentServices: Record<string, string> = {
-              'Veterinária e Pet Shop': 'serviços veterinários completos, produtos premium para pets, grooming especializado e acessórios exclusivos',
-              'Tecnologia': 'desenvolvimento de software, consultoria em TI, soluções digitais personalizadas e automação de processos',
-              'Medicina e Saúde': 'consultas especializadas, exames diagnósticos avançados, tratamentos personalizados e acompanhamento médico integral',
-              'Educação': 'cursos especializados, metodologias inovadoras de ensino, certificações reconhecidas e desenvolvimento profissional',
-              'Advocacia e Direito': 'consultoria jurídica especializada, representação legal, elaboração de contratos e assessoria empresarial',
-              'Marketing e Publicidade': 'estratégias digitais personalizadas, campanhas publicitárias, branding e gestão de redes sociais',
-              'Arquitetura e Design': 'projetos arquitetônicos únicos, design de interiores, consultoria em construção e reformas personalizadas'
-            };
-            
-            const segmentDifferentials: Record<string, string> = {
-              'Veterinária e Pet Shop': 'atendimento 24h, profissionais especializados, equipamentos modernos e amor genuíno pelos animais',
-              'Tecnologia': 'metodologias ágeis, suporte técnico contínuo, soluções escaláveis e experiência em projetos complexos',
-              'Medicina e Saúde': 'tecnologia de ponta, equipe multidisciplinar, atendimento humanizado e protocolos rigorosos de segurança',
-              'Educação': 'professores qualificados, conteúdo atualizado, suporte individualizado e networking profissional',
-              'Advocacia e Direito': 'experiência comprovada, atendimento personalizado, estratégias eficazes e transparência total',
-              'Marketing e Publicidade': 'resultados mensuráveis, criatividade estratégica, análise de dados e ROI comprovado',
-              'Arquitetura e Design': 'projetos sustentáveis, atenção aos detalhes, prazos cumpridos e orçamentos transparentes'
-            };
-            
-            const services = segmentServices[segment] || 'soluções personalizadas e serviços especializados';
-            const differentials = segmentDifferentials[segment] || 'atendimento personalizado, qualidade comprovada e compromisso com resultados';
-            
-            return `A ${name} atua no mercado de ${segment} em ${location}, oferecendo ${services}. Nossos diferenciais incluem ${differentials}, garantindo que cada cliente receba a atenção e o resultado que merece. Com foco em inovação e satisfação do cliente, construímos relacionamentos duradouros baseados em confiança, transparência e resultados consistentes que superam expectativas.`;
-          };
-          
-          generatedContent = generateBusinessDescription(
-            companyName || 'nossa empresa', 
-            segment || 'diversos setores', 
-            location || 'nossa região', 
-            siteType || 'corporativo'
-          );
+          // Use the Business Proposal Agent to generate the content
+          // This will return a structured business proposition following the template
+          generatedContent = `Aguardando implementação do agente de IA para gerar proposta estruturada baseada no resumo: "${businessSummary}"`;
           break;
           
         case 'site_objectives':

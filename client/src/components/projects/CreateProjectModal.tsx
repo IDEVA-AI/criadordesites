@@ -321,12 +321,12 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           </div>
         )}
 
-        {/* Step 3: Business Description & Site Objectives */}
+        {/* Step 3: Business Proposal Agent */}
         {currentStep === 3 && (
           <div className="space-y-6">
             <div>
-              <h4 className="text-lg font-semibold text-gray-900 mb-2">Descrição do Negócio & Objetivos</h4>
-              <p className="text-gray-600">Finalize os dados do projeto com descrição detalhada e objetivos</p>
+              <h4 className="text-lg font-semibold text-gray-900 mb-2">Proposta do Negócio</h4>
+              <p className="text-gray-600">Gere uma proposta estruturada do negócio usando IA especializada</p>
             </div>
 
             <div className="space-y-4">
@@ -346,12 +346,12 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar com IA
+                    Gerar Proposta IA
                   </Button>
                 </div>
                 <Textarea
                   id="businessDescription"
-                  placeholder="Descrição completa do negócio será gerada pela IA..."
+                  placeholder="A IA irá gerar uma proposta estruturada no formato: 'Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]'..."
                   rows={4}
                   value={projectData.businessDescription || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
@@ -374,7 +374,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar com IA
+                    Gerar Objetivos IA
                   </Button>
                 </div>
                 <Textarea
@@ -385,6 +385,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                   onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
                 />
               </div>
+
+              {projectData.businessSummary && (
+                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <p className="text-sm text-blue-700 font-medium mb-2">Resumo base para geração:</p>
+                  <p className="text-sm text-blue-600">{projectData.businessSummary}</p>
+                </div>
+              )}
             </div>
           </div>
         )}

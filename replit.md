@@ -50,11 +50,14 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 25, 2025)
-- **WORKFLOW REFACTORING COMPLETED**: Sistema simplificado de 4 para 3 etapas removendo template visual
-- **Template step removed**: Etapa de design visual removida do fluxo principal
-- **Database cleanup**: Tabela templates removida e todas as referências limpas
-- **Navigation updated**: Fluxo direto de Conteúdo → Prompt Final 
-- **Code optimization**: Todas as funções e componentes ajustados para workflow de 3 etapas
+- **PROJECT CREATION WORKFLOW RESTRUCTURED**: Nova estrutura de 3 etapas implementada:
+  1. Etapa 1: Escolher tipo do site
+  2. Etapa 2: Dados da empresa + resumo do negócio (businessSummary)
+  3. Etapa 3: Proposta estruturada do negócio + objetivos (usando Agente de Declaração)
+- **Business Proposal Agent**: Implementado agente especializado que gera propostas no formato "Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]"
+- **Database schema updated**: Campo businessSummary adicionado à tabela projects para armazenar resumo fornecido pelo usuário na etapa 2
+- **UI improvements**: Modal de criação atualizado com 3 etapas claras, indicador de progresso e campos específicos para cada fase
+- **AI generation enhanced**: Prompts atualizados para usar o resumo do negócio como base para geração mais precisa
 
 ### Previous Changes (July 24, 2025)
 - **AUTHENTICATION SYSTEM COMPLETELY FIXED**: Login now works perfectly without any redirects or white screens
@@ -99,11 +102,15 @@ The application uses a modern full-stack architecture with the following compone
 - Performance monitoring
 - API documentation expansion
 
-### Project Workflow
+### Project Creation Workflow
+1. **Site Type Selection**: Choose from corporate, services, or online course website types
+2. **Company Data + Business Summary**: Collect company information and manual business summary
+3. **Business Proposal + Objectives**: Generate structured business proposition using specialized AI agent and site objectives
+
+### Project Development Workflow
 1. **Briefing Step**: Collect strategic information about the website
-2. **Content Step**: Generate professional content for different sections
-3. **Template Step**: Define visual structure and design
-4. **Prompt Step**: Create final AI-ready prompt
+2. **Content Step**: Generate professional content for different sections  
+3. **Prompt Step**: Create final AI-ready prompt for development
 
 ### UI Architecture
 - Component-based architecture using shadcn/ui
