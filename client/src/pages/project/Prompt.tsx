@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { Code, Copy, Download, ArrowLeft, RefreshCw, CheckCircle, Edit } from "lucide-react";
-import type { Project, Briefing, ContentSection, Template, Prompt } from "@/types/project";
+import type { Project, Briefing, ContentSection, Prompt } from "@/types/project";
 
 interface ProjectSummary {
   projectName: string;
@@ -60,9 +60,7 @@ export default function PromptPage() {
     queryKey: ["/api/projects", projectId, "content"],
   });
 
-  const { data: template } = useQuery({
-    queryKey: ["/api/projects", projectId, "template"],
-  });
+
 
   const { data: prompt, isLoading: promptLoading } = useQuery({
     queryKey: ["/api/projects", projectId, "prompt"],
@@ -128,7 +126,7 @@ export default function PromptPage() {
   });
 
   const generatePrompt = () => {
-    if (!project || !briefing || !sections || !template) {
+    if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
         description: "Certifique-se de que todas as etapas anteriores foram concluídas.",
@@ -173,11 +171,11 @@ ${key.toUpperCase()}:
 ${content}
 `).join('')}
 
-🎨 TEMPLATE E DESIGN:
-- Cores: ${template.colors?.primary} (primária), ${template.colors?.secondary} (secundária), ${template.colors?.accent} (destaque)
-- Layout: Header ${template.layout?.headerFixed ? 'fixo' : 'normal'}, container ${template.layout?.containerWidth}, espaçamento ${template.layout?.sectionSpacing}
-- Tipografia: ${template.typography?.headingFont} para títulos, ${template.typography?.bodyFont} para textos, escala ${template.typography?.scale}
-- Funcionalidades ativas: ${Object.entries(template.features || {}).filter(([, enabled]) => enabled).map(([feature]) => feature).join(', ')}
+🎨 DESIGN E ESTRUTURA:
+- Design moderno e profissional
+- Layout responsivo com header fixo
+- Tipografia limpa e legível
+- Cores harmoniosas conforme briefing
 
 🔧 ESPECIFICAÇÕES TÉCNICAS:
 - HTML5 semântico e acessível
@@ -190,11 +188,10 @@ ${content}
 - Compatibilidade cross-browser
 
 ✨ FUNCIONALIDADES OBRIGATÓRIAS:
-${template.features?.whatsappFloat ? '- Botão WhatsApp flutuante fixo' : ''}
-${template.features?.scrollToTop ? '- Botão voltar ao topo' : ''}
-${template.features?.animations ? '- Animações suaves no scroll' : ''}
-${template.features?.contactForm ? '- Formulário de contato com validação' : ''}
-${template.features?.googleMaps ? '- Mapa integrado do Google Maps' : ''}
+- Botão WhatsApp flutuante fixo
+- Botão voltar ao topo
+- Animações suaves no scroll
+- Formulário de contato com validação
 - Menu responsivo com hamburger no mobile
 - Design totalmente responsivo
 - Carregamento rápido e otimizado
@@ -208,11 +205,11 @@ ${template.features?.googleMaps ? '- Mapa integrado do Google Maps' : ''}
 
 🚀 INSTRUÇÕES ESPECÍFICAS:
 - Crie um site completo, profissional e funcional
-- Use as cores exatas especificadas no template
+- Use as cores especificadas no briefing estratégico
 - Implemente todas as seções com o conteúdo fornecido
 - Garanta que o site seja totalmente responsivo
 - Adicione meta tags para SEO básico
-- Use fonte ${template.typography?.headingFont} para títulos e ${template.typography?.bodyFont} para textos
+- Use fontes modernas e profissionais (Inter, Roboto ou similar)
 - O resultado deve ser um site pronto para produção
 
 Gere o código HTML, CSS e JavaScript completo e funcional.`;
@@ -283,7 +280,7 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
   };
 
   const handleBack = () => {
-    setLocation(`/projeto/${projectId}/template`);
+    setLocation(`/projeto/${projectId}/conteudo`);
   };
 
   const handlePromptChange = (value: string) => {
@@ -298,7 +295,7 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
       companyName: project?.companyName || '',
       siteType: project?.siteType || '',
       sectionsCount: sections?.length || 0,
-      allStepsComplete: !!(briefing && sections && template),
+      allStepsComplete: !!(briefing && sections),
       estimatedPages: 1
     };
   };
@@ -341,7 +338,7 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <ProjectHeader project={project as Project} currentStep={4} />
+      <ProjectHeader project={project as Project} currentStep={3} />
 
       <main className="max-w-5xl mx-auto p-6">
         {/* Project Summary */}
@@ -496,7 +493,7 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
         <div className="flex items-center justify-between mt-8">
           <Button variant="outline" onClick={handleBack}>
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar ao Template
+            Voltar ao Conteúdo
           </Button>
 
           <div className="flex space-x-3">

@@ -36,8 +36,8 @@ export const projects = pgTable("projects", {
   whatsapp: varchar("whatsapp").notNull(),
   businessDescription: text("business_description"),
   siteObjectives: text("site_objectives"),
-  status: varchar("status").notNull().default("briefing"), // 'briefing' | 'conteudo' | 'template' | 'prompt' | 'concluido'
-  currentStep: integer("current_step").notNull().default(1), // 1, 2, 3, 4
+  status: varchar("status").notNull().default("briefing"), // 'briefing' | 'conteudo' | 'prompt' | 'concluido'
+  currentStep: integer("current_step").notNull().default(1), // 1, 2, 3
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   completedAt: timestamp("completed_at"),
@@ -65,18 +65,6 @@ export const contentSections = pgTable("content_sections", {
   sectionKey: varchar("section_key").notNull(), // 'home', 'sobre', 'servicos', etc.
   sectionName: varchar("section_name").notNull(),
   content: text("content"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Template configuration table
-export const templates = pgTable("templates", {
-  id: serial("id").primaryKey(),
-  projectId: integer("project_id").notNull().references(() => projects.id),
-  layout: jsonb("layout"), // Layout configuration
-  colors: jsonb("colors"), // Color scheme
-  typography: jsonb("typography"), // Typography settings
-  features: jsonb("features"), // Feature toggles
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -130,11 +118,7 @@ export const insertContentSectionSchema = createInsertSchema(contentSections).om
   updatedAt: true,
 });
 
-export const insertTemplateSchema = createInsertSchema(templates).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+
 
 export const insertPromptSchema = createInsertSchema(prompts).omit({
   id: true,
@@ -154,7 +138,6 @@ export type InsertBriefing = z.infer<typeof insertBriefingSchema>;
 export type Briefing = typeof briefings.$inferSelect;
 export type InsertContentSection = z.infer<typeof insertContentSectionSchema>;
 export type ContentSection = typeof contentSections.$inferSelect;
-export type InsertTemplate = z.infer<typeof insertTemplateSchema>;
-export type Template = typeof templates.$inferSelect;
+
 export type InsertPrompt = z.infer<typeof insertPromptSchema>;
 export type Prompt = typeof prompts.$inferSelect;

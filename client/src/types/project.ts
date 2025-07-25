@@ -11,8 +11,8 @@ export interface Project {
   whatsapp: string;
   businessDescription?: string;
   siteObjectives?: string;
-  status: 'briefing' | 'conteudo' | 'template' | 'prompt' | 'concluido';
-  currentStep: 1 | 2 | 3 | 4;
+  status: 'briefing' | 'conteudo' | 'prompt' | 'concluido';
+  currentStep: 1 | 2 | 3;
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
@@ -42,16 +42,7 @@ export interface ContentSection {
   updatedAt: string;
 }
 
-export interface Template {
-  id: number;
-  projectId: number;
-  layout: any;
-  colors: any;
-  typography: any;
-  features: any;
-  createdAt: string;
-  updatedAt: string;
-}
+
 
 export interface Prompt {
   id: number;

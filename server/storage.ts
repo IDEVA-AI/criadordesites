@@ -3,7 +3,7 @@ import {
   projects,
   briefings,
   contentSections,
-  templates,
+
   prompts,
   type Aluno,
   type InsertAluno,
@@ -13,8 +13,7 @@ import {
   type InsertBriefing,
   type ContentSection,
   type InsertContentSection,
-  type Template,
-  type InsertTemplate,
+
   type Prompt,
   type InsertPrompt,
   type LoginData,
@@ -46,9 +45,7 @@ export interface IStorage {
   getContentSections(projectId: number): Promise<ContentSection[]>;
   upsertContentSection(section: InsertContentSection): Promise<ContentSection>;
   
-  // Template operations
-  getTemplate(projectId: number): Promise<Template | undefined>;
-  upsertTemplate(template: InsertTemplate): Promise<Template>;
+
   
   // Prompt operations
   getPrompt(projectId: number): Promise<Prompt | undefined>;
@@ -128,8 +125,7 @@ export class DatabaseStorage implements IStorage {
       // First delete prompts
       await db.delete(prompts).where(eq(prompts.projectId, id));
       
-      // Then delete templates  
-      await db.delete(templates).where(eq(templates.projectId, id));
+
       
       // Then delete content sections
       await db.delete(contentSections).where(eq(contentSections.projectId, id));
@@ -212,33 +208,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Template operations
-  async getTemplate(projectId: number): Promise<Template | undefined> {
-    const [template] = await db
-      .select()
-      .from(templates)
-      .where(eq(templates.projectId, projectId));
-    return template;
-  }
 
-  async upsertTemplate(template: InsertTemplate): Promise<Template> {
-    const existing = await this.getTemplate(template.projectId);
-    
-    if (existing) {
-      const [updated] = await db
-        .update(templates)
-        .set({ ...template, updatedAt: new Date() })
-        .where(eq(templates.projectId, template.projectId))
-        .returning();
-      return updated;
-    } else {
-      const [created] = await db
-        .insert(templates)
-        .values(template)
-        .returning();
-      return created;
-    }
-  }
 
   // Prompt operations
   async getPrompt(projectId: number): Promise<Prompt | undefined> {

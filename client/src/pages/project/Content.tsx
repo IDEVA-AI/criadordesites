@@ -253,7 +253,7 @@ export default function ContentPage() {
         method: "PATCH",
         body: JSON.stringify({
           currentStep: 3,
-          status: 'template'
+          status: 'prompt'
         })
       });
 
@@ -261,7 +261,7 @@ export default function ContentPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId] });
       queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "content"] });
 
-      setLocation(`/projeto/${projectId}/template`);
+      setLocation(`/projeto/${projectId}/prompt`);
     } catch (error) {
       console.error("Error saving sections:", error);
       toast({
@@ -560,7 +560,7 @@ export default function ContentPage() {
             disabled={sectionsWithContent < 4}
             className="bg-gradient-to-r from-primary to-primary-600 text-white hover:opacity-90"
           >
-            Continuar para Template
+            Gerar Prompt Final
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>

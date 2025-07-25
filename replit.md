@@ -49,7 +49,14 @@ The application uses a modern full-stack architecture with the following compone
 - **Sessions**: Session storage for cookie-based sessions
 - **Users**: Legacy table kept for compatibility
 
-### Recent Changes (July 24, 2025)
+### Recent Changes (July 25, 2025)
+- **WORKFLOW REFACTORING COMPLETED**: Sistema simplificado de 4 para 3 etapas removendo template visual
+- **Template step removed**: Etapa de design visual removida do fluxo principal
+- **Database cleanup**: Tabela templates removida e todas as referências limpas
+- **Navigation updated**: Fluxo direto de Conteúdo → Prompt Final 
+- **Code optimization**: Todas as funções e componentes ajustados para workflow de 3 etapas
+
+### Previous Changes (July 24, 2025)
 - **AUTHENTICATION SYSTEM COMPLETELY FIXED**: Login now works perfectly without any redirects or white screens
 - **Critical endpoint added**: `/api/aluno` endpoint implemented on server to support authentication check
 - **MenubarShortcut bug resolved**: Fixed displayName vs displayname issue causing component crashes

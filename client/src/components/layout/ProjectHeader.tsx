@@ -13,10 +13,10 @@ export default function ProjectHeader({ project, currentStep }: ProjectHeaderPro
   const [, setLocation] = useLocation();
 
   const getProgressPercentage = (step: number) => {
-    return (step / 4) * 100;
+    return (step / 3) * 100;
   };
 
-  const stepLabels = ['Briefing', 'Conteúdo', 'Template', 'Prompt'];
+  const stepLabels = ['Briefing', 'Conteúdo', 'Prompt'];
 
   return (
     <header className="bg-white border-b border-gray-200">

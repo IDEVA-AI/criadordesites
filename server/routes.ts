@@ -9,7 +9,7 @@ import {
   insertProjectSchema, 
   insertBriefingSchema, 
   insertContentSectionSchema,
-  insertTemplateSchema,
+
   insertPromptSchema 
 } from "@shared/schema";
 import { z } from "zod";
@@ -305,54 +305,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Template routes
-  app.get('/api/projects/:id/template', authMiddleware, async (req, res) => {
-    try {
-      const alunoId = req.aluno!.id;
-      const projectId = parseInt(req.params.id);
-      
-      // Verify project ownership
-      const project = await storage.getProject(projectId, alunoId);
-      if (!project) {
-        return res.status(404).json({ message: "Projeto não encontrado" });
-      }
-      
-      const template = await storage.getTemplate(projectId);
-      res.json(template);
-    } catch (error) {
-      console.error("Error fetching template:", error);
-      res.status(500).json({ message: "Falha ao buscar template" });
-    }
-  });
 
-  app.post('/api/projects/:id/template', authMiddleware, async (req, res) => {
-    try {
-      const alunoId = req.aluno!.id;
-      const projectId = parseInt(req.params.id);
-      
-      // Verify project ownership
-      const project = await storage.getProject(projectId, alunoId);
-      if (!project) {
-        return res.status(404).json({ message: "Projeto não encontrado" });
-      }
-      
-      const templateData = insertTemplateSchema.parse({ ...req.body, projectId });
-      const template = await storage.upsertTemplate(templateData);
-      
-      // Update project status if moving to next step
-      if (project.currentStep === 3) {
-        await storage.updateProject(projectId, alunoId, { 
-          currentStep: 4, 
-          status: 'prompt' 
-        });
-      }
-      
-      res.json(template);
-    } catch (error) {
-      console.error("Error saving template:", error);
-      res.status(400).json({ message: "Falha ao salvar template" });
-    }
-  });
 
   // Prompt routes
   app.get('/api/projects/:id/prompt', authMiddleware, async (req, res) => {

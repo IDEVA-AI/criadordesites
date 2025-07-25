@@ -50,8 +50,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     const stepRoutes = {
       1: 'briefing',
       2: 'conteudo', 
-      3: 'template',
-      4: 'prompt'
+      3: 'prompt'
     };
     
     const route = stepRoutes[project.currentStep as keyof typeof stepRoutes];

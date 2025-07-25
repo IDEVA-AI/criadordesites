@@ -10,7 +10,7 @@ import Register from "@/pages/Register";
 import Dashboard from "@/pages/Dashboard";
 import Briefing from "@/pages/project/Briefing";
 import Content from "@/pages/project/Content";
-import Template from "@/pages/project/Template";
+
 import Prompt from "@/pages/project/Prompt";
 import NotFound from "@/pages/not-found";
 
@@ -47,7 +47,6 @@ function Router() {
           <Route path="/register" component={Dashboard} />
           <Route path="/projeto/:id/briefing" component={Briefing} />
           <Route path="/projeto/:id/conteudo" component={Content} />
-          <Route path="/projeto/:id/template" component={Template} />
           <Route path="/projeto/:id/prompt" component={Prompt} />
         </>
       ) : (
