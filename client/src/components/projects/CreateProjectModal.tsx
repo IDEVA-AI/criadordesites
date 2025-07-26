@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
-import { Building, User, GraduationCap, Zap } from "lucide-react";
+import { Building, User, GraduationCap, Zap, Sparkles } from "lucide-react";
 import { useCreateProject } from "@/hooks/useProjects";
 import { useLocation } from "wouter";
 import { SITE_TYPES, SEGMENTS, type CreateProjectData } from "@/types/project";
