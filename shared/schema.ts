@@ -22,7 +22,7 @@ export const alunos = pgTable("alunos", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Projects table
+// Projects table with expanded template variables
 export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
   alunoId: integer("aluno_id").notNull().references(() => alunos.id),
@@ -34,11 +34,42 @@ export const projects = pgTable("projects", {
   location: varchar("location").notNull(),
   email: varchar("email"),
   whatsapp: varchar("whatsapp").notNull(),
+  
+  // Variáveis contextuais básicas
   businessSummary: text("business_summary"),
   businessProposal: text("business_proposal"),
   businessDescription: text("business_description"),
   siteObjectives: text("site_objectives"),
+  
+  // Variáveis contextuais expandidas do template
+  tempoMercado: varchar("tempo_mercado"), // Anos de experiência/fundação
+  publicoAlvo: text("publico_alvo"), // Descrição detalhada do público
+  diferencialPrincipal: text("diferencial_principal"), // Principal diferencial
+  propostaValor: text("proposta_valor"), // Como ajuda o cliente
+  
+  // Específicas para empresas
+  anoFundacao: varchar("ano_fundacao"),
+  principaisServicos: text("principais_servicos"),
+  numeroClientes: varchar("numero_clientes"),
+  principalReconhecimento: text("principal_reconhecimento"),
+  
+  // Específicas para profissionais
+  formacaoPrincipal: varchar("formacao_principal"),
+  areaEspecializacao: varchar("area_especializacao"),
+  motivacaoInicial: text("motivacao_inicial"),
+  propositoPessoal: text("proposito_pessoal"),
+  
+  // Específicas para cursos
+  nomeCurso: varchar("nome_curso"),
+  tempoCurso: varchar("tempo_curso"),
+  nomeMetodo: varchar("nome_metodo"),
+  limitacaoInicial: text("limitacao_inicial"),
+  numeroAlunos: varchar("numero_alunos"),
+  taxaSucesso: varchar("taxa_sucesso"),
+  
+  // Análise estruturada e metadados
   companyAnalysis: jsonb("company_analysis"),
+  templateVariables: jsonb("template_variables"), // Armazena todas as variáveis do template
   status: varchar("status").notNull().default("briefing"), // 'briefing' | 'conteudo' | 'prompt' | 'concluido'
   currentStep: integer("current_step").notNull().default(1), // 1, 2, 3
   createdAt: timestamp("created_at").defaultNow(),
