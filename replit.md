@@ -64,6 +64,7 @@ The application uses a modern full-stack architecture with the following compone
 - **UI ENHANCEMENTS**: Botão IA adicionado na etapa 2 para geração inteligente do resumo do negócio
 - **DOCUMENTATION FOR AI TRAINING**: Base de conhecimento estruturada para replicação e treinamento de sistemas IA similares
 - **REQUIREMENTS SPECIFICATION**: Documento completo de levantamento de requisitos funcionais e não-funcionais do sistema
+- **DATABASE SCHEMA DOCUMENTATION**: Documentação técnica completa do schema PostgreSQL com relacionamentos, índices e otimizações
 
 ### Previous Changes (July 24, 2025)
 - **AUTHENTICATION SYSTEM COMPLETELY FIXED**: Login now works perfectly without any redirects or white screens
