@@ -63,6 +63,7 @@ The application uses a modern full-stack architecture with the following compone
   - Agente de Análise: Gera JSON estruturado com insights completos (criação do projeto)
 - **UI ENHANCEMENTS**: Botão IA adicionado na etapa 2 para geração inteligente do resumo do negócio
 - **DOCUMENTATION FOR AI TRAINING**: Base de conhecimento estruturada para replicação e treinamento de sistemas IA similares
+- **REQUIREMENTS SPECIFICATION**: Documento completo de levantamento de requisitos funcionais e não-funcionais do sistema
 
 ### Previous Changes (July 24, 2025)
 - **AUTHENTICATION SYSTEM COMPLETELY FIXED**: Login now works perfectly without any redirects or white screens
