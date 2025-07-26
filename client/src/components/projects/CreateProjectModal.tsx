@@ -170,6 +170,24 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     }
   };
 
+  const handleGenerateBusinessSummary = async () => {
+    try {
+      const result = await generateAI.mutateAsync({ 
+        type: 'business_summary', 
+        context: { 
+          companyName: projectData.companyName,
+          segment: projectData.segment,
+          location: projectData.location,
+          siteType: selectedSiteType,
+          userInput: projectData.businessSummary
+        } 
+      });
+      setProjectData(prev => ({ ...prev, businessSummary: result.content }));
+    } catch (error) {
+      console.error("Error generating business summary:", error);
+    }
+  };
+
   const getIcon = (iconName: string) => {
     const icons = {
       building: Building,
@@ -346,13 +364,36 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               </div>
 
               <div>
-                <Label htmlFor="businessSummary">Resumo do Negócio *</Label>
+                <div className="flex items-center justify-between mb-2">
+                  <Label htmlFor="businessSummary">Resumo do Negócio *</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 bg-gradient-to-r from-green-500 to-blue-500 text-white hover:opacity-90 border-0"
+                    onClick={handleGenerateBusinessSummary}
+                    disabled={generateAI.isPending || !projectData.companyName || !projectData.segment || !projectData.location}
+                  >
+                    {generateAI.isPending ? (
+                      <>
+                        <Spinner size="sm" className="mr-1" />
+                        Gerando...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        Gerar IA
+                      </>
+                    )}
+                  </Button>
+                </div>
                 <Textarea
                   id="businessSummary"
                   placeholder="Descreva brevemente o que a empresa faz, os serviços que presta e outros detalhes importantes..."
                   rows={4}
                   value={projectData.businessSummary || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessSummary: e.target.value }))}
+                  className={generateAI.isPending ? "animate-pulse" : ""}
                 />
                 <p className="text-sm text-gray-500 mt-1">
                   Este resumo será usado pela IA para gerar a descrição detalhada do negócio e os objetivos do site.

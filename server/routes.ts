@@ -724,6 +724,71 @@ INSTRUÇÕES:
 
           generatedContent = JSON.stringify(analysis, null, 2);
           break;
+
+        case 'business_summary':
+          const summaryContext = context || {};
+          const {
+            companyName: summaryCompany,
+            segment: summarySegment,
+            location: summaryLocation,
+            siteType: summarySiteType,
+            userInput: summaryUserInput
+          } = summaryContext;
+
+          // Generate enhanced business summary combining user input with company data
+          const generateBusinessSummary = (
+            companyName: string,
+            segment: string,
+            location: string,
+            siteType: string,
+            userInput: string
+          ) => {
+            // Base context from company data
+            const baseContext = `A ${companyName} é uma empresa do segmento ${segment}, localizada em ${location}`;
+            
+            // Site type context
+            let typeContext = "";
+            if (siteType === "corporativo") {
+              typeContext = ", focada em estabelecer presença digital sólida e profissional";
+            } else if (siteType === "servicos") {
+              typeContext = ", especializada em prestação de serviços de qualidade";
+            } else if (siteType === "curso_online") {
+              typeContext = ", dedicada ao ensino e capacitação profissional";
+            }
+
+            // If user provided input, enhance it with context
+            if (userInput && userInput.trim().length > 10) {
+              return `${baseContext}${typeContext}. ${userInput} Nossa atuação se baseia em oferecer soluções personalizadas que atendem às necessidades específicas de nossos clientes, sempre priorizando qualidade, eficiência e resultados sustentáveis.`;
+            }
+
+            // If no user input, generate based on segment and type
+            const segmentDescriptions = {
+              'Saúde e Bem-estar': 'Comprometida com o cuidado e bem-estar de nossos pacientes, oferecemos serviços especializados com equipe qualificada e tecnologia de ponta.',
+              'Tecnologia': 'Desenvolvemos soluções tecnológicas inovadoras que transformam negócios e otimizam processos, sempre na vanguarda das tendências do mercado.',
+              'Educação': 'Dedicada à formação e desenvolvimento profissional, oferecemos programas educacionais de excelência com metodologias modernas e práticas.',
+              'Consultoria': 'Fornecemos consultoria estratégica personalizada, ajudando empresas a alcançar seus objetivos através de análises precisas e soluções eficazes.',
+              'Advocacia': 'Prestamos serviços jurídicos especializados com ética, transparência e compromisso total com os interesses de nossos clientes.',
+              'Arquitetura': 'Criamos projetos arquitetônicos únicos que aliam funcionalidade, estética e sustentabilidade, transformando espaços em ambientes inspiradores.',
+              'Marketing': 'Desenvolvemos estratégias de marketing integradas que conectam marcas aos seus públicos, gerando engajamento e resultados mensuráveis.',
+              'E-commerce': 'Facilitamos vendas online através de plataformas otimizadas e estratégias digitais que maximizam conversões e experiência do cliente.',
+              'Alimentação': 'Oferecemos produtos e serviços alimentícios de qualidade superior, priorizando sabor, nutrição e satisfação dos nossos clientes.',
+              'Diversos Setores': 'Atuamos com versatilidade e expertise em múltiplas áreas, adaptando nossas soluções às necessidades específicas de cada cliente.'
+            };
+
+            const segmentDescription = segmentDescriptions[segment as keyof typeof segmentDescriptions] || 
+              'Oferecemos soluções de qualidade e atendimento personalizado em nossa área de atuação.';
+
+            return `${baseContext}${typeContext}. ${segmentDescription} Nossa missão é entregar valor excepcional através de serviços diferenciados e relacionamentos duradouros com nossos clientes.`;
+          };
+
+          generatedContent = generateBusinessSummary(
+            summaryCompany || "Nossa Empresa",
+            summarySegment || "Diversos Setores",
+            summaryLocation || "Nossa Região",
+            summarySiteType || "corporativo",
+            summaryUserInput || ""
+          );
+          break;
           
         case 'briefing':
           const briefingData = {
