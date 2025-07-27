@@ -48,6 +48,9 @@ function Router() {
           <Route path="/projeto/:id/briefing" component={Briefing} />
           <Route path="/projeto/:id/conteudo" component={Content} />
           <Route path="/projeto/:id/prompt" component={Prompt} />
+          <Route path="/projects/:id/briefing" component={Briefing} />
+          <Route path="/projects/:id/content" component={Content} />
+          <Route path="/projects/:id/prompt" component={Prompt} />
         </>
       ) : (
         /* Landing page for non-authenticated users */
