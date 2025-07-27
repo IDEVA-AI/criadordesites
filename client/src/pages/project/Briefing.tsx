@@ -121,6 +121,34 @@ export default function BriefingPage() {
     },
   });
 
+  // Strategic Variables generation mutation
+  const generateStrategicVariables = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest(`/api/projects/${projectId}/generate-strategic-variables`, {
+        method: "POST"
+      });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setBriefingData(prev => ({ 
+        ...prev, 
+        strategicVariables: data.strategicVariables 
+      }));
+      setHasChanges(true);
+      toast({
+        title: "Variáveis Estratégicas Geradas",
+        description: "As 13 variáveis estratégicas foram geradas com sucesso pela IA.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro",
+        description: "Não foi possível gerar as variáveis estratégicas.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleInputChange = (field: keyof Briefing, value: string) => {
     setBriefingData(prev => ({ ...prev, [field]: value }));
     setHasChanges(true);
@@ -323,6 +351,109 @@ export default function BriefingPage() {
                   className="resize-none"
                 />
               </div>
+
+              {/* Strategic Variables Section */}
+              <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
+                <CardContent className="p-6">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+                      <Zap className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Análise Estratégica com IA</h3>
+                      <p className="text-sm text-gray-600">Gere 13 variáveis estratégicas baseadas nos dados da sua empresa</p>
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    onClick={() => generateStrategicVariables.mutate()}
+                    disabled={generateStrategicVariables.isPending}
+                    className="bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-90 mb-4"
+                  >
+                    {generateStrategicVariables.isPending ? (
+                      <>
+                        <Spinner size="sm" className="mr-2" />
+                        Analisando...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="w-4 h-4 mr-2" />
+                        Gerar Análise Estratégica
+                      </>
+                    )}
+                  </Button>
+
+                  {briefingData.strategicVariables && (
+                    <div className="space-y-4 mt-6">
+                      <h4 className="font-semibold text-gray-900 border-b border-gray-200 pb-2">
+                        Variáveis Estratégicas Geradas
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div className="space-y-2">
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">O que oferece:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.what_i_offer}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Setor:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.business_sector}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Diferencial:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.competitive_differential}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Público-alvo:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.target_audience}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Desafios:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.audience_challenges}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Aspirações:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.audience_aspirations}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Tom de voz:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.brand_voice}</p>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Objetivo:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.strategic_objective}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Filosofia:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.core_philosophy}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Modelo:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.delivery_model}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Prova social:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.social_proof}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Valores:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.non_negotiable_values}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Contexto:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.market_context}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg">
+                            <strong className="text-gray-700">Promessa final:</strong>
+                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.final_promise}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* AI Generation Section */}
               <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">

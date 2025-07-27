@@ -354,6 +354,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Strategic Variables Generation endpoint
+  app.post('/api/projects/:id/generate-strategic-variables', authMiddleware, async (req, res) => {
+    try {
+      const alunoId = req.aluno!.id;
+      const projectId = parseInt(req.params.id);
+      
+      // Verify project ownership
+      const project = await storage.getProject(projectId, alunoId);
+      if (!project) {
+        return res.status(404).json({ message: "Projeto não encontrado" });
+      }
+      
+      // Simulate AI processing time
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Generate strategic variables based on project data
+      const generateStrategicVariables = (projectData: any) => {
+        const { name, segment, location, businessSummary, businessProposal, businessDescription, siteObjectives } = projectData;
+        
+        // Base variables for different segments
+        const segmentVariables: Record<string, any> = {
+          'Veterinária e Pet Shop': {
+            what_i_offer: `Serviços veterinários especializados e produtos de qualidade para pets em ${location}`,
+            business_sector: 'Saúde Animal e Pet Care',
+            competitive_differential: 'Atendimento personalizado com foco no bem-estar animal e orientação aos tutores',
+            target_audience: 'Tutores de pets que buscam cuidados de qualidade para seus animais de estimação',
+            audience_challenges: 'Dificuldade em encontrar veterinários de confiança, preocupação com a saúde dos pets, falta de orientação sobre cuidados preventivos',
+            audience_aspirations: 'Garantir vida longa e saudável para seus pets, ter um veterinário de confiança, acesso a produtos de qualidade',
+            brand_voice: 'Cuidadoso, profissional e empático, com linguagem acessível mas técnica quando necessário',
+            strategic_objective: 'Ser a referência em cuidados veterinários na região, reconhecida pela qualidade e carinho com os animais',
+            core_philosophy: 'Cada animal merece cuidados de excelência e tutores bem orientados fazem a diferença na saúde dos pets',
+            delivery_model: 'Consultas presenciais com acompanhamento preventivo, orientação personalizada e produtos selecionados',
+            social_proof: 'Anos de experiência, casos de sucesso em tratamentos, depoimentos de tutores satisfeitos',
+            non_negotiable_values: 'Nunca comprometemos a qualidade do atendimento por questões comerciais ou pressa',
+            market_context: 'Crescimento do mercado pet e humanização dos animais aumenta demanda por serviços especializados',
+            final_promise: 'Transformar a relação entre tutores e pets através de cuidados veterinários de excelência'
+          },
+          'Tecnologia': {
+            what_i_offer: `Soluções tecnológicas e desenvolvimento de software para empresas em ${location}`,
+            business_sector: 'Tecnologia da Informação e Desenvolvimento de Software',
+            competitive_differential: 'Soluções personalizadas com foco em resultados práticos e ROI comprovado',
+            target_audience: 'Empresas que precisam otimizar processos através da tecnologia',
+            audience_challenges: 'Sistemas desatualizados, processos manuais ineficientes, falta de integração entre ferramentas',
+            audience_aspirations: 'Automatizar processos, aumentar produtividade, ter sistemas confiáveis e escaláveis',
+            brand_voice: 'Técnico mas acessível, focado em resultados práticos e inovação',
+            strategic_objective: 'Ser o parceiro tecnológico de referência para empresas que querem crescer com eficiência',
+            core_philosophy: 'Tecnologia deve simplificar, não complicar - cada solução deve gerar valor real',
+            delivery_model: 'Análise detalhada, desenvolvimento ágil, implementação acompanhada e suporte contínuo',
+            social_proof: 'Projetos entregues, economia gerada para clientes, cases de sucesso documentados',
+            non_negotiable_values: 'Não entregamos soluções que não agregam valor real ou que não podemos suportar adequadamente',
+            market_context: 'Transformação digital acelerada pós-pandemia aumenta demanda por soluções tecnológicas',
+            final_promise: 'Transformar desafios empresariais em oportunidades através da tecnologia'
+          }
+        };
+        
+        // Get base variables for segment or use generic ones
+        const baseVars = segmentVariables[segment] || {
+          what_i_offer: `Serviços especializados de ${segment.toLowerCase()} em ${location}`,
+          business_sector: segment,
+          competitive_differential: 'Atendimento personalizado e foco em resultados',
+          target_audience: 'Clientes que buscam qualidade e profissionalismo',
+          audience_challenges: 'Dificuldade em encontrar serviços de qualidade e confiança no mercado',
+          audience_aspirations: 'Alcançar seus objetivos com suporte especializado e resultados garantidos',
+          brand_voice: 'Profissional, confiável e focado em resultados',
+          strategic_objective: `Ser referência em ${segment.toLowerCase()} na região`,
+          core_philosophy: 'Qualidade e relacionamento duradouro são fundamentais para o sucesso',
+          delivery_model: 'Atendimento personalizado com acompanhamento próximo do cliente',
+          social_proof: 'Experiência no mercado e casos de sucesso comprovados',
+          non_negotiable_values: 'Nunca comprometemos a qualidade por questões comerciais',
+          market_context: `Crescimento da demanda por serviços especializados em ${segment.toLowerCase()}`,
+          final_promise: 'Transformar necessidades em soluções eficazes e duradouras'
+        };
+        
+        // Customize based on business summary and proposal if available
+        if (businessSummary || businessProposal) {
+          const combinedText = (businessSummary + ' ' + businessProposal).toLowerCase();
+          
+          // Enhance target audience based on content
+          if (combinedText.includes('empresa')) {
+            baseVars.target_audience = baseVars.target_audience.replace('Clientes', 'Empresas');
+          }
+          if (combinedText.includes('família')) {
+            baseVars.target_audience = baseVars.target_audience.replace('Clientes', 'Famílias');
+          }
+          if (combinedText.includes('profission')) {
+            baseVars.target_audience = baseVars.target_audience.replace('Clientes', 'Profissionais');
+          }
+          
+          // Enhance what_i_offer based on business description
+          if (businessDescription && businessDescription.length > 50) {
+            const firstSentence = businessDescription.split('.')[0];
+            if (firstSentence.length > 20) {
+              baseVars.what_i_offer = firstSentence + (firstSentence.endsWith('.') ? '' : '.');
+            }
+          }
+        }
+        
+        return baseVars;
+      };
+      
+      const strategicVariables = generateStrategicVariables(project);
+      
+      // Update briefing with strategic variables
+      const briefing = await storage.getBriefing(projectId);
+      const briefingData = {
+        projectId,
+        ...briefing,
+        strategicVariables
+      };
+      
+      await storage.upsertBriefing(briefingData);
+      
+      res.json({ strategicVariables });
+    } catch (error) {
+      console.error("Error generating strategic variables:", error);
+      res.status(500).json({ message: "Falha ao gerar variáveis estratégicas" });
+    }
+  });
+
   // AI Generation endpoint (mock for now)
   app.post('/api/ai/generate', authMiddleware, async (req, res) => {
     try {

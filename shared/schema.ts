@@ -57,6 +57,7 @@ export const briefings = pgTable("briefings", {
   visualStyle: varchar("visual_style"),
   features: text("features"),
   references: text("references"),
+  strategicVariables: jsonb("strategic_variables"), // 13 variáveis estratégicas preenchidas pela IA
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -144,3 +145,23 @@ export type ContentSection = typeof contentSections.$inferSelect;
 
 export type InsertPrompt = z.infer<typeof insertPromptSchema>;
 export type Prompt = typeof prompts.$inferSelect;
+
+// Strategic Variables Schema (13 variáveis estratégicas)
+export const strategicVariablesSchema = z.object({
+  what_i_offer: z.string().describe("O que eu ofereço - Descrição clara dos serviços/produtos"),
+  business_sector: z.string().describe("Setor de atuação - Área específica de mercado"),
+  competitive_differential: z.string().describe("Diferencial competitivo principal"),
+  target_audience: z.string().describe("Público-alvo (perfis, segmentos)"),
+  audience_challenges: z.string().describe("Desafios/dores do público"),
+  audience_aspirations: z.string().describe("Desejos/aspirações do público"),
+  brand_voice: z.string().describe("Tom de voz/personalidade de marca"),
+  strategic_objective: z.string().describe("Objetivo estratégico da marca (posicionamento)"),
+  core_philosophy: z.string().describe("Filosofia ou crença central da marca"),
+  delivery_model: z.string().describe("Modelo de entrega/abordagem metodológica"),
+  social_proof: z.string().describe("Prova social/validação"),
+  non_negotiable_values: z.string().describe("Valores inegociáveis/o que não fazemos"),
+  market_context: z.string().describe("Contexto de mercado"),
+  final_promise: z.string().describe("Promessa final/transformação entregue")
+});
+
+export type StrategicVariables = z.infer<typeof strategicVariablesSchema>;
