@@ -26,38 +26,38 @@ export default function BriefingPage() {
   const [hasChanges, setHasChanges] = useState(false);
 
   // Fetch project data
-  const { data: project, isLoading: projectLoading } = useQuery({
+  const { data: project, isLoading: projectLoading, error: projectError } = useQuery({
     queryKey: ["/api/projects", projectId],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   });
 
   // Fetch briefing data
-  const { data: briefing, isLoading: briefingLoading } = useQuery({
+  const { data: briefing, isLoading: briefingLoading, error: briefingError } = useQuery({
     queryKey: ["/api/projects", projectId, "briefing"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   });
+
+  // Handle errors
+  useEffect(() => {
+    if (projectError && isUnauthorizedError(projectError)) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+    }
+    if (briefingError && isUnauthorizedError(briefingError)) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+    }
+  }, [projectError, briefingError, toast]);
 
   // Initialize briefing data when loaded
   useEffect(() => {
@@ -163,9 +163,9 @@ export default function BriefingPage() {
       const result = await generateAI.mutateAsync({ 
         type: 'briefing', 
         context: { 
-          companyName: project?.companyName,
-          segment: project?.segment,
-          siteType: project?.siteType
+          companyName: (project as Project)?.companyName,
+          segment: (project as Project)?.segment,
+          siteType: (project as Project)?.siteType
         } 
       });
       
@@ -187,9 +187,13 @@ export default function BriefingPage() {
     setLocation(`/projeto/${projectId}/conteudo`);
   };
 
-  const isValid = briefingData.siteObjective && briefingData.targetAudience && briefingData.differentials &&
-                  briefingData.siteObjective.length >= 50 && briefingData.targetAudience.length >= 50 && 
-                  briefingData.differentials.length >= 50;
+  const isValid = briefingData.strategicVariables?.what_i_offer && 
+                  briefingData.strategicVariables?.business_sector && 
+                  briefingData.strategicVariables?.competitive_differential &&
+                  briefingData.strategicVariables?.target_audience &&
+                  briefingData.strategicVariables?.audience_challenges &&
+                  briefingData.strategicVariables?.strategic_objective &&
+                  briefingData.strategicVariables?.final_promise;
 
   if (projectLoading || briefingLoading) {
     return (
@@ -241,118 +245,350 @@ export default function BriefingPage() {
             </div>
 
             <div className="space-y-8">
-              <div>
-                <Label htmlFor="siteObjective" className="text-sm font-semibold text-gray-900 mb-3 block">
-                  Objetivo do Site *
-                  <span className="text-gray-500 font-normal ml-1">- O que o site deve alcançar?</span>
-                </Label>
-                <Textarea
-                  id="siteObjective"
-                  placeholder="Ex: Gerar leads qualificados para serviços de fotografia, mostrar portfólio profissional, aumentar credibilidade no mercado..."
-                  rows={4}
-                  value={briefingData.siteObjective || ""}
-                  onChange={(e) => handleInputChange('siteObjective', e.target.value)}
-                  className="resize-none"
-                />
-                <div className="text-xs text-gray-500 mt-1">
-                  Mínimo 50 caracteres ({(briefingData.siteObjective || "").length}/50)
+              {/* Strategic Variables Fields */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="what_i_offer" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    O que eu ofereço *
+                    <span className="text-gray-500 font-normal ml-1">- Descrição dos serviços/produtos</span>
+                  </Label>
+                  <Textarea
+                    id="what_i_offer"
+                    placeholder="Ex: Serviços veterinários especializados e produtos de qualidade para pets..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.what_i_offer || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          what_i_offer: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="business_sector" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Setor de atuação *
+                    <span className="text-gray-500 font-normal ml-1">- Área específica de mercado</span>
+                  </Label>
+                  <Input
+                    id="business_sector"
+                    placeholder="Ex: Saúde Animal e Pet Care, Tecnologia, Medicina..."
+                    value={briefingData.strategicVariables?.business_sector || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          business_sector: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                  />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="targetAudience" className="text-sm font-semibold text-gray-900 mb-3 block">
-                  Público-Alvo *
-                  <span className="text-gray-500 font-normal ml-1">- Quem vai usar o site?</span>
+                <Label htmlFor="competitive_differential" className="text-sm font-semibold text-gray-900 mb-3 block">
+                  Diferencial competitivo principal *
+                  <span className="text-gray-500 font-normal ml-1">- O que nos torna únicos</span>
                 </Label>
                 <Textarea
-                  id="targetAudience"
-                  placeholder="Ex: Noivos que buscam fotógrafo para casamento, empresas que precisam de fotos corporativas, pessoas de 25-45 anos, classe A/B..."
-                  rows={4}
-                  value={briefingData.targetAudience || ""}
-                  onChange={(e) => handleInputChange('targetAudience', e.target.value)}
+                  id="competitive_differential"
+                  placeholder="Ex: Atendimento personalizado com foco no bem-estar animal e orientação aos tutores..."
+                  rows={3}
+                  value={briefingData.strategicVariables?.competitive_differential || ""}
+                  onChange={(e) => {
+                    setBriefingData(prev => ({
+                      ...prev,
+                      strategicVariables: {
+                        ...prev.strategicVariables,
+                        competitive_differential: e.target.value
+                      }
+                    }));
+                    setHasChanges(true);
+                  }}
                   className="resize-none"
                 />
-                <div className="text-xs text-gray-500 mt-1">
-                  Mínimo 50 caracteres ({(briefingData.targetAudience || "").length}/50)
-                </div>
               </div>
 
-              <div>
-                <Label htmlFor="differentials" className="text-sm font-semibold text-gray-900 mb-3 block">
-                  Diferenciais *
-                  <span className="text-gray-500 font-normal ml-1">- O que torna a empresa única?</span>
-                </Label>
-                <Textarea
-                  id="differentials"
-                  placeholder="Ex: 10 anos de experiência, especialização em fotografia natural, entrega em 48h, atendimento personalizado..."
-                  rows={4}
-                  value={briefingData.differentials || ""}
-                  onChange={(e) => handleInputChange('differentials', e.target.value)}
-                  className="resize-none"
-                />
-                <div className="text-xs text-gray-500 mt-1">
-                  Mínimo 50 caracteres ({(briefingData.differentials || "").length}/50)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="target_audience" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Público-alvo *
+                    <span className="text-gray-500 font-normal ml-1">- Perfis e segmentos</span>
+                  </Label>
+                  <Textarea
+                    id="target_audience"
+                    placeholder="Ex: Tutores de pets que buscam cuidados de qualidade para seus animais..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.target_audience || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          target_audience: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="audience_challenges" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Desafios do público *
+                    <span className="text-gray-500 font-normal ml-1">- Dores e problemas</span>
+                  </Label>
+                  <Textarea
+                    id="audience_challenges"
+                    placeholder="Ex: Dificuldade em encontrar veterinários de confiança, preocupação com a saúde dos pets..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.audience_challenges || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          audience_challenges: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="preferredColors" className="text-sm font-semibold text-gray-900 mb-3 block">
-                    Cores Preferidas
-                    <span className="text-gray-500 font-normal ml-1">- Paleta de cores</span>
+                  <Label htmlFor="audience_aspirations" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Aspirações do público
+                    <span className="text-gray-500 font-normal ml-1">- Desejos e objetivos</span>
                   </Label>
-                  <Input
-                    id="preferredColors"
-                    placeholder="Ex: Azul e branco, tons terrosos, cores vibrantes..."
-                    value={briefingData.preferredColors || ""}
-                    onChange={(e) => handleInputChange('preferredColors', e.target.value)}
+                  <Textarea
+                    id="audience_aspirations"
+                    placeholder="Ex: Garantir vida longa e saudável para seus pets, ter um veterinário de confiança..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.audience_aspirations || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          audience_aspirations: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="visualStyle" className="text-sm font-semibold text-gray-900 mb-3 block">
-                    Estilo Visual
-                    <span className="text-gray-500 font-normal ml-1">- Personalidade do site</span>
+                  <Label htmlFor="brand_voice" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Tom de voz
+                    <span className="text-gray-500 font-normal ml-1">- Personalidade da marca</span>
                   </Label>
-                  <Input
-                    id="visualStyle"
-                    placeholder="Ex: Moderno e minimalista, elegante, despojado..."
-                    value={briefingData.visualStyle || ""}
-                    onChange={(e) => handleInputChange('visualStyle', e.target.value)}
+                  <Textarea
+                    id="brand_voice"
+                    placeholder="Ex: Cuidadoso, profissional e empático, com linguagem acessível mas técnica..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.brand_voice || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          brand_voice: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
                   />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="features" className="text-sm font-semibold text-gray-900 mb-3 block">
-                  Funcionalidades Necessárias
-                  <span className="text-gray-500 font-normal ml-1">- Recursos especiais</span>
+                <Label htmlFor="strategic_objective" className="text-sm font-semibold text-gray-900 mb-3 block">
+                  Objetivo estratégico *
+                  <span className="text-gray-500 font-normal ml-1">- Posicionamento pretendido</span>
                 </Label>
                 <Textarea
-                  id="features"
-                  placeholder="Ex: Galeria de fotos, formulário de orçamento, integração WhatsApp, blog..."
+                  id="strategic_objective"
+                  placeholder="Ex: Ser a referência em cuidados veterinários na região, reconhecida pela qualidade..."
                   rows={3}
-                  value={briefingData.features || ""}
-                  onChange={(e) => handleInputChange('features', e.target.value)}
+                  value={briefingData.strategicVariables?.strategic_objective || ""}
+                  onChange={(e) => {
+                    setBriefingData(prev => ({
+                      ...prev,
+                      strategicVariables: {
+                        ...prev.strategicVariables,
+                        strategic_objective: e.target.value
+                      }
+                    }));
+                    setHasChanges(true);
+                  }}
                   className="resize-none"
                 />
               </div>
 
-              <div>
-                <Label htmlFor="references" className="text-sm font-semibold text-gray-900 mb-3 block">
-                  Sites de Referência
-                  <span className="text-gray-500 font-normal ml-1">- Inspirações e exemplos</span>
-                </Label>
-                <Textarea
-                  id="references"
-                  placeholder="Ex: www.exemplo1.com, www.exemplo2.com - gosto do layout limpo e galeria de fotos..."
-                  rows={3}
-                  value={briefingData.references || ""}
-                  onChange={(e) => handleInputChange('references', e.target.value)}
-                  className="resize-none"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="core_philosophy" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Filosofia central
+                    <span className="text-gray-500 font-normal ml-1">- Crença norteadora</span>
+                  </Label>
+                  <Textarea
+                    id="core_philosophy"
+                    placeholder="Ex: Cada animal merece cuidados de excelência e tutores bem orientados..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.core_philosophy || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          core_philosophy: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="delivery_model" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Modelo de entrega
+                    <span className="text-gray-500 font-normal ml-1">- Abordagem metodológica</span>
+                  </Label>
+                  <Textarea
+                    id="delivery_model"
+                    placeholder="Ex: Consultas presenciais com acompanhamento preventivo, orientação personalizada..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.delivery_model || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          delivery_model: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
               </div>
 
-              {/* Strategic Variables Section */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="social_proof" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Prova social
+                    <span className="text-gray-500 font-normal ml-1">- Validação e resultados</span>
+                  </Label>
+                  <Textarea
+                    id="social_proof"
+                    placeholder="Ex: Anos de experiência, casos de sucesso em tratamentos, depoimentos..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.social_proof || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          social_proof: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="non_negotiable_values" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Valores inegociáveis
+                    <span className="text-gray-500 font-normal ml-1">- O que não fazemos</span>
+                  </Label>
+                  <Textarea
+                    id="non_negotiable_values"
+                    placeholder="Ex: Nunca comprometemos a qualidade do atendimento por questões comerciais..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.non_negotiable_values || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          non_negotiable_values: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <Label htmlFor="market_context" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Contexto de mercado
+                    <span className="text-gray-500 font-normal ml-1">- Tendência externa</span>
+                  </Label>
+                  <Textarea
+                    id="market_context"
+                    placeholder="Ex: Crescimento do mercado pet e humanização dos animais aumenta demanda..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.market_context || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          market_context: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="final_promise" className="text-sm font-semibold text-gray-900 mb-3 block">
+                    Promessa final *
+                    <span className="text-gray-500 font-normal ml-1">- Transformação oferecida</span>
+                  </Label>
+                  <Textarea
+                    id="final_promise"
+                    placeholder="Ex: Transformar a relação entre tutores e pets através de cuidados veterinários..."
+                    rows={3}
+                    value={briefingData.strategicVariables?.final_promise || ""}
+                    onChange={(e) => {
+                      setBriefingData(prev => ({
+                        ...prev,
+                        strategicVariables: {
+                          ...prev.strategicVariables,
+                          final_promise: e.target.value
+                        }
+                      }));
+                      setHasChanges(true);
+                    }}
+                    className="resize-none"
+                  />
+                </div>
+              </div>
+
+
+
+              {/* AI Generation Section */}
               <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
                 <CardContent className="p-6">
                   <div className="flex items-center space-x-3 mb-4">
@@ -361,121 +597,18 @@ export default function BriefingPage() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-gray-900">Análise Estratégica com IA</h3>
-                      <p className="text-sm text-gray-600">Gere 13 variáveis estratégicas baseadas nos dados da sua empresa</p>
+                      <p className="text-sm text-gray-600">Preencha automaticamente as 13 variáveis baseado nos dados da sua empresa</p>
                     </div>
                   </div>
-                  
                   <Button 
                     onClick={() => generateStrategicVariables.mutate()}
                     disabled={generateStrategicVariables.isPending}
-                    className="bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-90 mb-4"
+                    className="bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-90"
                   >
                     {generateStrategicVariables.isPending ? (
                       <>
                         <Spinner size="sm" className="mr-2" />
                         Analisando...
-                      </>
-                    ) : (
-                      <>
-                        <Zap className="w-4 h-4 mr-2" />
-                        Gerar Análise Estratégica
-                      </>
-                    )}
-                  </Button>
-
-                  {briefingData.strategicVariables && (
-                    <div className="space-y-4 mt-6">
-                      <h4 className="font-semibold text-gray-900 border-b border-gray-200 pb-2">
-                        Variáveis Estratégicas Geradas
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                        <div className="space-y-2">
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">O que oferece:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.what_i_offer}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Setor:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.business_sector}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Diferencial:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.competitive_differential}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Público-alvo:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.target_audience}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Desafios:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.audience_challenges}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Aspirações:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.audience_aspirations}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Tom de voz:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.brand_voice}</p>
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Objetivo:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.strategic_objective}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Filosofia:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.core_philosophy}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Modelo:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.delivery_model}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Prova social:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.social_proof}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Valores:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.non_negotiable_values}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Contexto:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.market_context}</p>
-                          </div>
-                          <div className="bg-white p-3 rounded-lg">
-                            <strong className="text-gray-700">Promessa final:</strong>
-                            <p className="text-gray-600 mt-1">{briefingData.strategicVariables.final_promise}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* AI Generation Section */}
-              <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
-                      <Zap className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900">Geração Automática com IA</h3>
-                      <p className="text-sm text-gray-600">Preencha automaticamente baseado nos dados da sua empresa</p>
-                    </div>
-                  </div>
-                  <Button 
-                    onClick={handleGenerateCompleteBriefing}
-                    disabled={generateAI.isPending}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90"
-                  >
-                    {generateAI.isPending ? (
-                      <>
-                        <Spinner size="sm" className="mr-2" />
-                        Gerando...
                       </>
                     ) : (
                       <>

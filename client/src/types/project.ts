@@ -18,6 +18,23 @@ export interface Project {
   completedAt?: string;
 }
 
+export interface StrategicVariables {
+  what_i_offer?: string;
+  business_sector?: string;
+  competitive_differential?: string;
+  target_audience?: string;
+  audience_challenges?: string;
+  audience_aspirations?: string;
+  brand_voice?: string;
+  strategic_objective?: string;
+  core_philosophy?: string;
+  delivery_model?: string;
+  social_proof?: string;
+  non_negotiable_values?: string;
+  market_context?: string;
+  final_promise?: string;
+}
+
 export interface Briefing {
   id: number;
   projectId: number;
@@ -28,6 +45,7 @@ export interface Briefing {
   visualStyle?: string;
   features?: string;
   references?: string;
+  strategicVariables?: StrategicVariables;
   createdAt: string;
   updatedAt: string;
 }

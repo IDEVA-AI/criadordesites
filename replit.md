@@ -49,7 +49,19 @@ The application uses a modern full-stack architecture with the following compone
 - **Sessions**: Session storage for cookie-based sessions
 - **Users**: Legacy table kept for compatibility
 
-### Recent Changes (July 25, 2025)
+### Recent Changes (July 27, 2025)
+- **STRATEGIC VARIABLES AGENT IMPLEMENTED**: Novo agente IA que analisa dados coletados e gera 13 variáveis estratégicas
+- **BRIEFING REFORMULATED**: Campos do briefing estratégico substituídos por 13 variáveis estratégicas estruturadas:
+  - O que oferece, Setor de atuação, Diferencial competitivo
+  - Público-alvo, Desafios do público, Aspirações do público
+  - Tom de voz, Objetivo estratégico, Filosofia central
+  - Modelo de entrega, Prova social, Valores inegociáveis
+  - Contexto de mercado, Promessa final
+- **NEW ENDPOINT**: `/api/projects/:id/generate-strategic-variables` para geração automática das variáveis
+- **DATABASE SCHEMA UPDATED**: Campo `strategic_variables` (JSONB) adicionado na tabela `briefings`
+- **5-AGENT SYSTEM COMPLETE**: Sistema expandido de 5 agentes IA sequenciais incluindo análise estratégica
+
+### Previous Changes (July 25, 2025)
 - **COMPREHENSIVE AI KNOWLEDGE BASE CREATED**: Documentação completa para treinamento de IA incluindo:
   - BASE_CONHECIMENTO_IA.md: Documentação arquitetural completa, 4 agentes IA, workflow, APIs
   - EXEMPLOS_CASOS_USO.md: Casos práticos, exemplos reais por segmento, padrões de detecção
