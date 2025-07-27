@@ -50,6 +50,10 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 27, 2025)
+- **COPY AGENT ENHANCED WITH STRATEGIC VARIABLES**: Agente de copy agora recebe as 13 variáveis estratégicas do briefing para gerar conteúdo personalizado
+- **CONTENT GENERATION IMPROVED**: Todas as seções do site (home, sobre, serviços, contato, diferenciais) agora são geradas usando variáveis estratégicas específicas
+- **BACKEND COPY AGENT UPDATED**: Templates de conteúdo completamente reformulados para usar variáveis estratégicas do briefing
+- **FRONTEND INTEGRATION**: Página de Geração de Conteúdo integrada com dados do briefing para enviar variáveis estratégicas ao agente
 - **STRATEGIC VARIABLES AGENT IMPLEMENTED**: Novo agente IA que analisa dados coletados e gera 13 variáveis estratégicas
 - **BRIEFING REFORMULATED**: Campos do briefing estratégico substituídos por 13 variáveis estratégicas estruturadas:
   - O que oferece, Setor de atuação, Diferencial competitivo

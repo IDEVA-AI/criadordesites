@@ -38,6 +38,11 @@ export default function ContentPage() {
     queryKey: ["/api/projects", projectId, "content"],
   });
 
+  // Fetch briefing data for strategic variables
+  const { data: briefing } = useQuery({
+    queryKey: ["/api/projects", projectId, "briefing"],
+  });
+
   // Get sections based on site type
   const siteTypeConfig = SITE_TYPES.find(type => type.id === (project as any)?.siteType);
   const availableSections = siteTypeConfig?.sections || [];
@@ -175,7 +180,8 @@ export default function ContentPage() {
           companyName: (project as any)?.companyName || "",
           segment: (project as any)?.segment || "",
           siteType: (project as any)?.siteType || "",
-          businessDescription: (project as any)?.businessDescription || ""
+          businessDescription: (project as any)?.businessDescription || "",
+          strategicVariables: (briefing as any)?.strategicVariables || {}
         }
       });
       
@@ -201,7 +207,8 @@ export default function ContentPage() {
             companyName: (project as any)?.companyName || "",
             segment: (project as any)?.segment || "",
             siteType: (project as any)?.siteType || "",
-            businessDescription: (project as any)?.businessDescription || ""
+            businessDescription: (project as any)?.businessDescription || "",
+            strategicVariables: (briefing as any)?.strategicVariables || {}
           }
         });
         

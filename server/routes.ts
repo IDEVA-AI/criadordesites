@@ -922,35 +922,57 @@ INSTRUÇÕES:
           return res.json({ content: briefingData });
         case 'content_section':
           const contentContext = context || {};
-          const { sectionKey = 'home', companyName: companyN, segment: segmentN, siteType: siteTypeN, businessDescription: businessDesc2 } = contentContext;
+          const { 
+            sectionKey = 'home', 
+            companyName: companyN, 
+            segment: segmentN, 
+            siteType: siteTypeN, 
+            businessDescription: businessDesc2,
+            strategicVariables 
+          } = contentContext;
           
-          // Generate personalized content based on company context and section
-          const generateSectionContent = (section: string, company: string, segment: string, siteType: string, description: string) => {
+          // Generate personalized content based on strategic variables and company context
+          const generateSectionContent = (section: string, company: string, segment: string, siteType: string, description: string, variables: any) => {
+            // Extract strategic variables for enhanced content generation
+            const whatOffer = variables?.what_i_offer || `soluções de ${segment}`;
+            const competitive = variables?.competitive_differential || 'atendimento personalizado e qualidade excepcional';
+            const targetAudience = variables?.target_audience || 'clientes que buscam excelência';
+            const challenges = variables?.audience_challenges || 'necessidades específicas do mercado';
+            const aspirations = variables?.audience_aspirations || 'alcançar seus objetivos';
+            const brandVoice = variables?.brand_voice || 'profissional e acolhedor';
+            const strategicObjective = variables?.strategic_objective || 'gerar resultados excepcionais';
+            const philosophy = variables?.core_philosophy || 'compromisso com a excelência';
+            const deliveryModel = variables?.delivery_model || 'atendimento personalizado';
+            const socialProof = variables?.social_proof || 'experiência comprovada no mercado';
+            const values = variables?.non_negotiable_values || 'qualidade e transparência';
+            const marketContext = variables?.market_context || 'mercado competitivo atual';
+            const finalPromise = variables?.final_promise || 'resultados que superam expectativas';
+
             const templates = {
               home: {
-                corporativo: `Bem-vindos à ${company}! Somos uma empresa líder no segmento de ${segment}, oferecendo soluções inovadoras e personalizadas que transformam negócios e geram resultados excepcionais. ${description ? description.substring(0, 200) + '...' : 'Nossa equipe experiente está pronta para superar suas expectativas.'} Entre em contato via WhatsApp e descubra como podemos impulsionar seu sucesso.`,
-                servicos: `Olá! Sou ${company?.split(' ')[0] || 'um profissional'} especializado em ${segment}, oferecendo serviços personalizados que fazem a diferença. ${description ? description.substring(0, 200) + '...' : 'Com experiência comprovada no mercado, desenvolvo soluções que atendem exatamente suas necessidades.'} Vamos conversar no WhatsApp e descobrir como posso ajudar você a alcançar seus objetivos.`,
-                curso_online: `Transforme sua carreira com o curso da ${company}! Se você busca crescer no segmento de ${segment}, este é o programa completo que vai levar suas habilidades ao próximo nível. ${description ? description.substring(0, 200) + '...' : 'Metodologia prática, conteúdo atualizado e suporte completo para seu sucesso.'} Clique no WhatsApp e garante sua vaga com desconto especial!`
+                corporativo: `Bem-vindos à ${company}! ${whatOffer} com ${competitive}. Sabemos que ${targetAudience} enfrentam ${challenges}, e é exatamente por isso que nossa missão é ajudá-los a ${aspirations}. ${socialProof} e ${philosophy} nos tornam a escolha certa. ${finalPromise}. Entre em contato via WhatsApp e descubra como podemos transformar seu negócio.`,
+                servicos: `Olá! Sou especialista em ${whatOffer}, oferecendo ${competitive} para ${targetAudience}. Entendo que ${challenges} são uma realidade, mas meu foco é ajudar você a ${aspirations}. Com ${socialProof} e ${deliveryModel}, garanto ${finalPromise}. Minha abordagem é baseada em ${philosophy} e ${values}. Vamos conversar no WhatsApp!`,
+                curso_online: `Transforme sua carreira! ${whatOffer} com metodologia única que combina ${competitive}. Se você é ${targetAudience} e quer superar ${challenges} para ${aspirations}, este curso é para você. ${socialProof} e nosso compromisso com ${philosophy} garantem ${finalPromise}. Clique no WhatsApp e garanta sua vaga!`
               },
               sobre: {
-                corporativo: `A ${company} nasceu da paixão por ${segment} e do desejo de fazer a diferença no mercado. ${description || 'Somos uma empresa comprometida com a excelência e inovação, construindo soluções que realmente impactam nossos clientes.'} Nossa trajetória é marcada por resultados excepcionais e relacionamentos duradouros. Hoje, nos orgulhamos de ser referência em qualidade e confiabilidade, sempre priorizando o sucesso de quem confia em nosso trabalho.`,
-                servicos: `Minha jornada no segmento de ${segment} começou com o objetivo de oferecer serviços que realmente fazem a diferença. ${description || 'Sou um profissional dedicado, sempre buscando formas inovadoras de atender às necessidades dos meus clientes.'} Ao longo dos anos, desenvolvi uma metodologia única que combina expertise técnica com atendimento personalizado. Cada projeto é uma oportunidade de superar expectativas e construir relacionamentos sólidos baseados em resultados.`,
-                curso_online: `O curso da ${company} foi criado por quem realmente entende de ${segment} e sabe o que o mercado precisa. ${description || 'Nossa metodologia é baseada em anos de experiência prática e resultados comprovados.'} Desenvolvemos um programa completo que combina teoria aplicada com exercícios práticos, garantindo que você saia preparado para os desafios reais do mercado. Nosso compromisso é com sua transformação profissional.`
+                corporativo: `A ${company} nasceu da paixão por ${whatOffer} e do compromisso com ${philosophy}. Nossa jornada é marcada por ${socialProof} e pela dedicação em ajudar ${targetAudience} a superar ${challenges}. Construímos nossa reputação baseada em ${values}, sempre priorizando ${strategicObjective}. Hoje, nos orgulhamos de ${finalPromise} através de nosso ${deliveryModel} diferenciado.`,
+                servicos: `Minha trajetória começou com a missão de ${whatOffer} de forma diferenciada. Com ${socialProof} e foco em ${targetAudience}, desenvolvi uma abordagem única que combina ${competitive} com ${philosophy}. Entendo que ${challenges} são reais, por isso meu trabalho é guiado por ${values} e pela determinação de ajudar você a ${aspirations}. Cada projeto é uma oportunidade de entregar ${finalPromise}.`,
+                curso_online: `Este programa foi criado por quem entende as necessidades de ${targetAudience} e sabe que ${challenges} são obstáculos reais. Nossa metodologia combina ${competitive} com ${philosophy}, garantindo que você desenvolva habilidades práticas para ${aspirations}. Com ${socialProof} e compromisso com ${values}, oferecemos ${deliveryModel} que transforma carreiras. Nosso objetivo é ${finalPromise} para cada aluno.`
               },
               servicos: {
-                corporativo: `A ${company} oferece um portfólio completo de soluções em ${segment}, desenvolvido para atender às mais diversas necessidades do mercado. Nossos serviços são resultado de anos de experiência e constante inovação, garantindo qualidade excepcional e resultados mensuráveis. Cada projeto recebe atenção personalizada de nossa equipe especializada, assegurando que suas expectativas não apenas sejam atendidas, mas superadas. Entre em contato via WhatsApp e descubra como nossas soluções podem impulsionar seu negócio.`,
-                servicos: `Como especialista em ${segment}, ofereço uma gama abrangente de serviços personalizados para atender suas necessidades específicas. Minha abordagem combina técnica apurada com atenção aos detalhes, garantindo resultados que fazem a diferença. Cada cliente recebe um atendimento único, com soluções desenvolvidas especialmente para seus objetivos. Trabalho com transparência total, prazos definidos e foco no seu sucesso. Vamos conversar no WhatsApp e planejar como posso ajudar você.`,
-                curso_online: `O programa da ${company} está estruturado em módulos práticos que cobrem todos os aspectos essenciais de ${segment}. Você terá acesso a conteúdos exclusivos, exercícios aplicados e mentorias personalizadas que aceleram seu aprendizado. Nosso método é baseado na prática real do mercado, garantindo que você desenvolva habilidades imediatamente aplicáveis. Além do conteúdo técnico, você recebe orientação sobre como posicionar-se no mercado e conquistar seus primeiros clientes.`
+                corporativo: `${whatOffer} através de ${deliveryModel} desenvolvido especificamente para ${targetAudience}. Nossa abordagem combina ${competitive} com ${philosophy}, garantindo ${strategicObjective}. Sabemos que ${marketContext} exige soluções diferenciadas, por isso cada projeto é conduzido com base em ${values}. ${socialProof} nos permite entregar ${finalPromise}. Entre em contato via WhatsApp e descubra como podemos superar suas expectativas.`,
+                servicos: `${whatOffer} com foco total em ${targetAudience} que buscam ${aspirations}. Minha metodologia combina ${competitive} com ${deliveryModel} personalizado. Entendo que ${challenges} são uma realidade, por isso trabalho com ${philosophy} e ${values} como base. ${socialProof} me permite garantir ${finalPromise}. Cada projeto é uma oportunidade de demonstrar como ${strategicObjective} pode transformar seu negócio. Vamos conversar no WhatsApp!`,
+                curso_online: `${whatOffer} estruturado especialmente para ${targetAudience} que querem ${aspirations}. O programa combina ${competitive} com metodologia prática que aborda ${challenges} reais do mercado. Baseado em ${philosophy} e ${socialProof}, garantimos ${deliveryModel} que gera ${finalPromise}. Nosso compromisso com ${values} assegura que você alcance ${strategicObjective} em sua carreira.`
               },
               contato: {
-                corporativo: `Pronto para transformar seu negócio com as soluções da ${company}? Nossa equipe especializada em ${segment} está aguardando sua mensagem no WhatsApp. Oferecemos atendimento personalizado, orçamentos sem compromisso e propostas desenvolvidas especialmente para suas necessidades. Não perca mais tempo com soluções genéricas - venha descobrir como nossa expertise pode fazer a diferença no seu projeto. Clique no botão e vamos conversar agora mesmo!`,
-                servicos: `Vamos conversar sobre seu projeto? Como especialista em ${segment}, estou pronto para entender suas necessidades e desenvolver a solução perfeita para você. Meu atendimento é 100% personalizado e focado no seu sucesso. Entre em contato via WhatsApp agora mesmo - respondo rapidamente e com proposta sob medida. Não deixe para depois, sua transformação começa com uma simples mensagem!`,
-                curso_online: `Sua transformação profissional está a um clique de distância! Entre em contato via WhatsApp agora e garante sua vaga no curso de ${segment} da ${company}. Nossa equipe está pronta para esclarecer todas suas dúvidas, apresentar o programa completo e oferecer condições especiais. Vagas limitadas e descontos por tempo limitado. Não perca esta oportunidade única de alavancar sua carreira!`
+                corporativo: `Pronto para ${aspirations} com a ${company}? Sabemos que ${targetAudience} buscam ${strategicObjective}, e é exatamente isso que oferecemos através de ${deliveryModel}. Nossa equipe está preparada para entregar ${finalPromise} baseado em ${philosophy} e ${values}. ${socialProof} nos permite garantir que você alcance seus objetivos. Não perca mais tempo - clique no WhatsApp e vamos conversar agora mesmo!`,
+                servicos: `Vamos conversar sobre como ${aspirations}? Especializado em ${whatOffer}, estou pronto para ajudar ${targetAudience} a superar ${challenges}. Meu ${deliveryModel} é baseado em ${philosophy} e ${values}, garantindo ${finalPromise}. ${socialProof} me permite assegurar que você alcance ${strategicObjective}. Entre em contato via WhatsApp - sua transformação começa com uma simples mensagem!`,
+                curso_online: `Pronto para ${aspirations}? Entre em contato via WhatsApp e garante sua transformação! Nosso programa em ${whatOffer} foi desenvolvido para ${targetAudience} que querem superar ${challenges}. Com ${competitive} e ${socialProof}, oferecemos ${deliveryModel} que entrega ${finalPromise}. Baseado em ${philosophy} e ${values}, garantimos que você alcance ${strategicObjective}. Não perca esta oportunidade!`
               },
               diferenciais: {
-                corporativo: `O que torna a ${company} única no mercado de ${segment}? Nossa abordagem diferenciada combina inovação com resultados comprovados. Oferecemos atendimento personalizado, soluções customizadas e um time de especialistas dedicados ao seu sucesso. Trabalhamos com transparência total, prazos realistas e foco em ROI. Além disso, nossa metodologia exclusiva garante entregas que superam expectativas. Escolha a ${company} e experimente a diferença de trabalhar com quem realmente se importa com seu resultado.`,
-                servicos: `Por que escolher meus serviços de ${segment}? Porque você merece um profissional que entende suas necessidades e vai além do básico. Minha metodologia personalizada, atenção aos detalhes e compromisso com prazos fazem toda a diferença. Ofereço acompanhamento completo, suporte contínuo e garantia de satisfação. Cada projeto é tratado como único, com soluções desenvolvidas especialmente para seus objetivos. Experimente trabalhar com quem coloca seu sucesso em primeiro lugar.`,
-                curso_online: `O que faz o curso da ${company} ser diferente? Nossa metodologia exclusiva combina teoria com prática real de mercado. Você terá acesso direto aos instrutores, suporte individualizado e uma comunidade engajada de alunos. Nosso conteúdo é constantemente atualizado e focado em resultados práticos. Além disso, oferecemos certificado reconhecido, networking qualificado e suporte na colocação profissional. Investir na ${company} é investir no seu futuro.`
+                corporativo: `O que torna a ${company} única? Nosso ${competitive} combinado com ${philosophy} faz toda a diferença. Enquanto ${marketContext} apresenta desafios, nós oferecemos ${whatOffer} através de ${deliveryModel} baseado em ${values}. ${socialProof} nos permite garantir ${finalPromise} para ${targetAudience}. Nossa missão é ${strategicObjective}, sempre priorizando ${aspirations} de nossos clientes.`,
+                servicos: `Por que escolher meu trabalho? Porque ${competitive} é meu diferencial para ajudar ${targetAudience} a ${aspirations}. Enquanto outros oferecem soluções genéricas, eu entrego ${whatOffer} através de ${deliveryModel} personalizado. Guiado por ${philosophy} e ${values}, garanto ${finalPromise}. ${socialProof} me permite assegurar que você alcance ${strategicObjective} com excelência.`,
+                curso_online: `O que faz nosso programa ser diferente? ${competitive} aplicado especificamente para ${targetAudience} que querem ${aspirations}. Enquanto ${marketContext} cria desafios, oferecemos ${whatOffer} com ${deliveryModel} baseado em ${philosophy}. ${socialProof} e compromisso com ${values} garantem ${finalPromise}. Nosso objetivo é que você alcance ${strategicObjective} de forma sustentável.`
               }
             };
             
@@ -959,7 +981,7 @@ INSTRUÇÕES:
                    `Conteúdo personalizado da ${company} sobre ${segment}. Entre em contato via WhatsApp e saiba mais sobre nossos serviços especializados.`;
           };
           
-          generatedContent = generateSectionContent(sectionKey, companyN || 'nossa empresa', segmentN || 'nossos serviços', siteTypeN || 'corporativo', businessDesc2 || '');
+          generatedContent = generateSectionContent(sectionKey, companyN || 'nossa empresa', segmentN || 'nossos serviços', siteTypeN || 'corporativo', businessDesc2 || '', strategicVariables);
           break;
         default:
           generatedContent = 'Conteúdo gerado pela inteligência artificial.';
