@@ -486,7 +486,7 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
 ---
 
 **📊 Estatísticas do Projeto:**
-- **Total de caracteres:** ${String(generatedPrompt).length}
+- **Total de caracteres:** A ser calculado após geração
 - **Seções completadas:** ${Object.keys(contentBySection).length}/6
 - **Tipo de site:** ${getSiteTypeLabel((project as Project).siteType)}
 - **Status:** Pronto para desenvolvimento
