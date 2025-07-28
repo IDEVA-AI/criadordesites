@@ -245,233 +245,132 @@ ${content}
     // Extrair variáveis estratégicas
     const strategicVars = (briefing as any)?.strategicVariables || {};
 
-    const generatedPrompt = `# 🧠 MetaPrompt Universal - Geração de Sites com Input Estruturado
+    const generatedPrompt = `# 🧠 MetaPrompt Universal Enxuto - Geração de Sites
 
-Você é um especialista em desenvolvimento web full-stack, UI/UX design, copywriting estratégico e branding digital. Com base no input estruturado fornecido, gere um site institucional completo, funcional, responsivo e otimizado para conversão via WhatsApp.
+Você é um especialista em desenvolvimento web full-stack, UI/UX design e copywriting. Gere um site institucional completo, funcional e responsivo baseado nas variáveis fornecidas.
 
-**Missão:** Transformar as informações narrativas da empresa em um site profissional de 6 seções que converta visitantes em contatos qualificados.
+**Objetivo:** Site profissional de 6 seções otimizado para conversão via WhatsApp.
 
 ---
 
-## 📥 PROCESSAMENTO DO INPUT
+## 📥 VARIÁVEIS DISPONÍVEIS
 
-**Analise o texto de entrada e extraia automaticamente as seguintes informações:**
-
+### **CONTEXTO COMPLETO DO NEGÓCIO:**
 \`\`\`
-NOME_EMPRESA: ${(project as Project).name || (project as Project).companyName}
-LOCALIZACAO: ${(project as Project).location || 'Não informado'}
-SEGMENTO: ${strategicVars.business_sector || (project as Project).segment || 'Não informado'}
-O_QUE_EU_OFEREÇO: ${strategicVars.what_i_offer || (project as any).businessDescription || 'Não informado'}
-PRINCIPAIS_SERVICOS: ${strategicVars.what_i_offer || (project as any).businessSummary || 'Não informado'}
-ANOS_EXPERIENCIA: ${strategicVars.social_proof || 'Experiência comprovada no mercado'}
-PROVAS_SOCIAIS: ${strategicVars.social_proof || 'Não informado'}
-MODELO_DE_ENTREGA: ${strategicVars.delivery_model || 'Não informado'}
-DIFERENCIAL_COMPETITIVO: ${strategicVars.competitive_differential || (briefing as any)?.differentials || 'Não informado'}
-VALORES: ${strategicVars.non_negotiable_values || 'Não informado'}
-MISSAO: ${strategicVars.core_philosophy || 'Não informado'}
-PERFIS_DE_CLIENTES: ${strategicVars.target_audience || (briefing as any)?.targetAudience || 'Não informado'}
-DORES_DO_CLIENTE: ${strategicVars.audience_challenges || 'Não informado'}
-OBJETIVOS_DO_CLIENTE: ${strategicVars.audience_aspirations || 'Não informado'}
-TOM_COMUNICACAO: ${strategicVars.brand_voice || 'Profissional'}
-TOM_DE_VOZ: ${strategicVars.brand_voice || 'Profissional'}
-OBJETIVO_DA_MARCA: ${strategicVars.strategic_objective || 'Não informado'}
-CRENÇA_CENTRAL: ${strategicVars.core_philosophy || 'Não informado'}
-DESCRICAO_NEGOCIO: ${(project as any).businessDescription || 'Não informado'}
-DEPOIMENTOS: ${contentBySection.depoimentos || 'Depoimentos ainda não disponíveis'}
-CONTEXTO_DE_MERCADO: ${strategicVars.market_context || 'Não informado'}
-PROMESSA_FINAL: ${strategicVars.final_promise || 'Não informado'}
-WHATSAPP: ${(project as Project).whatsapp || 'Não informado'}
-EMAIL: ${(project as Project).email || 'Não informado'}
-OBJETIVO_SITE: ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Gerar leads e conversões'}
-COR_PRIMARIA: ${(briefing as any)?.primaryColor || '#2563eb'}
-COR_SECUNDARIA: ${(briefing as any)?.secondaryColor || '#7c3aed'}
+"Somos a ${(project as Project).name || (project as Project).companyName}, localizada em ${(project as Project).location || 'Não informado'}, atuando no setor de ${strategicVars.business_sector || (project as Project).segment || 'Não informado'}. O nosso negócio é ${strategicVars.what_i_offer || (project as any).businessDescription || 'Não informado'}, com foco em ${strategicVars.what_i_offer || (project as any).businessSummary || 'Não informado'}.
+Temos ${strategicVars.social_proof || 'experiência comprovada no mercado'} de experiência e já impactamos ${strategicVars.social_proof || 'diversos clientes'} com soluções baseadas em ${strategicVars.delivery_model || 'metodologia própria'}.
+Nosso diferencial é ${strategicVars.competitive_differential || (briefing as any)?.differentials || 'nossa abordagem única'}, integrando nossos valores: ${strategicVars.non_negotiable_values || 'excelência e compromisso'} e uma missão clara: ${strategicVars.core_philosophy || 'impactar positivamente nossos clientes'}.
+Nosso público-alvo são ${strategicVars.target_audience || (briefing as any)?.targetAudience || 'empresários e profissionais'}, que enfrentam ${strategicVars.audience_challenges || 'desafios do mercado'} e desejam ${strategicVars.audience_aspirations || 'crescimento e sucesso'}.
+Comunicamos de forma ${strategicVars.brand_voice || 'profissional'}, alinhada ao nosso tom de voz: ${strategicVars.brand_voice || 'profissional'}, e nosso objetivo como marca é ${strategicVars.strategic_objective || 'ser referência no mercado'}.
+Acreditamos que ${strategicVars.core_philosophy || 'o sucesso dos clientes é nosso sucesso'}, e por isso, nossas entregas são pautadas em ${(project as any).businessDescription || 'excelência e resultados'}.
+Contamos com depoimentos como: ${contentBySection.depoimentos || 'feedback positivo de clientes satisfeitos'}, que reforçam nossa entrega.
+Em um mercado ${strategicVars.market_context || 'competitivo e dinâmico'}, garantimos: ${strategicVars.final_promise || 'resultados superiores e duradouros'}.
+Para saber mais, fale conosco:
+WhatsApp: ${(project as Project).whatsapp || 'Não informado'} | Email: ${(project as Project).email || 'Não informado'}
+O site foi criado com o objetivo de ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'gerar leads e conversões'}, utilizando as cores ${(briefing as any)?.primaryColor || '#2563eb'} e ${(briefing as any)?.secondaryColor || '#7c3aed'} como base visual."
+\`\`\`
+
+### **CONTEÚDO ESPECÍFICO POR SEÇÃO:**
+\`\`\`
+${contentBySection.home || contentBySection.hero || 'CONTEUDO_HERO'} - ${contentBySection.sobre || contentBySection['sobre-nos'] || 'CONTEUDO_SOBRE'} - ${contentBySection.diferenciais || contentBySection.beneficios || 'CONTEUDO_DIFERENCIAIS'}
+${contentBySection.servicos || contentBySection.solucao || 'CONTEUDO_SERVICOS'} - ${contentBySection.depoimentos || 'CONTEUDO_DEPOIMENTOS'} - ${contentBySection.contato || 'CONTEUDO_CONTATO'}
 \`\`\`
 
 ---
 
-## 🏗️ ESTRUTURA DO SITE (6 Seções Estratégicas)
+## 🏗️ ESTRUTURA DO SITE
 
-### 🔥 1. HERO SECTION - "Primeira Impressão Decisiva"
+### 🔥 1. HERO SECTION
+**Layout:** Header fixo + hero fullscreen (60/40 split)  
+**UI:** {{COR_PRIMARIA}} para CTAs, tipografia moderna, CTA destacado  
+**UX:** Primeira impressão decisiva, proposta de valor clara  
+**Conteúdo:** Use {{CONTEUDO_HERO}} + dados relevantes para criar headline impactante + CTA WhatsApp
 
-**📐 Layout:** Header fixo + hero fullscreen (60% texto / 40% visual)  
-**🎨 UI Design:** {{COR_PRIMARIA}} para CTAs, {{COR_SECUNDARIA}} para acentos, tipografia moderna  
-**👤 UX Design:** Captura imediata de atenção, proposta de valor clara, CTA evidente  
-
-**✍️ Estrutura de Copy:**
-\`\`\`html
-<h1>{{NOME_EMPRESA}} - [BENEFÍCIO EXTRAÍDO DE {{O_QUE_EU_OFEREÇO}}]</h1>
-<h2>{{PRINCIPAIS_SERVICOS}} em {{LOCALIZACAO}} • {{ANOS_EXPERIENCIA}} de experiência</h2>
-<p>{{DIFERENCIAL_COMPETITIVO}} • {{PROMESSA_FINAL}}</p>
-<CTA>Fale Conosco pelo WhatsApp</CTA>
-\`\`\`
-
-**📝 Conteúdo Compilado:**
+**📝 Conteúdo Específico:**
 ${contentBySection.home || contentBySection.hero || 'Conteúdo da seção home não disponível'}
 
 ---
 
-### 🏢 2. SOBRE NÓS - "Credibilidade e Propósito"
+### 🏢 2. SOBRE NÓS  
+**Layout:** Grid 50/50 (imagem + texto)  
+**UI:** Ícones de credibilidade, hierarquia visual  
+**UX:** Construção de confiança, storytelling  
+**Conteúdo:** {{CONTEUDO_SOBRE}} + destaque para {{ANOS_EXPERIENCIA}} e credenciais
 
-**📐 Layout:** Grid 50/50 (imagem institucional + texto estruturado)  
-**🎨 UI Design:** Ícones para missão/valores, hierarquia visual clara, tom {{TOM_COMUNICACAO}}  
-**👤 UX Design:** Construção de confiança, storytelling progressivo, elementos de prova  
-
-**✍️ Estrutura de Copy:**
-\`\`\`html
-<h2>Sobre a {{NOME_EMPRESA}}</h2>
-<p>A {{NOME_EMPRESA}} atua há {{ANOS_EXPERIENCIA}} no setor de {{SEGMENTO}}, 
-dedicada a {{MISSAO}}.</p>
-<p>{{CRENÇA_CENTRAL}}, e por isso {{DESCRICAO_NEGOCIO}}.</p>
-<p>Nossos valores: {{VALORES}}</p>
-<p>Já impactamos: {{PROVAS_SOCIAIS}}</p>
-\`\`\`
-
-**📝 Focos Estratégicos:**
+**📝 Conteúdo Específico:**
 ${contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['sobre-mim'] || 'Conteúdo da seção sobre não disponível'}
 
 ---
 
-### ⚡ 3. NOSSOS DIFERENCIAIS - "Por Que Nos Escolher"
+### ⚡ 3. DIFERENCIAIS
+**Layout:** Grid 2x2 ou 3x1 responsivo  
+**UI:** Cards com hover, ícones, {{COR_PRIMARIA}} nos destaques  
+**UX:** Escaneabilidade, comparação implícita  
+**Conteúdo:** {{CONTEUDO_DIFERENCIAIS}} estruturado em 3-4 pontos principais
 
-**📐 Layout:** Grid 2x2 ou 3x1 com cards destacados  
-**🎨 UI Design:** Cards com hover, ícones representativos, {{COR_PRIMARIA}} nos destaques  
-**👤 UX Design:** Escaneabilidade rápida, comparação implícita com concorrentes  
-
-**✍️ Estrutura de Copy:**
-\`\`\`html
-<h2>O Que Nos Torna Únicos</h2>
-<div class="diferencial">
-    <h3>{{DIFERENCIAL_COMPETITIVO}}</h3>
-    <p>Como isso beneficia {{PERFIS_DE_CLIENTES}}</p>
-</div>
-<div class="diferencial">
-    <h3>{{ANOS_EXPERIENCIA}} Anos de Experiência</h3>
-    <p>Expertise comprovada em {{SEGMENTO}}</p>
-</div>
-<div class="diferencial">
-    <h3>{{MODELO_DE_ENTREGA}}</h3>
-    <p>Metodologia que garante {{PROMESSA_FINAL}}</p>
-</div>
-\`\`\`
-
-**📝 Elementos Chave:**
+**📝 Conteúdo Específico:**
 ${contentBySection.diferenciais || contentBySection.beneficios || 'Conteúdo da seção diferenciais não disponível'}
 
 ---
 
-### 🛠️ 4. NOSSOS SERVIÇOS - "Como Te Ajudamos"
+### 🛠️ 4. SERVIÇOS
+**Layout:** Grid responsivo de cards  
+**UI:** Cards uniformes, ícones específicos  
+**UX:** Clareza sobre ofertas, foco em benefícios  
+**Conteúdo:** {{CONTEUDO_SERVICOS}} + CTA secundário
 
-**📐 Layout:** Grid responsivo (1-2-3 colunas conforme dispositivo)  
-**🎨 UI Design:** Cards uniformes, ícones específicos, hierarquia de informação  
-**👤 UX Design:** Clareza sobre ofertas, foco em benefícios, facilidade de compreensão  
-
-**✍️ Estrutura de Copy:**
-\`\`\`html
-<h2>{{PRINCIPAIS_SERVICOS}}</h2>
-<p>Desenvolvidos especificamente para {{PERFIS_DE_CLIENTES}} que enfrentam {{DORES_DO_CLIENTE}} 
-e desejam {{OBJETIVOS_DO_CLIENTE}}.</p>
-
-<div class="servico">
-    <h3>[SERVIÇO PRINCIPAL EXTRAÍDO DE {{O_QUE_EU_OFEREÇO}}]</h3>
-    <p>{{MODELO_DE_ENTREGA}} focado em resolver {{DORES_DO_CLIENTE}}</p>
-    <p>Resultado: {{OBJETIVOS_DO_CLIENTE}}</p>
-</div>
-\`\`\`
-
-**📝 Abordagem Estratégica:**
+**📝 Conteúdo Específico:**
 ${contentBySection.servicos || contentBySection.solucao || contentBySection.conteudo || contentBySection.oferta || 'Conteúdo da seção serviços não disponível'}
 
 ---
 
-### 💬 5. DEPOIMENTOS - "Prova Social Autêntica"
+### 💬 5. DEPOIMENTOS
+**Layout:** Carousel ou grid 2x1  
+**UI:** Cards com aspas, {{COR_SECUNDARIA}} como apoio  
+**UX:** Credibilidade social, autenticidade  
+**Conteúdo:** {{CONTEUDO_DEPOIMENTOS}} ou gerar baseado em {{SEGMENTO}}
 
-**📐 Layout:** Carousel ou grid 2x1 com testimonials destacados  
-**🎨 UI Design:** Cards com aspas, elementos de credibilidade, tom {{TOM_DE_VOZ}}  
-**👤 UX Design:** Validação social, autenticidade, resultados específicos  
-
-**✍️ Estrutura de Copy:**
-\`\`\`html
-<h2>O Que Nossos Clientes Dizem</h2>
-<div class="depoimento">
-    <p>"{{DEPOIMENTOS}}"</p>
-    <span>- Cliente {{SEGMENTO}}</span>
-</div>
-<p>Empresas como essas confiaram na {{NOME_EMPRESA}} para {{PRINCIPAIS_SERVICOS}} 
-e alcançaram {{OBJETIVOS_DO_CLIENTE}}.</p>
-\`\`\`
-
-**📝 Elementos de Credibilidade:**
+**📝 Conteúdo Específico:**
 ${contentBySection.depoimentos || 'Conteúdo da seção depoimentos não disponível'}
 
 ---
 
-### 📞 6. CONTATO - "Facilitação para Ação"
+### 📞 6. CONTATO
+**Layout:** Split 60/40 (CTA + informações)  
+**UI:** {{COR_PRIMARIA}} dominante, WhatsApp em evidência  
+**UX:** Múltiplas formas de contato, redução de fricção  
+**Conteúdo:** {{CONTEUDO_CONTATO}} + {{WHATSAPP}} + {{EMAIL}} + {{LOCALIZACAO}}
 
-**📐 Layout:** Split 60/40 (CTA principal + informações de contato)  
-**🎨 UI Design:** {{COR_PRIMARIA}} dominante, WhatsApp em evidência, urgência visual  
-**👤 UX Design:** Múltiplas formas de contato, redução de fricção, expectativa clara  
-
-**✍️ Estrutura de Copy:**
-\`\`\`html
-<h2>Pronto para {{OBJETIVOS_DO_CLIENTE}}?</h2>
-<p>{{PROMESSA_FINAL}} está a um clique de distância.</p>
-<p>{{CONTEXTO_DE_MERCADO}}, e a {{NOME_EMPRESA}} está pronta para ajudar.</p>
-
-<div class="contato">
-    <h3>Fale Conosco Agora:</h3>
-    <p>📱 WhatsApp: {{WHATSAPP}}</p>
-    <p>📧 Email: {{EMAIL}}</p>
-    <p>📍 {{LOCALIZACAO}}</p>
-    <p><strong>Resposta garantida em até 2 horas!</strong></p>
-</div>
-\`\`\`
-
-**📝 Urgência Estratégica:**
+**📝 Conteúdo Específico:**
 ${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
 
 ---
 
-## 🎨 ESPECIFICAÇÕES VISUAIS E TÉCNICAS
+## 🎨 ESPECIFICAÇÕES VISUAIS
 
-### **Design System:**
+### **Sistema de Cores:**
 \`\`\`css
 :root {
-    --primary-color: {{COR_PRIMARIA}};
-    --secondary-color: {{COR_SECUNDARIA}};
-    --text-primary: #212529;        /* SEMPRE para fundos claros */
-    --text-secondary: #6C757D;      /* Texto secundário em fundos claros */
-    --text-on-dark: #FFFFFF;        /* SEMPRE para fundos escuros */
-    --background: #FFFFFF;
-    --background-light: #F8F9FA;
-    --background-dark: #212529;
-}
-
-/* REGRAS DE CONTRASTE OBRIGATÓRIAS */
-.text-on-light { color: var(--text-primary) !important; }
-.text-on-dark { color: var(--text-on-dark) !important; }
-.btn-primary { 
-    background: var(--primary-color); 
-    color: var(--text-on-dark);
-    /* NUNCA usar cor de texto igual à cor do botão */
+    --primary: {{COR_PRIMARIA}};
+    --secondary: {{COR_SECUNDARIA}};
+    --text: #212529;
+    --text-light: #6C757D;
+    --bg: #FFFFFF;
+    --bg-light: #F8F9FA;
 }
 \`\`\`
 
-### **Tipografia Responsiva:**
-- **Tom {{TOM_COMUNICACAO}}**: Refletir no peso das fontes e espaçamento
-- **{{TOM_DE_VOZ}}**: Influenciar choice de words nos CTAs
-- Headlines: 32-48px desktop, 24-32px mobile
-- Corpo: 16-18px desktop, 14-16px mobile
-
-### **Responsividade:**
-- **Mobile**: 320-767px (1 coluna, menu hambúrguer)
-- **Tablet**: 768-1023px (2 colunas adaptáveis)  
-- **Desktop**: 1024px+ (layout completo)
+### **Tipografia Adaptiva:**
+- Ajustar estilo baseado em {{TOM_COMUNICACAO}}
+- Headlines: clamp(2rem, 5vw, 3rem)
+- Corpo: clamp(1rem, 2vw, 1.125rem)
+- Line-height otimizado para legibilidade
 
 ---
 
-## 🔧 IMPLEMENTAÇÃO TÉCNICA OBRIGATÓRIA
+## 🔧 ESPECIFICAÇÕES TÉCNICAS
 
-### **HTML5 Estrutural:**
+### **HTML5 Base:**
 \`\`\`html
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -479,33 +378,78 @@ ${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{NOME_EMPRESA}} - {{SEGMENTO}} em {{LOCALIZACAO}}</title>
-    <meta name="description" content="{{O_QUE_EU_OFEREÇO}} • {{DIFERENCIAL_COMPETITIVO}}">
-    <meta name="keywords" content="{{SEGMENTO}}, {{LOCALIZACAO}}, {{PRINCIPAIS_SERVICOS}}">
+    <meta name="description" content="[Gerar baseado em {{CONTEUDO_HERO}}]">
 </head>
 \`\`\`
 
-### **JavaScript Funcionalidades:**
+### **CSS Responsivo:**
+- Mobile-first approach
+- Flexbox + CSS Grid
+- Breakpoints: 768px, 1024px
+- Variáveis CSS para cores
+- Animações suaves
+
+### **JavaScript Essencial:**
 \`\`\`javascript
 // WhatsApp Integration
-const whatsappNumber = "{{WHATSAPP}}";
-const whatsappMessage = \`Olá! Vi o site da {{NOME_EMPRESA}} e gostaria de saber mais sobre {{PRINCIPAIS_SERVICOS}}\`;
+const whatsapp = "{{WHATSAPP}}";
+const empresa = "{{NOME_EMPRESA}}";
 
-// Menu Responsivo + Scroll Suave + Animações
-// Formulário com Validação
-// Botão Voltar ao Topo
-\`\`\`
-
-### **CSS Grid System:**
-\`\`\`css
-/* Mobile-first Approach */
-.container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
-.grid { display: grid; gap: 2rem; }
-.grid-2 { grid-template-columns: 1fr; }
-
-@media (min-width: 768px) {
-    .grid-2 { grid-template-columns: 1fr 1fr; }
+function abrirWhatsApp(mensagem = '') {
+    const msg = mensagem || \`Olá! Vi o site da \${empresa} e gostaria de saber mais.\`;
+    window.open(\`https://wa.me/\${whatsapp}?text=\${encodeURIComponent(msg)}\`, '_blank');
 }
 \`\`\`
+
+---
+
+## ✨ FUNCIONALIDADES OBRIGATÓRIAS
+
+### **Navegação:**
+- [x] Header fixo com logo {{NOME_EMPRESA}}
+- [x] Menu responsivo (hambúrguer mobile)  
+- [x] Scroll suave entre seções
+- [x] Botão voltar ao topo
+
+### **WhatsApp:**
+- [x] Botão flutuante fixo com {{WHATSAPP}}
+- [x] Links em todos os CTAs principais
+- [x] Mensagens contextuais por seção
+
+### **Performance:**
+- [x] Carregamento < 3 segundos
+- [x] Imagens responsivas e otimizadas  
+- [x] CSS/JS minificados
+- [x] SEO básico implementado
+
+### **Responsividade:**
+- [x] Design mobile-first
+- [x] Touch-friendly em dispositivos móveis
+- [x] Breakpoints otimizados
+- [x] Imagens adaptativas
+
+---
+
+## 🎯 INSTRUÇÕES FINAIS
+
+**Primeiro, compreenda completamente o negócio através do CONTEXTO COMPLETO fornecido, depois processe as seções:**
+
+1. **Analise o contexto narrativo** para entender o posicionamento da empresa
+2. **Use as variáveis {{VARIAVEL}}** de forma inteligente e contextual
+3. **Integre conteúdo específico** das seções quando disponível
+4. **Mantenha tom consistente** com {{TOM_COMUNICACAO}} e {{TOM_DE_VOZ}}
+5. **Otimize para {{OBJETIVO_SITE}}** em todas as decisões
+6. **Priorize conversão** via {{WHATSAPP}} em pontos estratégicos
+
+**Qualidade esperada:**
+- ✅ Site completo HTML + CSS + JS funcional baseado no contexto do negócio
+- ✅ Todas as variáveis utilizadas apropriadamente e contextualmente
+- ✅ Design responsivo com {{COR_PRIMARIA}} e {{COR_SECUNDARIA}}
+- ✅ Tom de comunicação consistente com {{TOM_COMUNICACAO}} e {{TOM_DE_VOZ}}
+- ✅ WhatsApp integration funcionando perfeitamente
+- ✅ Pronto para produção sem ajustes
+
+**GERE O CÓDIGO COMPLETO AGORA.**
 
 ---
 
