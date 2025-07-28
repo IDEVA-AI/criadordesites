@@ -243,7 +243,7 @@ ${content}
     }, {});
 
     // Extrair variáveis estratégicas
-    const strategicVars = (briefing as any).strategicVariables ? JSON.parse((briefing as any).strategicVariables) : {};
+    const strategicVars = (briefing as any)?.strategicVariables || {};
 
     const generatedPrompt = `# 🧠 MetaPrompt Universal - Geração de Sites com Input Estruturado
 
