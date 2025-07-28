@@ -438,10 +438,21 @@ ${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
 :root {
     --primary-color: {{COR_PRIMARIA}};
     --secondary-color: {{COR_SECUNDARIA}};
-    --text-primary: #212529;
-    --text-secondary: #6C757D;
+    --text-primary: #212529;        /* SEMPRE para fundos claros */
+    --text-secondary: #6C757D;      /* Texto secundário em fundos claros */
+    --text-on-dark: #FFFFFF;        /* SEMPRE para fundos escuros */
     --background: #FFFFFF;
     --background-light: #F8F9FA;
+    --background-dark: #212529;
+}
+
+/* REGRAS DE CONTRASTE OBRIGATÓRIAS */
+.text-on-light { color: var(--text-primary) !important; }
+.text-on-dark { color: var(--text-on-dark) !important; }
+.btn-primary { 
+    background: var(--primary-color); 
+    color: var(--text-on-dark);
+    /* NUNCA usar cor de texto igual à cor do botão */
 }
 \`\`\`
 
@@ -578,6 +589,14 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
 - [x] CSS e JS minificados
 - [x] Meta tags completas baseadas nas variáveis
 
+### **Acessibilidade & Contraste:**
+- [x] Contraste mínimo 4.5:1 entre texto e fundo
+- [x] Cores de texto diferentes das cores dos botões
+- [x] Texto escuro (#212529) em fundos claros
+- [x] Texto claro (#FFFFFF) em fundos escuros
+- [x] Evitar combinações problemáticas (cinza claro + branco)
+- [x] Botões com hover states contrastantes
+
 ---
 
 ## 🎯 INSTRUÇÕES FINAIS DE COMPILAÇÃO
@@ -597,6 +616,15 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
 - ✅ Foco total em conversão via {{WHATSAPP}}
 - ✅ {{OBJETIVO_SITE}} como norte de todas as decisões
 - ✅ Site pronto para produção sem ajustes necessários
+
+**IMPORTANTE - REGRAS DE DESIGN E ACESSIBILIDADE:**
+- ❌ NUNCA use cores claras sobre fundos claros (ex: texto branco em fundo cinza claro)
+- ❌ NUNCA use texto na mesma cor dos botões (evite confusão visual)
+- ✅ SEMPRE garanta contraste mínimo de 4.5:1 entre texto e fundo
+- ✅ USE cores escuras (#212529, #495057) para texto em fundos claros
+- ✅ USE cores claras (#FFFFFF, #F8F9FA) para texto em fundos escuros
+- ✅ BOTÕES devem ter cores distintas do texto principal
+- ✅ TESTE o contraste visual antes de finalizar
 
 **GERE AGORA O CÓDIGO COMPLETO (HTML + CSS + JavaScript) BASEADO NO INPUT FORNECIDO.**`;
 
