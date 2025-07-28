@@ -24,6 +24,8 @@ export default function BriefingPage() {
 
   const [briefingData, setBriefingData] = useState<Partial<Briefing>>({});
   const [hasChanges, setHasChanges] = useState(false);
+  const [primaryColor, setPrimaryColor] = useState("#3B82F6"); // Default blue
+  const [secondaryColor, setSecondaryColor] = useState("#10B981"); // Default green
 
   // Fetch project data
   const { data: project, isLoading: projectLoading, error: projectError } = useQuery({
@@ -59,12 +61,18 @@ export default function BriefingPage() {
     }
   }, [projectError, briefingError, toast]);
 
-  // Initialize briefing data when loaded
+  // Initialize briefing data when loaded and auto-generate if empty
   useEffect(() => {
     if (briefing) {
       setBriefingData(briefing);
+      // Set colors if available
+      if ((briefing as any).primaryColor) setPrimaryColor((briefing as any).primaryColor);
+      if ((briefing as any).secondaryColor) setSecondaryColor((briefing as any).secondaryColor);
+    } else if (project && !briefingLoading) {
+      // Auto-generate strategic variables when briefing is empty
+      generateStrategicVariables.mutate();
     }
-  }, [briefing]);
+  }, [briefing, project, briefingLoading]);
 
   // Save briefing mutation
   const saveBriefing = useMutation({
@@ -152,6 +160,26 @@ export default function BriefingPage() {
   const handleInputChange = (field: keyof Briefing, value: string) => {
     setBriefingData(prev => ({ ...prev, [field]: value }));
     setHasChanges(true);
+  };
+
+  const handleColorChange = (colorType: 'primary' | 'secondary', color: string) => {
+    if (colorType === 'primary') {
+      setPrimaryColor(color);
+      setBriefingData(prev => ({ ...prev, primaryColor: color }));
+    } else {
+      setSecondaryColor(color);
+      setBriefingData(prev => ({ ...prev, secondaryColor: color }));
+    }
+    setHasChanges(true);
+  };
+
+  // Function to calculate textarea rows based on content
+  const calculateRows = (text: string, minRows: number = 3, maxRows: number = 8): number => {
+    if (!text) return minRows;
+    const lines = text.split('\n').length;
+    const estimatedLines = Math.ceil(text.length / 80); // Estimate based on ~80 chars per line
+    const totalLines = Math.max(lines, estimatedLines);
+    return Math.min(Math.max(totalLines, minRows), maxRows);
   };
 
   const handleSave = () => {
@@ -255,7 +283,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="what_i_offer"
                     placeholder="Ex: Serviços veterinários especializados e produtos de qualidade para pets..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.what_i_offer || "")}
                     value={briefingData.strategicVariables?.what_i_offer || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -267,7 +295,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -301,7 +329,7 @@ export default function BriefingPage() {
                 <Textarea
                   id="competitive_differential"
                   placeholder="Ex: Atendimento personalizado com foco no bem-estar animal e orientação aos tutores..."
-                  rows={3}
+                  rows={calculateRows(briefingData.strategicVariables?.competitive_differential || "")}
                   value={briefingData.strategicVariables?.competitive_differential || ""}
                   onChange={(e) => {
                     setBriefingData(prev => ({
@@ -313,7 +341,7 @@ export default function BriefingPage() {
                     }));
                     setHasChanges(true);
                   }}
-                  className="resize-none"
+                  className="resize-none transition-all duration-200"
                 />
               </div>
 
@@ -326,7 +354,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="target_audience"
                     placeholder="Ex: Tutores de pets que buscam cuidados de qualidade para seus animais..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.target_audience || "")}
                     value={briefingData.strategicVariables?.target_audience || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -338,7 +366,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -349,7 +377,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="audience_challenges"
                     placeholder="Ex: Dificuldade em encontrar veterinários de confiança, preocupação com a saúde dos pets..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.audience_challenges || "")}
                     value={briefingData.strategicVariables?.audience_challenges || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -361,7 +389,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
               </div>
@@ -375,7 +403,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="audience_aspirations"
                     placeholder="Ex: Garantir vida longa e saudável para seus pets, ter um veterinário de confiança..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.audience_aspirations || "")}
                     value={briefingData.strategicVariables?.audience_aspirations || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -387,7 +415,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -398,7 +426,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="brand_voice"
                     placeholder="Ex: Cuidadoso, profissional e empático, com linguagem acessível mas técnica..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.brand_voice || "")}
                     value={briefingData.strategicVariables?.brand_voice || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -410,7 +438,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
               </div>
@@ -423,7 +451,7 @@ export default function BriefingPage() {
                 <Textarea
                   id="strategic_objective"
                   placeholder="Ex: Ser a referência em cuidados veterinários na região, reconhecida pela qualidade..."
-                  rows={3}
+                  rows={calculateRows(briefingData.strategicVariables?.strategic_objective || "")}
                   value={briefingData.strategicVariables?.strategic_objective || ""}
                   onChange={(e) => {
                     setBriefingData(prev => ({
@@ -435,7 +463,7 @@ export default function BriefingPage() {
                     }));
                     setHasChanges(true);
                   }}
-                  className="resize-none"
+                  className="resize-none transition-all duration-200"
                 />
               </div>
 
@@ -448,7 +476,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="core_philosophy"
                     placeholder="Ex: Cada animal merece cuidados de excelência e tutores bem orientados..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.core_philosophy || "")}
                     value={briefingData.strategicVariables?.core_philosophy || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -460,7 +488,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -471,7 +499,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="delivery_model"
                     placeholder="Ex: Consultas presenciais com acompanhamento preventivo, orientação personalizada..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.delivery_model || "")}
                     value={briefingData.strategicVariables?.delivery_model || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -483,7 +511,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
               </div>
@@ -497,7 +525,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="social_proof"
                     placeholder="Ex: Anos de experiência, casos de sucesso em tratamentos, depoimentos..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.social_proof || "")}
                     value={briefingData.strategicVariables?.social_proof || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -509,7 +537,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -520,7 +548,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="non_negotiable_values"
                     placeholder="Ex: Nunca comprometemos a qualidade do atendimento por questões comerciais..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.non_negotiable_values || "")}
                     value={briefingData.strategicVariables?.non_negotiable_values || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -532,7 +560,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
               </div>
@@ -546,7 +574,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="market_context"
                     placeholder="Ex: Crescimento do mercado pet e humanização dos animais aumenta demanda..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.market_context || "")}
                     value={briefingData.strategicVariables?.market_context || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -558,7 +586,7 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -569,7 +597,7 @@ export default function BriefingPage() {
                   <Textarea
                     id="final_promise"
                     placeholder="Ex: Transformar a relação entre tutores e pets através de cuidados veterinários..."
-                    rows={3}
+                    rows={calculateRows(briefingData.strategicVariables?.final_promise || "")}
                     value={briefingData.strategicVariables?.final_promise || ""}
                     onChange={(e) => {
                       setBriefingData(prev => ({
@@ -581,12 +609,78 @@ export default function BriefingPage() {
                       }));
                       setHasChanges(true);
                     }}
-                    className="resize-none"
+                    className="resize-none transition-all duration-200"
                   />
                 </div>
               </div>
 
-
+              {/* Color Selection Section */}
+              <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Cores do Site</h3>
+                <p className="text-sm text-gray-600 mb-6">Selecione as cores primária e secundária que serão utilizadas no design do seu site.</p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <Label className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Cor Primária *
+                      <span className="text-gray-500 font-normal ml-1">- Cor principal da marca</span>
+                    </Label>
+                    <div className="flex items-center space-x-3">
+                      <div 
+                        className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                        style={{ backgroundColor: primaryColor }}
+                        onClick={() => {
+                          const input = document.createElement('input');
+                          input.type = 'color';
+                          input.value = primaryColor;
+                          input.onchange = (e) => handleColorChange('primary', (e.target as HTMLInputElement).value);
+                          input.click();
+                        }}
+                      />
+                      <div className="flex-1">
+                        <Input
+                          type="text"
+                          value={primaryColor}
+                          onChange={(e) => handleColorChange('primary', e.target.value)}
+                          placeholder="#3B82F6"
+                          className="font-mono text-sm"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Clique no círculo ou digite o código da cor</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Cor Secundária *
+                      <span className="text-gray-500 font-normal ml-1">- Cor de apoio</span>
+                    </Label>
+                    <div className="flex items-center space-x-3">
+                      <div 
+                        className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                        style={{ backgroundColor: secondaryColor }}
+                        onClick={() => {
+                          const input = document.createElement('input');
+                          input.type = 'color';
+                          input.value = secondaryColor;
+                          input.onchange = (e) => handleColorChange('secondary', (e.target as HTMLInputElement).value);
+                          input.click();
+                        }}
+                      />
+                      <div className="flex-1">
+                        <Input
+                          type="text"
+                          value={secondaryColor}
+                          onChange={(e) => handleColorChange('secondary', e.target.value)}
+                          placeholder="#10B981"
+                          className="font-mono text-sm"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Clique no círculo ou digite o código da cor</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               {/* AI Generation Section */}
               <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">

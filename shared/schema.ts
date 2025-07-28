@@ -58,6 +58,8 @@ export const briefings = pgTable("briefings", {
   features: text("features"),
   references: text("references"),
   strategicVariables: jsonb("strategic_variables"), // 13 variáveis estratégicas preenchidas pela IA
+  primaryColor: varchar("primary_color").default("#3B82F6"), // Cor primária do site
+  secondaryColor: varchar("secondary_color").default("#10B981"), // Cor secundária do site
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
