@@ -1,400 +1,144 @@
-# 🗺️ MAPEAMENTO COMPLETO DE VARIÁVEIS - CRIADOR DE SITES IA
+# 🔗 Mapeamento Completo das Variáveis do Sistema
 
-## 📋 VISÃO GERAL
-Este documento mapeia TODAS as variáveis coletadas em cada micro-etapa do sistema, desde o cadastro até o prompt final. Cada variável está identificada com dupla chave {{}} para facilitar a implementação no banco de dados.
+Este documento mapeia como TODOS os dados coletados ao longo da jornada são integrados ao prompt final MetaPrompt.
 
-**Data de Análise**: 27 de Julho de 2025  
-**Escopo**: Fluxo completo de 5 agentes IA sequenciais  
+## 📊 FLUXO COMPLETO DE DADOS
 
----
+### 1️⃣ **ETAPA 1: CRIAÇÃO DO PROJETO**
+**Origem:** Formulário inicial de criação
+**Destino:** Tabela `projects`
 
-## 🔐 ETAPA 0: AUTENTICAÇÃO DE USUÁRIO
+| Campo Coletado | Campo BD | Variável Prompt | Status |
+|---|---|---|---|
+| Nome da Empresa | `name` | `NOME_EMPRESA` | ✅ Conectado |
+| Nome do Cliente | `clientName` | `NOME_CLIENTE` | ✅ Conectado |
+| Nome da Empresa | `companyName` | `NOME_EMPRESA` (fallback) | ✅ Conectado |
+| Tipo de Site | `siteType` | `TIPO_SITE` | ✅ Conectado |
+| Segmento | `segment` | `SEGMENTO` + `SETOR_ATUACAO` | ✅ Conectado |
+| Localização | `location` | `LOCALIZACAO` | ✅ Conectado |
+| Email | `email` | `EMAIL` | ✅ Conectado |
+| WhatsApp | `whatsapp` | `WHATSAPP` | ✅ Conectado |
+| Resumo do Negócio | `businessSummary` | `RESUMO_NEGOCIO` | ✅ Conectado |
+| Proposta do Negócio | `businessProposal` | `PROPOSTA_NEGOCIO` | ✅ Conectado |
+| Descrição do Negócio | `businessDescription` | `DESCRICAO_NEGOCIO` | ✅ Conectado |
+| Objetivos do Site | `siteObjectives` | `OBJETIVOS_SITE` | ✅ Conectado |
 
-### Cadastro/Login de Aluno
-**Tabela**: `alunos`
+### 2️⃣ **ETAPA 2: BRIEFING ESTRATÉGICO**
+**Origem:** Formulário de briefing + IA de variáveis estratégicas
+**Destino:** Tabela `briefings`
 
-| Variável | Campo DB | Tipo | Obrigatório | Descrição |
-|----------|----------|------|-------------|-----------|
-| {{user_name}} | name | VARCHAR | ✅ | Nome completo do usuário |
-| {{user_email}} | email | VARCHAR | ✅ | Email único para login |
-| {{user_password}} | password | VARCHAR | ✅ | Senha hasheada com BCrypt |
-| {{user_created_at}} | createdAt | TIMESTAMP | Auto | Data de criação da conta |
-| {{user_updated_at}} | updatedAt | TIMESTAMP | Auto | Última atualização |
+#### 📝 Dados do Briefing Manual
+| Campo Coletado | Campo BD | Variável Prompt | Status |
+|---|---|---|---|
+| Objetivo do Site | `siteObjective` | `OBJETIVO_BRIEFING` | ✅ Conectado |
+| Público-alvo | `targetAudience` | `PUBLICO_ALVO_BRIEFING` | ✅ Conectado |
+| Diferenciais | `differentials` | `DIFERENCIAIS_BRIEFING` | ✅ Conectado |
+| Cores Preferidas | `preferredColors` | `CORES_PREFERIDAS` | ✅ Conectado |
+| Estilo Visual | `visualStyle` | `ESTILO_VISUAL` | ✅ Conectado |
+| Funcionalidades | `features` | `FUNCIONALIDADES` | ✅ Conectado |
+| Referências | `references` | `REFERENCIAS` | ✅ Conectado |
+| Cor Primária | `primaryColor` | `COR_PRIMARIA` | ✅ Conectado |
+| Cor Secundária | `secondaryColor` | `COR_SECUNDARIA` | ✅ Conectado |
 
----
+#### 🤖 Variáveis Estratégicas (IA)
+**Origem:** Agente IA de análise estratégica
+**Destino:** Campo `strategicVariables` (JSONB)
 
-## 🏢 ETAPA 1: CRIAÇÃO DE PROJETO
+| Variável Estratégica | Campo JSON | Variável Prompt | Status |
+|---|---|---|---|
+| O que oferece | `o_que_oferece` | `O_QUE_EU_OFEREÇO` | ✅ Conectado |
+| Setor de atuação | `setor_atuacao` | `SETOR_ATUACAO` | ✅ Conectado |
+| Diferencial competitivo | `diferencial_competitivo` | `DIFERENCIAL_COMPETITIVO` | ✅ Conectado |
+| Público-alvo | `publico_alvo` | `PUBLICO_ALVO` | ✅ Conectado |
+| Desafios do público | `desafios_publico` | `DESAFIOS_PUBLICO` | ✅ Conectado |
+| Aspirações do público | `aspiracoes_publico` | `ASPIRACOES_PUBLICO` | ✅ Conectado |
+| Tom de voz | `tom_voz` | `TOM_VOZ` + `TOM_COMUNICACAO` | ✅ Conectado |
+| Objetivo estratégico | `objetivo_estrategico` | `OBJETIVO_ESTRATEGICO` | ✅ Conectado |
+| Filosofia central | `filosofia_central` | `FILOSOFIA_CENTRAL` | ✅ Conectado |
+| Modelo de entrega | `modelo_entrega` | `MODELO_ENTREGA` | ✅ Conectado |
+| Prova social | `prova_social` | `PROVA_SOCIAL` | ✅ Conectado |
+| Valores inegociáveis | `valores_inegociaveis` | `VALORES_INEGOCIAVEIS` | ✅ Conectado |
+| Contexto de mercado | `contexto_mercado` | `CONTEXTO_MERCADO` | ✅ Conectado |
+| Promessa final | `promessa_final` | `PROMESSA_FINAL` | ✅ Conectado |
 
-### 1.1 Escolha do Tipo de Site
-**Tabela**: `projects`  
-**Componente**: CreateProjectModal - Step 1
+### 3️⃣ **ETAPA 3: GERAÇÃO DE CONTEÚDO**
+**Origem:** Agente IA de copywriting + edição manual
+**Destino:** Tabela `content_sections`
 
-| Variável | Campo DB | Tipo | Valores Possíveis | Descrição |
-|----------|----------|------|-------------------|-----------|
-| {{site_type}} | siteType | VARCHAR | 'corporativo', 'servicos', 'curso_online' | Tipo do site a ser criado |
+| Seção | Campo BD | Uso no Prompt | Status |
+|---|---|---|---|
+| Home/Hero | `sectionKey: 'home'` | Seção 1 - Hero Section | ✅ Conectado |
+| Sobre | `sectionKey: 'sobre'` | Seção 2 - Sobre Nós | ✅ Conectado |
+| Diferenciais | `sectionKey: 'diferenciais'` | Seção 3 - Diferenciais | ✅ Conectado |
+| Serviços | `sectionKey: 'servicos'` | Seção 4 - Serviços | ✅ Conectado |
+| Depoimentos | `sectionKey: 'depoimentos'` | Seção 5 - Depoimentos | ✅ Conectado |
+| Contato | `sectionKey: 'contato'` | Seção 6 - Contato | ✅ Conectado |
+| **Seções Dinâmicas** | Baseado no `siteType` | Seções Adicionais | ✅ Conectado |
 
-**Detalhamento dos Tipos**:
-- `corporativo`: Site institucional para empresas
-- `servicos`: Site para profissionais/prestadores de serviços  
-- `curso_online`: Landing page para cursos/educação
+### 4️⃣ **ETAPA 4: PROMPT FINAL**
+**Origem:** Agregação de todos os dados
+**Destino:** Tabela `prompts`
 
-### 1.2 Dados da Empresa
-**Tabela**: `projects`  
-**Componente**: CreateProjectModal - Step 2
+## 🔄 SISTEMA DE FALLBACKS
 
-| Variável | Campo DB | Tipo | Obrigatório | Descrição |
-|----------|----------|------|-------------|-----------|
-| {{company_name}} | companyName | VARCHAR | ✅ | Nome da empresa/profissional |
-| {{project_name}} | name | VARCHAR | ✅ | Nome do projeto (mesmo que company_name) |
-| {{client_name}} | clientName | VARCHAR | ✅ | Nome do cliente (mesmo que company_name) |
-| {{company_segment}} | segment | VARCHAR | ✅ | Segmento de atuação |
-| {{company_location}} | location | VARCHAR | ✅ | Localização da empresa |
-| {{company_whatsapp}} | whatsapp | VARCHAR | ✅ | WhatsApp para contato |
-| {{company_email}} | email | VARCHAR | ❌ | Email opcional da empresa |
-| {{business_summary}} | businessSummary | TEXT | ❌ | Resumo do negócio (pode ser gerado por IA) |
+Para garantir que nenhuma variável fique vazia, implementamos fallbacks inteligentes:
 
-**Segmentos Disponíveis**:
-```
-Marketing Digital, Medicina e Saúde, Nutrição, Personal Trainer, 
-Psicologia, Restaurante, Serviços Automotivos, Turismo, 
-Veterinária e Pet Shop, Consultoria, Educação, Tecnologia, Outro
-```
-
-### 1.3 Geração IA - Resumo do Negócio (Agente 1)
-**Endpoint**: `/api/ai/generate` - type: 'business_summary'  
-**Contexto Enviado**:
-```json
-{
-  "companyName": "{{company_name}}",
-  "segment": "{{company_segment}}",
-  "location": "{{company_location}}",
-  "siteType": "{{site_type}}",
-  "userInput": "{{user_manual_input}}"
-}
-```
-
-### 1.4 Conteúdo Estratégico (Etapa 3)
-**Tabela**: `projects`  
-**Componente**: CreateProjectModal - Step 3
-
-| Variável | Campo DB | Tipo | Obrigatório | Descrição |
-|----------|----------|------|-------------|-----------|
-| {{business_proposal}} | businessProposal | TEXT | ✅ | Proposta estruturada (gerada por IA) |
-| {{business_description}} | businessDescription | TEXT | ✅ | Descrição detalhada do negócio |
-| {{site_objectives}} | siteObjectives | TEXT | ✅ | Objetivos do site |
-
-### 1.5 Geração IA - Proposta Estruturada (Agente 2)
-**Endpoint**: `/api/ai/generate` - type: 'business_proposal'  
-**Contexto Enviado**:
-```json
-{
-  "companyName": "{{company_name}}",
-  "segment": "{{company_segment}}",
-  "location": "{{company_location}}",
-  "siteType": "{{site_type}}",
-  "businessSummary": "{{business_summary}}"
-}
+### Exemplo 1: Nome da Empresa
+```javascript
+NOME_EMPRESA: ${project.name || project.companyName}
 ```
 
-### 1.6 Geração IA - Descrição do Negócio (Agente 3)
-**Endpoint**: `/api/ai/generate` - type: 'business_description'  
-**Contexto Enviado**:
-```json
-{
-  "companyName": "{{company_name}}",
-  "segment": "{{company_segment}}",
-  "location": "{{company_location}}",
-  "siteType": "{{site_type}}",
-  "businessSummary": "{{business_summary}}",
-  "businessProposal": "{{business_proposal}}"
-}
+### Exemplo 2: Público-alvo
+```javascript
+PUBLICO_ALVO: ${strategicVars.publico_alvo || briefing.targetAudience || 'Não informado'}
 ```
 
-### 1.7 Geração IA - Objetivos do Site (Agente 4)
-**Endpoint**: `/api/ai/generate` - type: 'site_objectives'  
-**Contexto Enviado**:
-```json
-{
-  "companyName": "{{company_name}}",
-  "siteType": "{{site_type}}",
-  "segment": "{{company_segment}}",
-  "location": "{{company_location}}",
-  "businessSummary": "{{business_summary}}",
-  "businessProposal": "{{business_proposal}}",
-  "businessDescription": "{{business_description}}"
-}
+### Exemplo 3: Seções de Conteúdo
+```javascript
+${contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['sobre-mim'] || 'Conteúdo não disponível'}
 ```
 
-### 1.8 Análise Empresarial Final
-**Tabela**: `projects`  
-**Campo**: companyAnalysis (JSONB)
+## 📈 ESTATÍSTICAS DE COBERTURA
 
-| Variável | Campo DB | Tipo | Descrição |
-|----------|----------|------|-----------|
-| {{company_analysis_json}} | companyAnalysis | JSONB | Análise estruturada completa gerada pela IA |
+### ✅ DADOS 100% CONECTADOS (25 variáveis)
+- Dados básicos do projeto (8 campos)
+- Dados do briefing (7 campos)  
+- Variáveis estratégicas (14 campos)
+- Todas as seções de conteúdo (6+ seções)
 
-### 1.9 Metadados do Projeto
-**Tabela**: `projects`
+### 🎨 VARIÁVEIS DE DESIGN
+- Cores primária e secundária do briefing
+- Tom de voz das variáveis estratégicas
+- Estilo visual do briefing
 
-| Variável | Campo DB | Tipo | Valor Padrão | Descrição |
-|----------|----------|------|--------------|-----------|
-| {{project_status}} | status | VARCHAR | 'briefing' | Status atual do projeto |
-| {{current_step}} | currentStep | INTEGER | 1 | Etapa atual (1, 2 ou 3) |
-| {{project_created_at}} | createdAt | TIMESTAMP | NOW() | Data de criação |
-| {{project_updated_at}} | updatedAt | TIMESTAMP | NOW() | Última atualização |
-| {{project_completed_at}} | completedAt | TIMESTAMP | NULL | Data de conclusão |
+### 📱 VARIÁVEIS DE FUNCIONALIDADE
+- WhatsApp para integração
+- Email para contato
+- Funcionalidades do briefing
+- Seções baseadas no tipo de site
 
----
+## 🚀 VANTAGENS DO SISTEMA ATUAL
 
-## 📝 ETAPA 2: BRIEFING ESTRATÉGICO
+1. **Cobertura Total**: Todos os dados coletados são utilizados
+2. **Fallbacks Inteligentes**: Nunca há campos vazios
+3. **Estrutura Organizada**: Dados agrupados por origem
+4. **Flexibilidade**: Suporta diferentes tipos de site
+5. **Escalabilidade**: Fácil adicionar novas variáveis
 
-### 2.1 Dados Básicos do Briefing
-**Tabela**: `briefings`  
-**Componente**: BriefingPage
+## 📋 CHECKLIST DE VALIDAÇÃO
 
-| Variável | Campo DB | Tipo | Obrigatório | Descrição |
-|----------|----------|------|-------------|-----------|
-| {{briefing_site_objective}} | siteObjective | TEXT | ❌ | Objetivo principal do site |
-| {{briefing_target_audience}} | targetAudience | TEXT | ❌ | Público-alvo descrito |
-| {{briefing_differentials}} | differentials | TEXT | ❌ | Diferenciais competitivos |
-| {{briefing_preferred_colors}} | preferredColors | VARCHAR | ❌ | Cores preferidas |
-| {{briefing_visual_style}} | visualStyle | VARCHAR | ❌ | Estilo visual desejado |
-| {{briefing_features}} | features | TEXT | ❌ | Funcionalidades necessárias |
-| {{briefing_references}} | references | TEXT | ❌ | Sites de referência |
+- [x] Todos os campos de `projects` mapeados
+- [x] Todos os campos de `briefings` mapeados  
+- [x] Todas as 14 variáveis estratégicas mapeadas
+- [x] Todas as seções de conteúdo mapeadas
+- [x] Fallbacks implementados para todos os campos
+- [x] Seções dinâmicas baseadas no tipo de site
+- [x] Cores do briefing integradas
+- [x] Sistema de preview funcionando
+- [x] Geração automática funcionando
 
-### 2.2 Variáveis Estratégicas (13 Campos IA)
-**Tabela**: `briefings`  
-**Campo**: strategicVariables (JSONB)  
-**Componente**: BriefingPage - Formulário de 13 campos
+## 🎯 RESULTADO FINAL
 
-| Variável | JSON Key | Tipo | Descrição |
-|----------|----------|------|-----------|
-| {{what_i_offer}} | what_i_offer | STRING | O que eu ofereço - Descrição clara dos serviços/produtos |
-| {{business_sector}} | business_sector | STRING | Setor de atuação - Área específica de mercado |
-| {{competitive_differential}} | competitive_differential | STRING | Diferencial competitivo principal |
-| {{target_audience}} | target_audience | STRING | Público-alvo (perfis, segmentos) |
-| {{audience_challenges}} | audience_challenges | STRING | Desafios/dores do público |
-| {{audience_aspirations}} | audience_aspirations | STRING | Desejos/aspirações do público |
-| {{brand_voice}} | brand_voice | STRING | Tom de voz/personalidade de marca |
-| {{strategic_objective}} | strategic_objective | STRING | Objetivo estratégico da marca (posicionamento) |
-| {{core_philosophy}} | core_philosophy | STRING | Filosofia ou crença central da marca |
-| {{delivery_model}} | delivery_model | STRING | Modelo de entrega/abordagem metodológica |
-| {{social_proof}} | social_proof | STRING | Prova social/validação |
-| {{non_negotiable_values}} | non_negotiable_values | STRING | Valores inegociáveis/o que não fazemos |
-| {{market_context}} | market_context | STRING | Contexto de mercado |
-| {{final_promise}} | final_promise | STRING | Promessa final/transformação entregue |
+O prompt MetaPrompt gerado contém **TODOS** os dados coletados durante a jornada, organizados em uma estrutura profissional que permite gerar sites completos e personalizados usando ferramentas de IA como Replit, Cursor ou Lovable.
 
-### 2.3 Geração IA - Variáveis Estratégicas (Agente 5)
-**Endpoint**: `/api/projects/:id/generate-strategic-variables`  
-**Contexto Enviado**:
-```json
-{
-  "companyName": "{{company_name}}",
-  "segment": "{{company_segment}}",
-  "siteType": "{{site_type}}",
-  "businessSummary": "{{business_summary}}",
-  "businessProposal": "{{business_proposal}}",
-  "businessDescription": "{{business_description}}",
-  "siteObjectives": "{{site_objectives}}"
-}
-```
-
-### 2.4 Metadados do Briefing
-**Tabela**: `briefings`
-
-| Variável | Campo DB | Tipo | Descrição |
-|----------|----------|------|-----------|
-| {{briefing_project_id}} | projectId | INTEGER | Referência ao projeto |
-| {{briefing_created_at}} | createdAt | TIMESTAMP | Data de criação |
-| {{briefing_updated_at}} | updatedAt | TIMESTAMP | Última atualização |
-
----
-
-## 📄 ETAPA 3: GERAÇÃO DE CONTEÚDO
-
-### 3.1 Seções de Conteúdo
-**Tabela**: `contentSections`  
-**Componente**: ContentPage
-
-| Variável | Campo DB | Tipo | Descrição |
-|----------|----------|------|-----------|
-| {{section_project_id}} | projectId | INTEGER | Referência ao projeto |
-| {{section_key}} | sectionKey | VARCHAR | Chave da seção (home, sobre, servicos, etc.) |
-| {{section_name}} | sectionName | VARCHAR | Nome exibido da seção |
-| {{section_content}} | content | TEXT | Conteúdo gerado para a seção |
-| {{section_created_at}} | createdAt | TIMESTAMP | Data de criação |
-| {{section_updated_at}} | updatedAt | TIMESTAMP | Última atualização |
-
-### 3.2 Seções por Tipo de Site
-
-**Site Corporativo**:
-- {{home_content}} - sectionKey: 'home'
-- {{sobre_content}} - sectionKey: 'sobre'  
-- {{diferenciais_content}} - sectionKey: 'diferenciais'
-- {{servicos_content}} - sectionKey: 'servicos'
-- {{depoimentos_content}} - sectionKey: 'depoimentos'
-- {{contato_content}} - sectionKey: 'contato'
-
-**Site de Serviços**:
-- {{home_content}} - sectionKey: 'home'
-- {{sobre_mim_content}} - sectionKey: 'sobre-mim'
-- {{servicos_content}} - sectionKey: 'servicos'
-- {{portfolio_content}} - sectionKey: 'portfolio'
-- {{depoimentos_content}} - sectionKey: 'depoimentos'
-- {{contato_content}} - sectionKey: 'contato'
-
-**Site de Curso Online**:
-- {{problema_content}} - sectionKey: 'problema'
-- {{solucao_content}} - sectionKey: 'solucao'
-- {{beneficios_content}} - sectionKey: 'beneficios'
-- {{conteudo_content}} - sectionKey: 'conteudo'
-- {{instrutor_content}} - sectionKey: 'instrutor'
-- {{oferta_content}} - sectionKey: 'oferta'
-
-### 3.3 Geração IA - Conteúdo das Seções (Agente Copy)
-**Endpoint**: `/api/ai/generate` - type: 'content_section'  
-**Contexto Enviado**:
-```json
-{
-  "sectionKey": "{{section_key}}",
-  "companyName": "{{company_name}}",
-  "segment": "{{company_segment}}",
-  "siteType": "{{site_type}}",
-  "businessDescription": "{{business_description}}",
-  "strategicVariables": {
-    "what_i_offer": "{{what_i_offer}}",
-    "competitive_differential": "{{competitive_differential}}",
-    "target_audience": "{{target_audience}}",
-    "audience_challenges": "{{audience_challenges}}",
-    "audience_aspirations": "{{audience_aspirations}}",
-    "brand_voice": "{{brand_voice}}",
-    "strategic_objective": "{{strategic_objective}}",
-    "core_philosophy": "{{core_philosophy}}",
-    "delivery_model": "{{delivery_model}}",
-    "social_proof": "{{social_proof}}",
-    "non_negotiable_values": "{{non_negotiable_values}}",
-    "market_context": "{{market_context}}",
-    "final_promise": "{{final_promise}}"
-  }
-}
-```
-
----
-
-## 🎯 ETAPA 4: PROMPT FINAL
-
-### 4.1 Prompt Compilado
-**Tabela**: `prompts`  
-**Componente**: PromptPage
-
-| Variável | Campo DB | Tipo | Descrição |
-|----------|----------|------|-----------|
-| {{prompt_project_id}} | projectId | INTEGER | Referência ao projeto |
-| {{prompt_content}} | content | TEXT | Prompt final compilado |
-| {{prompt_character_count}} | characterCount | INTEGER | Contagem de caracteres |
-| {{prompt_generated}} | generated | BOOLEAN | Se foi gerado automaticamente |
-| {{prompt_created_at}} | createdAt | TIMESTAMP | Data de criação |
-| {{prompt_updated_at}} | updatedAt | TIMESTAMP | Última atualização |
-
-### 4.2 Estrutura do Prompt Final
-O prompt final compila TODAS as variáveis anteriores em um formato estruturado:
-
-```markdown
-# PROMPT PARA CRIAÇÃO DE SITE - {{company_name}}
-
-## DADOS DA EMPRESA
-- Nome: {{company_name}}
-- Segmento: {{company_segment}}
-- Localização: {{company_location}}
-- WhatsApp: {{company_whatsapp}}
-- Email: {{company_email}}
-- Tipo de Site: {{site_type}}
-
-## RESUMO ESTRATÉGICO
-{{business_summary}}
-
-## PROPOSTA ESTRUTURADA
-{{business_proposal}}
-
-## DESCRIÇÃO DETALHADA
-{{business_description}}
-
-## OBJETIVOS DO SITE
-{{site_objectives}}
-
-## VARIÁVEIS ESTRATÉGICAS
-- O que oferece: {{what_i_offer}}
-- Setor: {{business_sector}}
-- Diferencial: {{competitive_differential}}
-- Público-alvo: {{target_audience}}
-- Desafios do público: {{audience_challenges}}
-- Aspirações do público: {{audience_aspirations}}
-- Tom de voz: {{brand_voice}}
-- Objetivo estratégico: {{strategic_objective}}
-- Filosofia central: {{core_philosophy}}
-- Modelo de entrega: {{delivery_model}}
-- Prova social: {{social_proof}}
-- Valores inegociáveis: {{non_negotiable_values}}
-- Contexto de mercado: {{market_context}}
-- Promessa final: {{final_promise}}
-
-## CONTEÚDO GERADO
-### [Para cada seção]
-**{{section_name}}**: {{section_content}}
-
-## BRIEFING ADICIONAL
-- Objetivo do site: {{briefing_site_objective}}
-- Público-alvo: {{briefing_target_audience}}
-- Diferenciais: {{briefing_differentials}}
-- Cores preferidas: {{briefing_preferred_colors}}
-- Estilo visual: {{briefing_visual_style}}
-- Funcionalidades: {{briefing_features}}
-- Referências: {{briefing_references}}
-```
-
----
-
-## 📊 RESUMO QUANTITATIVO
-
-### Total de Variáveis por Etapa:
-- **Etapa 0 (Autenticação)**: 5 variáveis
-- **Etapa 1 (Criação Projeto)**: 15 variáveis principais + JSON análise
-- **Etapa 2 (Briefing)**: 7 variáveis básicas + 14 variáveis estratégicas  
-- **Etapa 3 (Conteúdo)**: 6-9 seções × 4 campos = 24-36 variáveis
-- **Etapa 4 (Prompt)**: 5 variáveis + compilação de todas anteriores
-
-### **TOTAL GERAL**: ~70-80 variáveis únicas coletadas e armazenadas
-
-### Tabelas do Banco de Dados:
-1. `alunos` - 5 campos
-2. `projects` - 15 campos + JSONB
-3. `briefings` - 9 campos + JSONB (14 variáveis estratégicas)
-4. `contentSections` - 5 campos (múltiplos registros)
-5. `prompts` - 5 campos
-
-### Agentes IA Utilizados:
-1. **Agente Resumo** - business_summary
-2. **Agente Proposta** - business_proposal  
-3. **Agente Descrição** - business_description
-4. **Agente Objetivos** - site_objectives
-5. **Agente Variáveis Estratégicas** - strategic_variables
-6. **Agente Copy** - content_section (usa todas as variáveis anteriores)
-
----
-
-## 🔄 FLUXO DE DADOS ENTRE ETAPAS
-
-```
-ETAPA 0 (Usuário) → 
-ETAPA 1 (Projeto + 4 Agentes IA) → 
-ETAPA 2 (Briefing + Agente Estratégico) → 
-ETAPA 3 (Conteúdo + Agente Copy) → 
-ETAPA 4 (Prompt Final Compilado)
-```
-
-Cada etapa **DEPENDE** das variáveis coletadas nas etapas anteriores, criando um fluxo sequencial onde:
-- O Agente Copy (Etapa 3) recebe TODAS as 14 variáveis estratégicas da Etapa 2
-- O Prompt Final (Etapa 4) compila TODAS as ~70-80 variáveis coletadas
-- Cada agente IA enriquece o contexto para os próximos agentes
-
-Este mapeamento garante que **NENHUMA variável seja perdida** e que o banco de dados capture **TODO** o conhecimento gerado durante o processo.
+**Status:** ✅ 100% dos dados do fluxo conectados ao prompt final

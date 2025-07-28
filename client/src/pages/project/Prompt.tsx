@@ -257,32 +257,51 @@ Você é um especialista em desenvolvimento web full-stack, UI/UX design, copywr
 
 \`\`\`
 NOME_EMPRESA: ${(project as Project).name || (project as Project).companyName}
+NOME_CLIENTE: ${(project as Project).clientName || (project as Project).companyName}
 LOCALIZACAO: ${(project as Project).location || 'Não informado'}
 SEGMENTO: ${(project as Project).segment || 'Não informado'}
-O_QUE_EU_OFEREÇO: ${strategicVars.o_que_oferece || 'Não informado'}
-PRINCIPAIS_SERVICOS: ${strategicVars.o_que_oferece || (project as any).businessDescription || 'Não informado'}
-ANOS_EXPERIENCIA: ${strategicVars.anos_experiencia || 'Não informado'}
-PROVAS_SOCIAIS: ${strategicVars.prova_social || 'Não informado'}
-MODELO_DE_ENTREGA: ${strategicVars.modelo_entrega || 'Não informado'}
-DIFERENCIAL_COMPETITIVO: ${strategicVars.diferencial_competitivo || 'Não informado'}
-VALORES: ${strategicVars.valores_inegociaveis || 'Não informado'}
-MISSAO: ${strategicVars.filosofia_central || 'Não informado'}
-PERFIS_DE_CLIENTES: ${strategicVars.publico_alvo || 'Não informado'}
-DORES_DO_CLIENTE: ${strategicVars.desafios_publico || 'Não informado'}
-OBJETIVOS_DO_CLIENTE: ${strategicVars.aspiracoes_publico || 'Não informado'}
-TOM_COMUNICACAO: ${strategicVars.tom_voz || 'Profissional'}
-TOM_DE_VOZ: ${strategicVars.tom_voz || 'Profissional'}
-OBJETIVO_DA_MARCA: ${strategicVars.objetivo_estrategico || 'Não informado'}
-CRENÇA_CENTRAL: ${strategicVars.filosofia_central || 'Não informado'}
+TIPO_SITE: ${getSiteTypeLabel((project as Project).siteType)}
+
+// === DADOS DO PROJETO ===
+RESUMO_NEGOCIO: ${(project as any).businessSummary || 'Não informado'}
+PROPOSTA_NEGOCIO: ${(project as any).businessProposal || 'Não informado'}
 DESCRICAO_NEGOCIO: ${(project as any).businessDescription || 'Não informado'}
-DEPOIMENTOS: ${contentBySection.depoimentos || 'Depoimentos em desenvolvimento'}
-CONTEXTO_DE_MERCADO: ${strategicVars.contexto_mercado || 'Não informado'}
+OBJETIVOS_SITE: ${(project as any).siteObjectives || 'Não informado'}
+
+// === BRIEFING ESTRATÉGICO ===
+OBJETIVO_BRIEFING: ${(briefing as any)?.siteObjective || 'Não informado'}
+PUBLICO_ALVO_BRIEFING: ${(briefing as any)?.targetAudience || 'Não informado'}
+DIFERENCIAIS_BRIEFING: ${(briefing as any)?.differentials || 'Não informado'}
+CORES_PREFERIDAS: ${(briefing as any)?.preferredColors || 'Não informado'}
+ESTILO_VISUAL: ${(briefing as any)?.visualStyle || 'Não informado'}
+FUNCIONALIDADES: ${(briefing as any)?.features || 'Não informado'}
+REFERENCIAS: ${(briefing as any)?.references || 'Não informado'}
+
+// === VARIÁVEIS ESTRATÉGICAS (IA) ===
+O_QUE_EU_OFEREÇO: ${strategicVars.o_que_oferece || 'Não informado'}
+SETOR_ATUACAO: ${strategicVars.setor_atuacao || (project as Project).segment || 'Não informado'}
+DIFERENCIAL_COMPETITIVO: ${strategicVars.diferencial_competitivo || 'Não informado'}
+PUBLICO_ALVO: ${strategicVars.publico_alvo || 'Não informado'}
+DESAFIOS_PUBLICO: ${strategicVars.desafios_publico || 'Não informado'}
+ASPIRACOES_PUBLICO: ${strategicVars.aspiracoes_publico || 'Não informado'}
+TOM_VOZ: ${strategicVars.tom_voz || 'Profissional'}
+OBJETIVO_ESTRATEGICO: ${strategicVars.objetivo_estrategico || 'Não informado'}
+FILOSOFIA_CENTRAL: ${strategicVars.filosofia_central || 'Não informado'}
+MODELO_ENTREGA: ${strategicVars.modelo_entrega || 'Não informado'}
+PROVA_SOCIAL: ${strategicVars.prova_social || 'Não informado'}
+VALORES_INEGOCIAVEIS: ${strategicVars.valores_inegociaveis || 'Não informado'}
+CONTEXTO_MERCADO: ${strategicVars.contexto_mercado || 'Não informado'}
 PROMESSA_FINAL: ${strategicVars.promessa_final || 'Não informado'}
+
+// === CONTATO ===
 WHATSAPP: ${(project as Project).whatsapp || 'Não informado'}
 EMAIL: ${(project as Project).email || 'Não informado'}
-OBJETIVO_SITE: ${(project as any).siteObjectives || (briefing as any)?.siteObjectives || 'Gerar leads e conversões'}
-COR_PRIMARIA: #2563eb
-COR_SECUNDARIA: #7c3aed
+
+// === DESIGN ===
+COR_PRIMARIA: ${(briefing as any)?.primaryColor || '#2563eb'}
+COR_SECUNDARIA: ${(briefing as any)?.secondaryColor || '#7c3aed'}
+TOM_COMUNICACAO: ${strategicVars.tom_voz || 'Profissional'}
+TOM_DE_VOZ: ${strategicVars.tom_voz || 'Profissional'}
 \`\`\`
 
 ---
@@ -296,7 +315,7 @@ COR_SECUNDARIA: #7c3aed
 **👤 UX Design:** Captura imediata de atenção, proposta de valor clara, CTA evidente  
 
 **📝 Conteúdo Gerado:**
-${contentBySection.home || 'Conteúdo da seção home não disponível'}
+${contentBySection.home || contentBySection.hero || 'Conteúdo da seção home não disponível'}
 
 ---
 
@@ -307,7 +326,7 @@ ${contentBySection.home || 'Conteúdo da seção home não disponível'}
 **👤 UX Design:** Construção de confiança, storytelling progressivo, elementos de prova  
 
 **📝 Conteúdo Gerado:**
-${contentBySection.sobre || 'Conteúdo da seção sobre não disponível'}
+${contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['sobre-mim'] || 'Conteúdo da seção sobre não disponível'}
 
 ---
 
@@ -318,7 +337,7 @@ ${contentBySection.sobre || 'Conteúdo da seção sobre não disponível'}
 **👤 UX Design:** Escaneabilidade rápida, comparação implícita com concorrentes  
 
 **📝 Conteúdo Gerado:**
-${contentBySection.diferenciais || 'Conteúdo da seção diferenciais não disponível'}
+${contentBySection.diferenciais || contentBySection.beneficios || 'Conteúdo da seção diferenciais não disponível'}
 
 ---
 
@@ -329,7 +348,7 @@ ${contentBySection.diferenciais || 'Conteúdo da seção diferenciais não dispo
 **👤 UX Design:** Clareza sobre ofertas, foco em benefícios, facilidade de compreensão  
 
 **📝 Conteúdo Gerado:**
-${contentBySection.servicos || 'Conteúdo da seção serviços não disponível'}
+${contentBySection.servicos || contentBySection.solucao || contentBySection.conteudo || contentBySection.oferta || 'Conteúdo da seção serviços não disponível'}
 
 ---
 
@@ -352,6 +371,13 @@ ${contentBySection.depoimentos || 'Conteúdo da seção depoimentos não dispon�
 
 **📝 Conteúdo Gerado:**
 ${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
+
+---
+
+## 📋 SEÇÕES ADICIONAIS GERADAS
+
+${Object.entries(contentBySection).filter(([key]) => !['home', 'hero', 'sobre', 'sobre-nos', 'sobre-mim', 'diferenciais', 'beneficios', 'servicos', 'solucao', 'conteudo', 'oferta', 'depoimentos', 'contato'].includes(key)).map(([key, content]) => `### 📄 ${key.toUpperCase().replace(/-/g, ' ')}
+**Conteúdo:** ${content || 'Não disponível'}`).join('\n\n') || '(Nenhuma seção adicional gerada)'}
 
 ---
 
