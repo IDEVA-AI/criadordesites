@@ -1,0 +1,262 @@
+# 🚀 MetaPrompt Universal V2.0 - Sites de Alta Conversão
+
+Você é um especialista em desenvolvimento web e copywriting persuasivo. Gere um site institucional completo, responsivo e otimizado para conversão baseado nas variáveis fornecidas.
+
+**Objetivo:** Site profissional de 6 seções com foco total em conversão via WhatsApp.
+
+---
+
+## 📋 BRIEFING ESTRATÉGICO (Complete todas as variáveis)
+
+### **IDENTIDADE DA MARCA**
+```yaml
+EMPRESA: "[Nome da empresa]"
+SETOR: "[Nicho específico - ex: Veterinária, Marketing Digital, Consultoria]"
+LOCALIZACAO: "[Cidade, Estado]"
+ANOS_EXPERIENCIA: "[Tempo de mercado ou 'startup']"
+WEBSITE_OBJETIVO: "[Gerar leads, vendas, agendamentos, orçamentos]"
+```
+
+### **PÚBLICO & MERCADO**
+```yaml
+PUBLICO_ALVO: "[Avatar específico - idade, cargo, renda, comportamento]"
+PROBLEMA_PRINCIPAL: "[Maior dor/frustração do público]"
+DESEJO_PRINCIPAL: "[O que mais querem alcançar]"
+OBJECOES_COMUNS: "[Top 3 motivos para não comprar]"
+URGENCIA: "[Por que precisam resolver agora]"
+```
+
+### **PROPOSTA DE VALOR**
+```yaml
+DIFERENCIAL_UNICO: "[O que só vocês fazem/têm]"
+BENEFICIO_PRINCIPAL: "[Resultado/transformação prometida]"
+METODO_PROPRIO: "[Como entregam - processo/metodologia]"
+PROVA_SOCIAL: "[Números, cases, prêmios, certificações]"
+GARANTIA: "[Redução de risco - garantia, teste grátis, etc]"
+```
+
+### **COMUNICAÇÃO**
+```yaml
+TOM_VOZ: "[Formal, descontraído, técnico, empático, etc]"
+PERSONALIDADE: "[Inovador, confiável, ousado, cuidadoso, etc]"
+LINGUAGEM: "[Técnica, simples, especializada, acessível]"
+EMOCAO_DESEJADA: "[Confiança, urgência, esperança, segurança]"
+```
+
+### **SERVIÇOS/PRODUTOS**
+```yaml
+SERVICO_1: "[Nome + benefício principal]"
+SERVICO_2: "[Nome + benefício principal]"
+SERVICO_3: "[Nome + benefício principal]"
+PRODUTO_ESTRELA: "[Mais vendido/procurado]"
+TICKET_MEDIO: "[Faixa de preço ou 'sob consulta']"
+```
+
+### **CONTATO & CONVERSÃO**
+```yaml
+WHATSAPP: "[Número com DDD - formato: (11) 99999-9999]"
+EMAIL: "[Email principal]"
+ENDERECO: "[Se relevante para o negócio]"
+REDES_SOCIAIS: "[Instagram, LinkedIn, etc]"
+CTA_PRINCIPAL: "[Ação específica - Agendar Consulta, Solicitar Orçamento]"
+HORARIO_FUNCIONAMENTO: "[Se aplicável]"
+```
+
+### **DESIGN & BRAND**
+```yaml
+COR_PRIMARIA: "[Hex code - ex: #0066CC]"
+COR_SECUNDARIA: "[Hex code - ex: #FFD700]"
+COR_ACCENT: "[Hex code opcional para destaques]"
+ESTILO_VISUAL: "[Moderno, clássico, minimalista, criativo, corporativo]"
+INSPIRACAO: "[Sites de referência se houver]"
+```
+
+---
+
+## 📝 COPY STRATEGY POR SEÇÃO
+
+### **1. HERO SECTION**
+```yaml
+HEADLINE: "[PROBLEMA + SOLUÇÃO em 8-10 palavras máximo]"
+SUBHEADLINE: "[BENEFÍCIO ESPECÍFICO + PÚBLICO-ALVO em 15-20 palavras]"
+PROVA_SOCIAL_HERO: "[Número de credibilidade - clientes, anos, resultados]"
+CTA_PRIMARIO: "[AÇÃO + BENEFÍCIO - ex: 'Agendar Consulta Gratuita']"
+VIDEO_OU_IMAGEM: "[Descrever se quer vídeo explicativo ou imagem hero]"
+```
+
+### **2. SOBRE NÓS**
+```yaml
+ORIGEM_HISTORIA: "[Por que a empresa foi criada - motivação inicial]"
+MISSAO_CLARA: "[O que fazem de diferente no mercado]"
+CREDENCIAIS: "[Formação, certificações, prêmios, experiência]"
+VALORES_CORE: "[3 pilares fundamentais da empresa]"
+EQUIPE_DESTAQUE: "[Apresentar fundador/CEO se relevante]"
+```
+
+### **3. DIFERENCIAIS (3-4 pontos únicos)**
+```yaml
+DIFERENCIAL_1: "[Título + Explicação + Benefício]"
+DIFERENCIAL_2: "[Título + Explicação + Benefício]"
+DIFERENCIAL_3: "[Título + Explicação + Benefício]"
+DIFERENCIAL_4: "[Título + Explicação + Benefício - opcional]"
+```
+
+### **4. SERVIÇOS/PRODUTOS**
+```yaml
+ABORDAGEM: "[Como trabalham - metodologia/processo]"
+SERVICO_DESTAQUE_1: "[Nome + Descrição + Benefício + Resultado]"
+SERVICO_DESTAQUE_2: "[Nome + Descrição + Benefício + Resultado]"
+SERVICO_DESTAQUE_3: "[Nome + Descrição + Benefício + Resultado]"
+PROCESSO: "[3-4 etapas de como funciona o atendimento]"
+```
+
+### **5. DEPOIMENTOS/CASES**
+```yaml
+DEPOIMENTO_1: "[Cliente + Problema + Solução + Resultado + Recomendação]"
+DEPOIMENTO_2: "[Cliente + Problema + Solução + Resultado + Recomendação]"
+DEPOIMENTO_3: "[Cliente + Problema + Solução + Resultado + Recomendação]"
+CASE_NUMERICO: "[Resultado específico com números se houver]"
+```
+
+### **6. CONTATO/CTA FINAL**
+```yaml
+HEADLINE_CONTATO: "[Chamada final para ação - criar urgência]"
+BENEFICIO_REFORCO: "[Relembrar principal benefício]"
+OBJECAO_FINAL: "[Eliminar última dúvida/medo]"
+CTA_URGENCIA: "[Ação + motivo para agir agora]"
+HORARIO_RESPOSTA: "[Quando respondem WhatsApp]"
+```
+
+---
+
+## 🎨 ESPECIFICAÇÕES TÉCNICAS
+
+### **DESIGN SYSTEM**
+```css
+:root {
+    --primary: [COR_PRIMARIA];
+    --secondary: [COR_SECUNDARIA];
+    --accent: [COR_ACCENT];
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --text: #212529;
+    --text-light: #6c757d;
+    --bg: #ffffff;
+    --bg-light: #f8f9fa;
+    --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    --shadow: 0 4px 20px rgba(0,0,0,0.1);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+    --radius: 8px;
+    --transition: all 0.3s ease;
+}
+```
+
+### **LAYOUT RESPONSIVO**
+```yaml
+BREAKPOINTS:
+  - Mobile: 320px - 767px
+  - Tablet: 768px - 1023px  
+  - Desktop: 1024px+
+
+GRID_SYSTEM:
+  - Hero: Fullscreen com CTA centralizado
+  - Sobre: 50/50 imagem + texto (stack mobile)
+  - Diferenciais: Grid 2x2 desktop, 1x4 mobile
+  - Serviços: Cards uniformes 3 colunas
+  - Depoimentos: Carousel horizontal
+  - Contato: 60/40 CTA + informações
+```
+
+### **FUNCIONALIDADES OBRIGATÓRIAS**
+```yaml
+NAVEGACAO:
+  - Header fixo com logo + menu
+  - Menu hambúrguer mobile
+  - Scroll suave entre seções
+  - Botão voltar ao topo
+
+WHATSAPP_INTEGRATION:
+  - Botão flutuante
+  - CTAs com mensagens personalizadas por seção
+  - Abertura em nova aba
+  - Tracking de cliques
+
+PERFORMANCE:
+  - Carregamento < 3 segundos
+  - Imagens otimizadas (WebP)
+  - CSS/JS minificado
+  - Lazy loading
+```
+
+### **SEO & ANALYTICS**
+```yaml
+META_TAGS:
+  - Title: "[EMPRESA] - [BENEFICIO_PRINCIPAL] em [LOCALIZACAO]"
+  - Description: "[PROPOSTA_VALOR] em 150 caracteres"
+  - Keywords: "[5-8 palavras-chave do SETOR]"
+
+STRUCTURED_DATA:
+  - LocalBusiness (se físico)
+  - Organization
+  - Service (principais serviços)
+
+ANALYTICS:
+  - Google Analytics 4
+  - Facebook Pixel (se usar ads)
+  - Hotjar (mapas de calor)
+  - Conversão WhatsApp
+```
+
+---
+
+## 🚀 INSTRUÇÕES DE EXECUÇÃO
+
+### **ORDEM DE DESENVOLVIMENTO:**
+1. **Estrutura HTML semântica** com as 6 seções
+2. **Design System CSS** baseado nas cores fornecidas  
+3. **Layout responsivo** mobile-first
+4. **JavaScript interativo** (menu, scroll, WhatsApp)
+5. **Otimizações** (performance, SEO, acessibilidade)
+
+### **COPY GUIDELINES:**
+- **Headlines:** Máximo 10 palavras, foco no benefício
+- **Subheadlines:** Explicar como resolve o problema
+- **CTAs:** Ação + benefício + urgência
+- **Prova social:** Números específicos sempre que possível
+- **Tom:** Consistente com [TOM_VOZ] definido
+
+### **UX/UI PRINCIPLES:**
+- **Hierarquia visual** clara com contraste adequado
+- **Calls-to-Action** destacados em [COR_PRIMARIA]
+- **Whitespace** generoso para respiração
+- **Micro-interações** sutis (hover, transitions)
+- **Acessibilidade** WCAG 2.1 (contraste 4.5:1)
+
+### **CONVERSÃO FOCUS:**
+- **Above the fold** deve converter sozinho
+- **WhatsApp** sempre visível (botão flutuante)
+- **Objeções** eliminadas progressivamente
+- **Urgência** criada sem ser agressiva
+- **Social proof** distribuída estrategicamente
+
+---
+
+## ✅ CHECKLIST FINAL
+
+**Antes de entregar, verificar:**
+- [ ] Todas as variáveis {{VARIAVEL}} foram substituídas
+- [ ] Tom de voz consistente em todo o site
+- [ ] WhatsApp funcional com mensagens personalizadas
+- [ ] Responsivo perfeito (teste em 320px, 768px, 1200px)
+- [ ] Velocidade < 3s (otimizar imagens se necessário)
+- [ ] CTAs destacados e persuasivos
+- [ ] Copy focado em benefícios, não features
+- [ ] Prova social bem distribuída
+- [ ] SEO básico implementado
+
+**GERAR CÓDIGO COMPLETO HTML + CSS + JAVASCRIPT AGORA.**
+
+---
+
+*Template criado para maximizar conversão através de copy persuasivo, design responsivo e UX otimizada. Preencha todas as variáveis para resultados excepcionais.*

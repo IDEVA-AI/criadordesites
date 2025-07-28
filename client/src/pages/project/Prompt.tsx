@@ -218,7 +218,7 @@ ${content}
 ---`;
   };
 
-  const generatePrompt = (templateType: 'completo' | 'enxuto' = 'completo') => {
+  const generatePrompt = (templateType: 'completo' | 'enxuto' | 'v2' = 'completo') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -245,7 +245,248 @@ ${content}
     // Extrair variáveis estratégicas
     const strategicVars = (briefing as any)?.strategicVariables || {};
 
-    const generatedPrompt = templateType === 'enxuto' ? 
+    const generatedPrompt = templateType === 'v2' ? 
+    `# 🚀 MetaPrompt Universal V2.0 - Sites de Alta Conversão
+
+Você é um especialista em desenvolvimento web e copywriting persuasivo. Gere um site institucional completo, responsivo e otimizado para conversão baseado nas variáveis fornecidas.
+
+**Objetivo:** Site profissional de 6 seções com foco total em conversão via WhatsApp.
+
+---
+
+## 📋 BRIEFING ESTRATÉGICO PREENCHIDO
+
+### **IDENTIDADE DA MARCA**
+\`\`\`yaml
+EMPRESA: "${(project as Project).name || (project as Project).companyName}"
+SETOR: "${strategicVars.business_sector || (project as Project).segment || 'Não especificado'}"
+LOCALIZACAO: "${(project as Project).location || 'Não informado'}"
+ANOS_EXPERIENCIA: "${strategicVars.social_proof || 'Experiência no mercado'}"
+WEBSITE_OBJETIVO: "${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Gerar leads e conversões'}"
+\`\`\`
+
+### **PÚBLICO & MERCADO**
+\`\`\`yaml
+PUBLICO_ALVO: "${strategicVars.target_audience || (briefing as any)?.targetAudience || 'Público empresarial'}"
+PROBLEMA_PRINCIPAL: "${strategicVars.audience_challenges || 'Desafios do mercado atual'}"
+DESEJO_PRINCIPAL: "${strategicVars.audience_aspirations || 'Crescimento e sucesso'}"
+OBJECOES_COMUNS: "${strategicVars.audience_challenges || 'Preço, confiança, tempo'}"
+URGENCIA: "${strategicVars.market_context || 'Mercado competitivo exige ação rápida'}"
+\`\`\`
+
+### **PROPOSTA DE VALOR**
+\`\`\`yaml
+DIFERENCIAL_UNICO: "${strategicVars.competitive_differential || (briefing as any)?.differentials || 'Abordagem única no mercado'}"
+BENEFICIO_PRINCIPAL: "${strategicVars.what_i_offer || 'Transformação completa do negócio'}"
+METODO_PROPRIO: "${strategicVars.delivery_model || 'Metodologia exclusiva comprovada'}"
+PROVA_SOCIAL: "${strategicVars.social_proof || 'Histórico de sucesso com clientes'}"
+GARANTIA: "${strategicVars.final_promise || 'Resultados garantidos ou seu dinheiro de volta'}"
+\`\`\`
+
+### **COMUNICAÇÃO**
+\`\`\`yaml
+TOM_VOZ: "${strategicVars.brand_voice || 'Profissional e confiável'}"
+PERSONALIDADE: "${strategicVars.core_philosophy || 'Inovador e comprometido'}"
+LINGUAGEM: "${strategicVars.brand_voice || 'Acessível e especializada'}"
+EMOCAO_DESEJADA: "Confiança e segurança"
+\`\`\`
+
+### **SERVIÇOS/PRODUTOS**
+\`\`\`yaml
+SERVICO_1: "${strategicVars.what_i_offer || 'Serviço principal'}"
+SERVICO_2: "${strategicVars.delivery_model || 'Serviço complementar'}"
+SERVICO_3: "Consultoria especializada"
+PRODUTO_ESTRELA: "${strategicVars.what_i_offer || 'Solução mais procurada'}"
+TICKET_MEDIO: "Sob consulta"
+\`\`\`
+
+### **CONTATO & CONVERSÃO**
+\`\`\`yaml
+WHATSAPP: "${(project as Project).whatsapp || 'Não informado'}"
+EMAIL: "${(project as Project).email || 'Não informado'}"
+ENDERECO: "${(project as Project).location || 'Online'}"
+REDES_SOCIAIS: "Instagram, LinkedIn"
+CTA_PRINCIPAL: "Falar no WhatsApp Agora"
+HORARIO_FUNCIONAMENTO: "Segunda a Sexta, 8h às 18h"
+\`\`\`
+
+### **DESIGN & BRAND**
+\`\`\`yaml
+COR_PRIMARIA: "${(briefing as any)?.primaryColor || '#2563eb'}"
+COR_SECUNDARIA: "${(briefing as any)?.secondaryColor || '#7c3aed'}"
+COR_ACCENT: "#28a745"
+ESTILO_VISUAL: "Moderno e profissional"
+INSPIRACAO: "Sites de alta conversão"
+\`\`\`
+
+---
+
+## 📝 CONTEÚDO ESPECÍFICO DAS SEÇÕES
+
+### **1. HERO SECTION**
+\`\`\`
+${contentBySection.home || contentBySection.hero || 'Headline impactante será gerada baseada no problema + solução'}
+\`\`\`
+
+### **2. SOBRE NÓS**
+\`\`\`
+${contentBySection.sobre || contentBySection['sobre-nos'] || 'História da empresa e credenciais serão apresentadas'}
+\`\`\`
+
+### **3. DIFERENCIAIS**
+\`\`\`
+${contentBySection.diferenciais || contentBySection.beneficios || 'Diferenciais únicos serão destacados em cards'}
+\`\`\`
+
+### **4. SERVIÇOS/PRODUTOS**
+\`\`\`
+${contentBySection.servicos || contentBySection.solucao || 'Serviços serão apresentados com benefícios claros'}
+\`\`\`
+
+### **5. DEPOIMENTOS/CASES**
+\`\`\`
+${contentBySection.depoimentos || 'Depoimentos persuasivos serão criados baseados no segmento'}
+\`\`\`
+
+### **6. CONTATO/CTA FINAL**
+\`\`\`
+${contentBySection.contato || 'Seção de contato com urgência e eliminação de objeções'}
+\`\`\`
+
+---
+
+## 🎨 ESPECIFICAÇÕES TÉCNICAS
+
+### **DESIGN SYSTEM**
+\`\`\`css
+:root {
+    --primary: ${(briefing as any)?.primaryColor || '#2563eb'};
+    --secondary: ${(briefing as any)?.secondaryColor || '#7c3aed'};
+    --accent: #28a745;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --text: #212529;
+    --text-light: #6c757d;
+    --bg: #ffffff;
+    --bg-light: #f8f9fa;
+    --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    --shadow: 0 4px 20px rgba(0,0,0,0.1);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+    --radius: 8px;
+    --transition: all 0.3s ease;
+}
+\`\`\`
+
+### **LAYOUT RESPONSIVO**
+\`\`\`yaml
+BREAKPOINTS:
+  - Mobile: 320px - 767px
+  - Tablet: 768px - 1023px  
+  - Desktop: 1024px+
+
+GRID_SYSTEM:
+  - Hero: Fullscreen com CTA centralizado
+  - Sobre: 50/50 imagem + texto (stack mobile)
+  - Diferenciais: Grid 2x2 desktop, 1x4 mobile
+  - Serviços: Cards uniformes 3 colunas
+  - Depoimentos: Carousel horizontal
+  - Contato: 60/40 CTA + informações
+\`\`\`
+
+### **FUNCIONALIDADES OBRIGATÓRIAS**
+\`\`\`yaml
+NAVEGACAO:
+  - Header fixo com logo + menu
+  - Menu hambúrguer mobile
+  - Scroll suave entre seções
+  - Botão voltar ao topo
+
+WHATSAPP_INTEGRATION:
+  - Botão flutuante
+  - CTAs com mensagens personalizadas por seção
+  - Abertura em nova aba
+  - Tracking de cliques
+
+PERFORMANCE:
+  - Carregamento < 3 segundos
+  - Imagens otimizadas (WebP)
+  - CSS/JS minificado
+  - Lazy loading
+\`\`\`
+
+### **SEO & ANALYTICS**
+\`\`\`yaml
+META_TAGS:
+  - Title: "${(project as Project).name} - ${strategicVars.what_i_offer || 'Soluções'} em ${(project as Project).location}"
+  - Description: "${strategicVars.competitive_differential || 'Serviços especializados'} - ${strategicVars.final_promise || 'Resultados garantidos'}"
+  - Keywords: "${(project as Project).segment}, ${(project as Project).location}, ${strategicVars.what_i_offer}"
+
+STRUCTURED_DATA:
+  - LocalBusiness (se físico)
+  - Organization
+  - Service (principais serviços)
+
+ANALYTICS:
+  - Google Analytics 4
+  - Facebook Pixel (se usar ads)
+  - Hotjar (mapas de calor)
+  - Conversão WhatsApp
+\`\`\`
+
+---
+
+## 🚀 INSTRUÇÕES DE EXECUÇÃO
+
+### **ORDEM DE DESENVOLVIMENTO:**
+1. **Estrutura HTML semântica** com as 6 seções
+2. **Design System CSS** baseado nas cores fornecidas  
+3. **Layout responsivo** mobile-first
+4. **JavaScript interativo** (menu, scroll, WhatsApp)
+5. **Otimizações** (performance, SEO, acessibilidade)
+
+### **COPY GUIDELINES:**
+- **Headlines:** Máximo 10 palavras, foco no benefício
+- **Subheadlines:** Explicar como resolve o problema
+- **CTAs:** Ação + benefício + urgência
+- **Prova social:** Números específicos sempre que possível
+- **Tom:** Consistente com ${strategicVars.brand_voice || 'profissional'}
+
+### **UX/UI PRINCIPLES:**
+- **Hierarquia visual** clara com contraste adequado
+- **Calls-to-Action** destacados em ${(briefing as any)?.primaryColor || '#2563eb'}
+- **Whitespace** generoso para respiração
+- **Micro-interações** sutis (hover, transitions)
+- **Acessibilidade** WCAG 2.1 (contraste 4.5:1)
+
+### **CONVERSÃO FOCUS:**
+- **Above the fold** deve converter sozinho
+- **WhatsApp** sempre visível (botão flutuante)
+- **Objeções** eliminadas progressivamente
+- **Urgência** criada sem ser agressiva
+- **Social proof** distribuída estrategicamente
+
+---
+
+## ✅ CHECKLIST FINAL
+
+**Antes de entregar, verificar:**
+- [ ] Todas as variáveis foram substituídas
+- [ ] Tom de voz consistente em todo o site
+- [ ] WhatsApp funcional com mensagens personalizadas
+- [ ] Responsivo perfeito (teste em 320px, 768px, 1200px)
+- [ ] Velocidade < 3s (otimizar imagens se necessário)
+- [ ] CTAs destacados e persuasivos
+- [ ] Copy focado em benefícios, não features
+- [ ] Prova social bem distribuída
+- [ ] SEO básico implementado
+
+**GERAR CÓDIGO COMPLETO HTML + CSS + JAVASCRIPT AGORA.**
+
+---
+
+*Template criado para maximizar conversão através de copy persuasivo, design responsivo e UX otimizada.*` :
+    templateType === 'enxuto' ? 
     `# 🧠 MetaPrompt Universal Enxuto - Geração de Sites
 
 Você é um especialista em desenvolvimento web full-stack. Gere um site institucional completo, funcional e responsivo baseado nas variáveis fornecidas.
@@ -970,7 +1211,7 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
               </div>
               <div className="flex items-center space-x-3">
                 {!promptContent && (
-                  <div className="flex gap-3">
+                  <div className="flex gap-2 flex-wrap">
                     <Button 
                       onClick={() => generatePrompt('completo')}
                       disabled={!summary.allStepsComplete}
@@ -987,6 +1228,15 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
                     >
                       <RefreshCw className="w-4 h-4 mr-2" />
                       Template Enxuto
+                    </Button>
+                    <Button 
+                      onClick={() => generatePrompt('v2')}
+                      disabled={!summary.allStepsComplete}
+                      variant="outline"
+                      className="border-green-300 text-green-600 hover:bg-green-50"
+                    >
+                      🚀
+                      <span className="ml-2">Template V2.0</span>
                     </Button>
                   </div>
                 )}
@@ -1054,7 +1304,7 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
                     : 'Clique no botão "Gerar Prompt" para criar o código de instrução completo.'
                   }
                 </p>
-                <div className="flex gap-3 justify-center">
+                <div className="flex gap-2 justify-center flex-wrap">
                   <Button 
                     onClick={() => generatePrompt('completo')}
                     disabled={!summary.allStepsComplete}
@@ -1071,6 +1321,15 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
                   >
                     <RefreshCw className="w-5 h-5 mr-2" />
                     Template Enxuto
+                  </Button>
+                  <Button 
+                    onClick={() => generatePrompt('v2')}
+                    disabled={!summary.allStepsComplete}
+                    variant="outline"
+                    className="border-green-300 text-green-600 hover:bg-green-50"
+                  >
+                    🚀
+                    <span className="ml-2">Template V2.0</span>
                   </Button>
                 </div>
               </div>

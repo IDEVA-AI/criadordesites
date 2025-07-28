@@ -50,12 +50,15 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 28, 2025)
-- **DUAL TEMPLATE SYSTEM IMPLEMENTED**: Sistema agora oferece duas opções de templates:
+- **TRIPLE TEMPLATE SYSTEM IMPLEMENTED**: Sistema agora oferece três opções de templates:
   - Template Completo: Versão detalhada com especificações técnicas completas
-  - Template Enxuto: Versão otimizada e concisa baseado na sugestão do usuário (60% mais compacto)
-- **NEW STREAMLINED TEMPLATE**: Template enxuto implementado seguindo formato do arquivo anexado pelo usuário
-- **IMPROVED UI/UX**: Interface atualizada com dois botões distintos para escolha do tipo de template
-- **TEMPLATE SELECTION**: Usuário pode escolher entre "Template Completo" e "Template Enxuto" na geração
+  - Template Enxuto: Versão otimizada e concisa (60% mais compacto)
+  - Template V2.0: Versão focada em conversão com briefing estratégico estruturado
+- **NEW V2.0 CONVERSION-FOCUSED TEMPLATE**: Template V2.0 implementado com foco total em conversão via WhatsApp
+- **ENHANCED STRATEGIC BRIEFING**: Template V2.0 inclui briefing estruturado em YAML com todas as variáveis organizadas
+- **CONTENT SECTIONS INTEGRATED**: Todos os templates agora incluem o conteúdo específico das seções geradas
+- **IMPROVED UI/UX**: Interface atualizada com três botões distintos para escolha do tipo de template
+- **TEMPLATE SELECTION**: Usuário pode escolher entre "Template Completo", "Template Enxuto" e "Template V2.0"
 - **METAPROMPT TEMPLATE 100% IMPLEMENTED**: Sistema agora usa exatamente o template MetaPrompt oficial fornecido pelo usuário
 - **STRATEGIC VARIABLES MAPPING FIXED**: Corrigido mapeamento das variáveis estratégicas para nomes reais do banco de dados
 - **ALL 27 TEMPLATE VARIABLES CONNECTED**: Todas as variáveis do template oficial agora preenchidas corretamente
