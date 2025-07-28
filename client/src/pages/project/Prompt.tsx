@@ -218,7 +218,7 @@ ${content}
 ---`;
   };
 
-  const generatePrompt = () => {
+  const generatePrompt = (templateType: 'completo' | 'enxuto' = 'completo') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -245,7 +245,134 @@ ${content}
     // Extrair variáveis estratégicas
     const strategicVars = (briefing as any)?.strategicVariables || {};
 
-    const generatedPrompt = `# 🧠 MetaPrompt Universal Enxuto - Geração de Sites
+    const generatedPrompt = templateType === 'enxuto' ? 
+    `# 🧠 MetaPrompt Universal Enxuto - Geração de Sites
+
+Você é um especialista em desenvolvimento web full-stack. Gere um site institucional completo, funcional e responsivo baseado nas variáveis fornecidas.
+
+**Objetivo:** Site profissional de 6 seções otimizado para conversão via WhatsApp.
+
+---
+
+## 📥 VARIÁVEIS DE ENTRADA
+
+### **CONTEXTO COMPLETO DO NEGÓCIO:**
+\`\`\`
+"Somos a ${(project as Project).name || (project as Project).companyName}, localizada em ${(project as Project).location || 'Não informado'}, atuando no setor de ${strategicVars.business_sector || (project as Project).segment || 'Não informado'}. O nosso negócio é ${strategicVars.what_i_offer || (project as any).businessDescription || 'Não informado'}, com foco em ${strategicVars.what_i_offer || (project as any).businessSummary || 'Não informado'}.
+Temos ${strategicVars.social_proof || 'experiência comprovada no mercado'} de experiência e já impactamos ${strategicVars.social_proof || 'diversos clientes'} com soluções baseadas em ${strategicVars.delivery_model || 'metodologia própria'}.
+Nosso diferencial é ${strategicVars.competitive_differential || (briefing as any)?.differentials || 'nossa abordagem única'}, integrando nossos valores: ${strategicVars.non_negotiable_values || 'excelência e compromisso'} e uma missão clara: ${strategicVars.core_philosophy || 'impactar positivamente nossos clientes'}.
+Nosso público-alvo são ${strategicVars.target_audience || (briefing as any)?.targetAudience || 'empresários e profissionais'}, que enfrentam ${strategicVars.audience_challenges || 'desafios do mercado'} e desejam ${strategicVars.audience_aspirations || 'crescimento e sucesso'}.
+Comunicamos de forma ${strategicVars.brand_voice || 'profissional'}, alinhada ao nosso tom de voz: ${strategicVars.brand_voice || 'profissional'}, e nosso objetivo como marca é ${strategicVars.strategic_objective || 'ser referência no mercado'}.
+Acreditamos que ${strategicVars.core_philosophy || 'o sucesso dos clientes é nosso sucesso'} e por isso, nossas entregas são pautadas em ${(project as any).businessDescription || 'excelência e resultados'}.
+Contamos com depoimentos como: ${contentBySection.depoimentos || 'feedback positivo de clientes satisfeitos'}, que reforçam nossa entrega.
+Em um mercado ${strategicVars.market_context || 'competitivo e dinâmico'}, garantimos: ${strategicVars.final_promise || 'resultados superiores e duradouros'}.
+Para saber mais, fale conosco:
+WhatsApp: ${(project as Project).whatsapp || 'Não informado'} | Email: ${(project as Project).email || 'Não informado'}
+O site foi criado com o objetivo de ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'gerar leads e conversões'}, utilizando as cores ${(briefing as any)?.primaryColor || '#2563eb'} e ${(briefing as any)?.secondaryColor || '#7c3aed'} como base visual."
+\`\`\`
+
+---
+
+## 🏗️ ESTRUTURA DO SITE (6 SEÇÕES)
+
+### 1. **HERO SECTION**
+- Header fixo + hero fullscreen 
+- Headline impactante baseada em {{DESCRICAO_NEGOCIO}}
+- CTA WhatsApp principal com {{COR_PRIMARIA}}
+
+### 2. **SOBRE NÓS**
+- Grid 50/50 (imagem + texto)
+- História baseada em {{EXPERIENCIA}} 
+- Credenciais e conquistas
+
+### 3. **DIFERENCIAIS** 
+- Grid responsivo de cards
+- 3-4 pontos principais de {{DIFERENCIAIS}}
+- Ícones + hover effects
+
+### 4. **SERVIÇOS**
+- Cards uniformes dos principais serviços
+- Focado em benefícios para {{PUBLICO_ALVO}}
+- CTA secundário por serviço
+
+### 5. **DEPOIMENTOS**
+- Carousel ou grid 2x1
+- Gerar baseado em {{SEGMENTO}} se não fornecido
+- Credibilidade social
+
+### 6. **CONTATO**
+- Split 60/40 (CTA + informações)
+- {{WHATSAPP}} em evidência
+- Múltiplas formas de contato
+
+---
+
+## 🎨 ESPECIFICAÇÕES VISUAIS
+
+\`\`\`css
+:root {
+    --primary: ${(briefing as any)?.primaryColor || '#2563eb'};
+    --secondary: ${(briefing as any)?.secondaryColor || '#7c3aed'};
+    --text: #212529;
+    --text-light: #6C757D;
+    --bg: #FFFFFF;
+    --bg-light: #F8F9FA;
+}
+\`\`\`
+
+**Tipografia:** Ajustar baseado em ${strategicVars.brand_voice || 'profissional'}
+**Responsivo:** Mobile-first (320px, 768px, 1024px+)
+
+---
+
+## 🔧 FUNCIONALIDADES OBRIGATÓRIAS
+
+### **Navegação & UX:**
+- Header fixo com logo ${(project as Project).name}
+- Menu hambúrguer mobile
+- Scroll suave entre seções
+- Botão voltar ao topo
+
+### **WhatsApp Integration:**
+\`\`\`javascript
+const whatsapp = "${(project as Project).whatsapp || 'Não informado'}";
+const empresa = "${(project as Project).name}";
+
+function abrirWhatsApp(mensagem = '') {
+    const msg = mensagem || \`Olá! Vi o site da \${empresa} e gostaria de saber mais.\`;
+    window.open(\`https://wa.me/\${whatsapp}?text=\${encodeURIComponent(msg)}\`, '_blank');
+}
+\`\`\`
+
+### **Performance & SEO:**
+- Carregamento < 3 segundos
+- Meta tags baseadas nas variáveis
+- Design responsivo
+- Acessibilidade (contraste 4.5:1)
+
+---
+
+## 🎯 INSTRUÇÕES FINAIS
+
+1. **Processe todas as variáveis {{VARIAVEL}}** contextualmente
+2. **Mantenha tom consistente** com ${strategicVars.brand_voice || 'profissional'}
+3. **Foque em conversão** via ${(project as Project).whatsapp}
+4. **Use ${(briefing as any)?.primaryColor || '#2563eb'}** para CTAs e ${(briefing as any)?.secondaryColor || '#7c3aed'} como apoio
+
+**HTML Base:**
+\`\`\`html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${(project as Project).name} - ${strategicVars.business_sector || (project as Project).segment} em ${(project as Project).location}</title>
+    <meta name="description" content="${strategicVars.what_i_offer || (project as any).businessDescription}">
+</head>
+\`\`\`
+
+**GERE O CÓDIGO COMPLETO HTML + CSS + JS AGORA.**` :
+    `# 🧠 MetaPrompt Universal Enxuto - Geração de Sites
 
 Você é um especialista em desenvolvimento web full-stack, UI/UX design e copywriting. Gere um site institucional completo, funcional e responsivo baseado nas variáveis fornecidas.
 
@@ -783,14 +910,25 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
               </div>
               <div className="flex items-center space-x-3">
                 {!promptContent && (
-                  <Button 
-                    onClick={generatePrompt}
-                    disabled={!summary.allStepsComplete}
-                    className="bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90"
-                  >
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Gerar Prompt
-                  </Button>
+                  <div className="flex gap-3">
+                    <Button 
+                      onClick={() => generatePrompt('completo')}
+                      disabled={!summary.allStepsComplete}
+                      className="bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90"
+                    >
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Template Completo
+                    </Button>
+                    <Button 
+                      onClick={() => generatePrompt('enxuto')}
+                      disabled={!summary.allStepsComplete}
+                      variant="outline"
+                      className="border-purple-300 text-purple-600 hover:bg-purple-50"
+                    >
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Template Enxuto
+                    </Button>
+                  </div>
                 )}
               </div>
             </div>
@@ -856,14 +994,25 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
                     : 'Clique no botão "Gerar Prompt" para criar o código de instrução completo.'
                   }
                 </p>
-                <Button 
-                  onClick={generatePrompt}
-                  disabled={!summary.allStepsComplete}
-                  className="bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90"
-                >
-                  <RefreshCw className="w-5 h-5 mr-2" />
-                  Gerar Prompt Completo
-                </Button>
+                <div className="flex gap-3 justify-center">
+                  <Button 
+                    onClick={() => generatePrompt('completo')}
+                    disabled={!summary.allStepsComplete}
+                    className="bg-gradient-to-r from-purple-500 to-blue-500 text-white hover:opacity-90"
+                  >
+                    <RefreshCw className="w-5 h-5 mr-2" />
+                    Template Completo
+                  </Button>
+                  <Button 
+                    onClick={() => generatePrompt('enxuto')}
+                    disabled={!summary.allStepsComplete}
+                    variant="outline"
+                    className="border-purple-300 text-purple-600 hover:bg-purple-50"
+                  >
+                    <RefreshCw className="w-5 h-5 mr-2" />
+                    Template Enxuto
+                  </Button>
+                </div>
               </div>
             )}
           </CardContent>

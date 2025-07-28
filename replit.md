@@ -50,6 +50,12 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 28, 2025)
+- **DUAL TEMPLATE SYSTEM IMPLEMENTED**: Sistema agora oferece duas opções de templates:
+  - Template Completo: Versão detalhada com especificações técnicas completas
+  - Template Enxuto: Versão otimizada e concisa baseado na sugestão do usuário (60% mais compacto)
+- **NEW STREAMLINED TEMPLATE**: Template enxuto implementado seguindo formato do arquivo anexado pelo usuário
+- **IMPROVED UI/UX**: Interface atualizada com dois botões distintos para escolha do tipo de template
+- **TEMPLATE SELECTION**: Usuário pode escolher entre "Template Completo" e "Template Enxuto" na geração
 - **METAPROMPT TEMPLATE 100% IMPLEMENTED**: Sistema agora usa exatamente o template MetaPrompt oficial fornecido pelo usuário
 - **STRATEGIC VARIABLES MAPPING FIXED**: Corrigido mapeamento das variáveis estratégicas para nomes reais do banco de dados
 - **ALL 27 TEMPLATE VARIABLES CONNECTED**: Todas as variáveis do template oficial agora preenchidas corretamente
