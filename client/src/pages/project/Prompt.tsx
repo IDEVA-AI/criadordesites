@@ -273,6 +273,40 @@ O site foi criado com o objetivo de ${(project as any).siteObjectives || (briefi
 
 ---
 
+## 📝 CONTEÚDO ESPECÍFICO DAS SEÇÕES
+
+### **HERO/HOME:**
+\`\`\`
+${contentBySection.home || contentBySection.hero || 'Conteúdo da seção inicial será gerado baseado no contexto do negócio'}
+\`\`\`
+
+### **SOBRE NÓS:**
+\`\`\`
+${contentBySection.sobre || contentBySection['sobre-nos'] || 'História e credenciais da empresa baseada no contexto fornecido'}
+\`\`\`
+
+### **DIFERENCIAIS:**
+\`\`\`
+${contentBySection.diferenciais || contentBySection.beneficios || 'Principais vantagens competitivas baseadas no contexto'}
+\`\`\`
+
+### **SERVIÇOS:**
+\`\`\`
+${contentBySection.servicos || contentBySection.solucao || 'Descrição dos serviços oferecidos baseada no contexto'}
+\`\`\`
+
+### **DEPOIMENTOS:**
+\`\`\`
+${contentBySection.depoimentos || 'Depoimentos serão gerados baseados no segmento e contexto fornecido'}
+\`\`\`
+
+### **CONTATO:**
+\`\`\`
+${contentBySection.contato || 'Seção de contato será gerada com foco em conversão via WhatsApp'}
+\`\`\`
+
+---
+
 ## 🏗️ ESTRUTURA DO SITE (6 SEÇÕES)
 
 ### 1. **HERO SECTION**
@@ -397,10 +431,36 @@ WhatsApp: ${(project as Project).whatsapp || 'Não informado'} | Email: ${(proje
 O site foi criado com o objetivo de ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'gerar leads e conversões'}, utilizando as cores ${(briefing as any)?.primaryColor || '#2563eb'} e ${(briefing as any)?.secondaryColor || '#7c3aed'} como base visual."
 \`\`\`
 
-### **CONTEÚDO ESPECÍFICO POR SEÇÃO:**
+### **CONTEÚDO ESPECÍFICO DAS SEÇÕES:**
+
+**HERO/HOME:**
 \`\`\`
-${contentBySection.home || contentBySection.hero || 'CONTEUDO_HERO'} - ${contentBySection.sobre || contentBySection['sobre-nos'] || 'CONTEUDO_SOBRE'} - ${contentBySection.diferenciais || contentBySection.beneficios || 'CONTEUDO_DIFERENCIAIS'}
-${contentBySection.servicos || contentBySection.solucao || 'CONTEUDO_SERVICOS'} - ${contentBySection.depoimentos || 'CONTEUDO_DEPOIMENTOS'} - ${contentBySection.contato || 'CONTEUDO_CONTATO'}
+${contentBySection.home || contentBySection.hero || 'Conteúdo da seção inicial será gerado baseado no contexto do negócio'}
+\`\`\`
+
+**SOBRE NÓS:**
+\`\`\`
+${contentBySection.sobre || contentBySection['sobre-nos'] || 'História e credenciais da empresa baseada no contexto fornecido'}
+\`\`\`
+
+**DIFERENCIAIS:**
+\`\`\`
+${contentBySection.diferenciais || contentBySection.beneficios || 'Principais vantagens competitivas baseadas no contexto'}
+\`\`\`
+
+**SERVIÇOS:**
+\`\`\`
+${contentBySection.servicos || contentBySection.solucao || 'Descrição dos serviços oferecidos baseada no contexto'}
+\`\`\`
+
+**DEPOIMENTOS:**
+\`\`\`
+${contentBySection.depoimentos || 'Depoimentos serão gerados baseados no segmento e contexto fornecido'}
+\`\`\`
+
+**CONTATO:**
+\`\`\`
+${contentBySection.contato || 'Seção de contato será gerada com foco em conversão via WhatsApp'}
 \`\`\`
 
 ---
