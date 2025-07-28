@@ -228,83 +228,245 @@ ${content}
       return;
     }
 
-    const siteTypeLabels: Record<string, string> = {
-      'corporativo': 'institucional',
-      'servicos': 'profissional',
-      'curso_online': 'curso online'
+    const getSiteTypeLabel = (siteType: string) => {
+      const labels: Record<string, string> = {
+        'corporativo': 'Site Institucional',
+        'servicos': 'Site Profissional',
+        'curso_online': 'Landing Page de Curso'
+      };
+      return labels[siteType] || siteType;
     };
 
-    const contentSections = (sections as ContentSection[]).reduce((acc: Record<string, string>, section: ContentSection) => {
+    const contentBySection = (sections as ContentSection[]).reduce((acc: Record<string, string>, section: ContentSection) => {
       acc[section.sectionKey] = section.content || '';
       return acc;
     }, {});
 
-    const generatedPrompt = `Crie um site ${siteTypeLabels[(project as Project).siteType] || (project as Project).siteType} completo para ${(project as Project).companyName} usando HTML, CSS e JavaScript.
+    // Extrair variáveis estratégicas
+    const strategicVars = (briefing as any).strategicVariables ? JSON.parse((briefing as any).strategicVariables) : {};
 
-📋 INFORMAÇÕES DA EMPRESA:
-- Nome: ${(project as Project).companyName}
-- Segmento: ${(project as Project).segment}
-- Localização: ${(project as Project).location}
-- WhatsApp: ${(project as Project).whatsapp}
-- Email: ${(project as Project).email || 'Não informado'}
-- Descrição: ${(project as any).businessDescription}
+    const generatedPrompt = `# 🧠 MetaPrompt Universal - Geração de Sites com Input Estruturado
 
-🎯 BRIEFING ESTRATÉGICO:
-- Objetivo: ${(briefing as any)?.siteObjective}
-- Público-alvo: ${(briefing as any)?.targetAudience}
-- Diferenciais: ${(briefing as any)?.differentials}
-- Cores preferidas: ${(briefing as any)?.preferredColors}
-- Estilo visual: ${(briefing as any)?.visualStyle}
-- Funcionalidades: ${(briefing as any)?.features}
-- Referências: ${(briefing as any)?.references}
+Você é um especialista em desenvolvimento web full-stack, UI/UX design, copywriting estratégico e branding digital. Com base no input estruturado fornecido, gere um site institucional completo, funcional, responsivo e otimizado para conversão via WhatsApp.
 
-📄 INSTRUÇÕES DE DESIGN POR SEÇÃO:
-${Object.entries(contentSections).map(([key, content]) => {
-  return generateSectionDesignInstructions(key, content as string, project, briefing);
-}).join('\n\n')}
+**Missão:** Transformar as informações narrativas da empresa em um site profissional de 6 seções que converta visitantes em contatos qualificados.
 
-🎨 DESIGN E ESTRUTURA:
-- Design moderno e profissional
-- Layout responsivo com header fixo
-- Tipografia limpa e legível
-- Cores harmoniosas conforme briefing
+---
 
-🔧 ESPECIFICAÇÕES TÉCNICAS:
-- HTML5 semântico e acessível
-- CSS responsivo (mobile-first)
-- JavaScript vanilla para interações
-- Integração WhatsApp: ${(project as Project).whatsapp}
-- Formulário de contato funcional
-- Otimização SEO básica
-- Performance otimizada
-- Compatibilidade cross-browser
+## 📥 VARIÁVEIS EXTRAÍDAS DO PROJETO
 
-✨ FUNCIONALIDADES OBRIGATÓRIAS:
-- Botão WhatsApp flutuante fixo
-- Botão voltar ao topo
-- Animações suaves no scroll
-- Formulário de contato com validação
-- Menu responsivo com hamburger no mobile
-- Design totalmente responsivo
-- Carregamento rápido e otimizado
+\`\`\`
+NOME_EMPRESA: ${(project as Project).name || (project as Project).companyName}
+LOCALIZACAO: ${(project as Project).location || 'Não informado'}
+SEGMENTO: ${(project as Project).segment || 'Não informado'}
+O_QUE_EU_OFEREÇO: ${strategicVars.o_que_oferece || 'Não informado'}
+PRINCIPAIS_SERVICOS: ${strategicVars.o_que_oferece || (project as any).businessDescription || 'Não informado'}
+ANOS_EXPERIENCIA: ${strategicVars.anos_experiencia || 'Não informado'}
+PROVAS_SOCIAIS: ${strategicVars.prova_social || 'Não informado'}
+MODELO_DE_ENTREGA: ${strategicVars.modelo_entrega || 'Não informado'}
+DIFERENCIAL_COMPETITIVO: ${strategicVars.diferencial_competitivo || 'Não informado'}
+VALORES: ${strategicVars.valores_inegociaveis || 'Não informado'}
+MISSAO: ${strategicVars.filosofia_central || 'Não informado'}
+PERFIS_DE_CLIENTES: ${strategicVars.publico_alvo || 'Não informado'}
+DORES_DO_CLIENTE: ${strategicVars.desafios_publico || 'Não informado'}
+OBJETIVOS_DO_CLIENTE: ${strategicVars.aspiracoes_publico || 'Não informado'}
+TOM_COMUNICACAO: ${strategicVars.tom_voz || 'Profissional'}
+TOM_DE_VOZ: ${strategicVars.tom_voz || 'Profissional'}
+OBJETIVO_DA_MARCA: ${strategicVars.objetivo_estrategico || 'Não informado'}
+CRENÇA_CENTRAL: ${strategicVars.filosofia_central || 'Não informado'}
+DESCRICAO_NEGOCIO: ${(project as any).businessDescription || 'Não informado'}
+DEPOIMENTOS: ${contentBySection.depoimentos || 'Depoimentos em desenvolvimento'}
+CONTEXTO_DE_MERCADO: ${strategicVars.contexto_mercado || 'Não informado'}
+PROMESSA_FINAL: ${strategicVars.promessa_final || 'Não informado'}
+WHATSAPP: ${(project as Project).whatsapp || 'Não informado'}
+EMAIL: ${(project as Project).email || 'Não informado'}
+OBJETIVO_SITE: ${(project as any).siteObjectives || (briefing as any)?.siteObjectives || 'Gerar leads e conversões'}
+COR_PRIMARIA: #2563eb
+COR_SECUNDARIA: #7c3aed
+\`\`\`
 
-📱 RESPONSIVIDADE:
-- Design mobile-first
-- Breakpoints: 768px (tablet), 1024px (desktop)
-- Imagens responsivas e otimizadas
-- Menu colapsável em dispositivos móveis
-- Touch-friendly em dispositivos móveis
+---
 
-🚀 INSTRUÇÕES ESPECÍFICAS:
-- Crie um site completo, profissional e funcional
-- Use as cores especificadas no briefing estratégico
-- Implemente todas as seções com o conteúdo fornecido
-- Garanta que o site seja totalmente responsivo
-- Adicione meta tags para SEO básico
-- Use fontes modernas e profissionais (Inter, Roboto ou similar)
-- O resultado deve ser um site pronto para produção
+## 🏗️ ESTRUTURA DO SITE (6 Seções Estratégicas)
 
-Gere o código HTML, CSS e JavaScript completo e funcional.`;
+### 🔥 1. HERO SECTION - "Primeira Impressão Decisiva"
+
+**📐 Layout:** Header fixo + hero fullscreen (60% texto / 40% visual)  
+**🎨 UI Design:** {{COR_PRIMARIA}} para CTAs, {{COR_SECUNDARIA}} para acentos, tipografia moderna  
+**👤 UX Design:** Captura imediata de atenção, proposta de valor clara, CTA evidente  
+
+**📝 Conteúdo Gerado:**
+${contentBySection.home || 'Conteúdo da seção home não disponível'}
+
+---
+
+### 🏢 2. SOBRE NÓS - "Credibilidade e Propósito"
+
+**📐 Layout:** Grid 50/50 (imagem institucional + texto estruturado)  
+**🎨 UI Design:** Ícones para missão/valores, hierarquia visual clara, tom {{TOM_COMUNICACAO}}  
+**👤 UX Design:** Construção de confiança, storytelling progressivo, elementos de prova  
+
+**📝 Conteúdo Gerado:**
+${contentBySection.sobre || 'Conteúdo da seção sobre não disponível'}
+
+---
+
+### ⚡ 3. NOSSOS DIFERENCIAIS - "Por Que Nos Escolher"
+
+**📐 Layout:** Grid 2x2 ou 3x1 com cards destacados  
+**🎨 UI Design:** Cards com hover, ícones representativos, {{COR_PRIMARIA}} nos destaques  
+**👤 UX Design:** Escaneabilidade rápida, comparação implícita com concorrentes  
+
+**📝 Conteúdo Gerado:**
+${contentBySection.diferenciais || 'Conteúdo da seção diferenciais não disponível'}
+
+---
+
+### 🛠️ 4. NOSSOS SERVIÇOS - "Como Te Ajudamos"
+
+**📐 Layout:** Grid responsivo (1-2-3 colunas conforme dispositivo)  
+**🎨 UI Design:** Cards uniformes, ícones específicos, hierarquia de informação  
+**👤 UX Design:** Clareza sobre ofertas, foco em benefícios, facilidade de compreensão  
+
+**📝 Conteúdo Gerado:**
+${contentBySection.servicos || 'Conteúdo da seção serviços não disponível'}
+
+---
+
+### 💬 5. DEPOIMENTOS - "Prova Social Autêntica"
+
+**📐 Layout:** Carousel ou grid 2x1 com testimonials destacados  
+**🎨 UI Design:** Cards com aspas, elementos de credibilidade, tom {{TOM_DE_VOZ}}  
+**👤 UX Design:** Validação social, autenticidade, resultados específicos  
+
+**📝 Conteúdo Gerado:**
+${contentBySection.depoimentos || 'Conteúdo da seção depoimentos não disponível'}
+
+---
+
+### 📞 6. CONTATO - "Facilitação para Ação"
+
+**📐 Layout:** Split 60/40 (CTA principal + informações de contato)  
+**🎨 UI Design:** {{COR_PRIMARIA}} dominante, WhatsApp em evidência, urgência visual  
+**👤 UX Design:** Múltiplas formas de contato, redução de fricção, expectativa clara  
+
+**📝 Conteúdo Gerado:**
+${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
+
+---
+
+## 🎨 ESPECIFICAÇÕES VISUAIS E TÉCNICAS
+
+### **Design System:**
+\`\`\`css
+:root {
+    --primary-color: #2563eb;
+    --secondary-color: #7c3aed;
+    --text-primary: #212529;
+    --text-secondary: #6C757D;
+    --background: #FFFFFF;
+    --background-light: #F8F9FA;
+}
+\`\`\`
+
+### **Tipografia Responsiva:**
+- **Tom ${strategicVars.tom_voz || 'Profissional'}**: Refletir no peso das fontes e espaçamento
+- Headlines: 32-48px desktop, 24-32px mobile
+- Corpo: 16-18px desktop, 14-16px mobile
+
+### **Responsividade:**
+- **Mobile**: 320-767px (1 coluna, menu hambúrguer)
+- **Tablet**: 768-1023px (2 colunas adaptáveis)  
+- **Desktop**: 1024px+ (layout completo)
+
+---
+
+## 🔧 IMPLEMENTAÇÃO TÉCNICA OBRIGATÓRIA
+
+### **HTML5 Estrutural:**
+\`\`\`html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${(project as Project).name} - ${(project as Project).segment} em ${(project as Project).location}</title>
+    <meta name="description" content="${strategicVars.o_que_oferece || (project as any).businessDescription} • ${strategicVars.diferencial_competitivo}">
+    <meta name="keywords" content="${(project as Project).segment}, ${(project as Project).location}, ${strategicVars.o_que_oferece}">
+</head>
+\`\`\`
+
+### **JavaScript Funcionalidades:**
+\`\`\`javascript
+// WhatsApp Integration
+const whatsappNumber = "${(project as Project).whatsapp}";
+const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gostaria de saber mais sobre ${strategicVars.o_que_oferece || 'seus serviços'}";
+
+// Menu Responsivo + Scroll Suave + Animações
+// Formulário com Validação
+// Botão Voltar ao Topo
+\`\`\`
+
+---
+
+## ✨ FUNCIONALIDADES OBRIGATÓRIAS
+
+### **Navegação & UX:**
+- [x] Header fixo com logo ${(project as Project).name}
+- [x] Menu responsivo (hambúrguer mobile)
+- [x] Scroll suave entre seções com offset
+- [x] Botão "voltar ao topo" após 500px scroll
+
+### **WhatsApp Integration:**
+- [x] Botão flutuante fixo com ${(project as Project).whatsapp}
+- [x] Mensagem pré-configurada específica da empresa
+- [x] Links em todos os CTAs principais
+- [x] Formatação correta do número brasileiro
+
+### **Formulário de Contato:**
+- [x] Campos: Nome, Email, Telefone, Mensagem
+- [x] Validação HTML5 + JavaScript
+- [x] Feedback visual de envio
+- [x] Redirecionamento para WhatsApp após envio
+
+### **Performance & SEO:**
+- [x] Carregamento < 3 segundos
+- [x] Imagens otimizadas (WebP quando possível)
+- [x] CSS e JS minificados
+- [x] Meta tags completas baseadas nas variáveis
+
+---
+
+## 🎯 INSTRUÇÕES FINAIS DE COMPILAÇÃO
+
+**Execute o seguinte processo:**
+
+1. **ANÁLISE**: Todas as variáveis foram extraídas e organizadas acima
+2. **ESTRUTURAÇÃO**: Conteúdo organizado nas 6 seções definidas  
+3. **CONTEXTUALIZAÇÃO**: Aplique tom ${strategicVars.tom_voz || 'profissional'} consistentemente
+4. **OTIMIZAÇÃO**: Foque em ${(project as any).siteObjectives || 'gerar leads e conversões'} como meta principal
+5. **IMPLEMENTAÇÃO**: Gere código HTML + CSS + JS completo e funcional
+
+**Critérios de Qualidade:**
+- ✅ Todas as variáveis processadas e utilizadas estrategicamente
+- ✅ Design responsivo com cores primária (#2563eb) e secundária (#7c3aed)
+- ✅ Tom ${strategicVars.tom_voz || 'profissional'} refletido no copy e design
+- ✅ Foco total em conversão via ${(project as Project).whatsapp}
+- ✅ ${(project as any).siteObjectives || 'Objetivo do site'} como norte de todas as decisões
+- ✅ Site pronto para produção sem ajustes necessários
+
+**GERE AGORA O CÓDIGO COMPLETO (HTML + CSS + JavaScript) BASEADO NO INPUT FORNECIDO.**
+
+---
+
+**📊 Estatísticas do Projeto:**
+- **Total de caracteres:** ${String(generatedPrompt).length}
+- **Seções completadas:** ${Object.keys(contentBySection).length}/6
+- **Tipo de site:** ${getSiteTypeLabel((project as Project).siteType)}
+- **Status:** Pronto para desenvolvimento
+- **Gerado em:** ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+
+**🤖 Desenvolvido por:** Criador de Sites IA - Sistema de Prompts Estruturados`;
 
     setPromptContent(generatedPrompt);
     setCharacterCount(generatedPrompt.length);
