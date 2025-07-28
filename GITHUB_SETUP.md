@@ -19,8 +19,8 @@
 Depois de criar o repositório no GitHub, execute estes comandos:
 
 ```bash
-# 1. Adicionar origin remote (substitua SEU_USUARIO pelo seu username do GitHub)
-git remote add origin https://github.com/SEU_USUARIO/criador-sites-ia.git
+# 1. Adicionar origin remote para seu repositório
+git remote add origin https://github.com/Agensy/criadordesites.git
 
 # 2. Verificar se tudo está staged
 git add .
