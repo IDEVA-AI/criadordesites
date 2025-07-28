@@ -253,55 +253,38 @@ Você é um especialista em desenvolvimento web full-stack, UI/UX design, copywr
 
 ---
 
-## 📥 VARIÁVEIS EXTRAÍDAS DO PROJETO
+## 📥 PROCESSAMENTO DO INPUT
+
+**Analise o texto de entrada e extraia automaticamente as seguintes informações:**
 
 \`\`\`
 NOME_EMPRESA: ${(project as Project).name || (project as Project).companyName}
-NOME_CLIENTE: ${(project as Project).clientName || (project as Project).companyName}
 LOCALIZACAO: ${(project as Project).location || 'Não informado'}
 SEGMENTO: ${(project as Project).segment || 'Não informado'}
-TIPO_SITE: ${getSiteTypeLabel((project as Project).siteType)}
-
-// === DADOS DO PROJETO ===
-RESUMO_NEGOCIO: ${(project as any).businessSummary || 'Não informado'}
-PROPOSTA_NEGOCIO: ${(project as any).businessProposal || 'Não informado'}
-DESCRICAO_NEGOCIO: ${(project as any).businessDescription || 'Não informado'}
-OBJETIVOS_SITE: ${(project as any).siteObjectives || 'Não informado'}
-
-// === BRIEFING ESTRATÉGICO ===
-OBJETIVO_BRIEFING: ${(briefing as any)?.siteObjective || 'Não informado'}
-PUBLICO_ALVO_BRIEFING: ${(briefing as any)?.targetAudience || 'Não informado'}
-DIFERENCIAIS_BRIEFING: ${(briefing as any)?.differentials || 'Não informado'}
-CORES_PREFERIDAS: ${(briefing as any)?.preferredColors || 'Não informado'}
-ESTILO_VISUAL: ${(briefing as any)?.visualStyle || 'Não informado'}
-FUNCIONALIDADES: ${(briefing as any)?.features || 'Não informado'}
-REFERENCIAS: ${(briefing as any)?.references || 'Não informado'}
-
-// === VARIÁVEIS ESTRATÉGICAS (IA) ===
-O_QUE_EU_OFEREÇO: ${strategicVars.o_que_oferece || 'Não informado'}
-SETOR_ATUACAO: ${strategicVars.setor_atuacao || (project as Project).segment || 'Não informado'}
-DIFERENCIAL_COMPETITIVO: ${strategicVars.diferencial_competitivo || 'Não informado'}
-PUBLICO_ALVO: ${strategicVars.publico_alvo || 'Não informado'}
-DESAFIOS_PUBLICO: ${strategicVars.desafios_publico || 'Não informado'}
-ASPIRACOES_PUBLICO: ${strategicVars.aspiracoes_publico || 'Não informado'}
-TOM_VOZ: ${strategicVars.tom_voz || 'Profissional'}
-OBJETIVO_ESTRATEGICO: ${strategicVars.objetivo_estrategico || 'Não informado'}
-FILOSOFIA_CENTRAL: ${strategicVars.filosofia_central || 'Não informado'}
-MODELO_ENTREGA: ${strategicVars.modelo_entrega || 'Não informado'}
-PROVA_SOCIAL: ${strategicVars.prova_social || 'Não informado'}
-VALORES_INEGOCIAVEIS: ${strategicVars.valores_inegociaveis || 'Não informado'}
-CONTEXTO_MERCADO: ${strategicVars.contexto_mercado || 'Não informado'}
-PROMESSA_FINAL: ${strategicVars.promessa_final || 'Não informado'}
-
-// === CONTATO ===
-WHATSAPP: ${(project as Project).whatsapp || 'Não informado'}
-EMAIL: ${(project as Project).email || 'Não informado'}
-
-// === DESIGN ===
-COR_PRIMARIA: ${(briefing as any)?.primaryColor || '#2563eb'}
-COR_SECUNDARIA: ${(briefing as any)?.secondaryColor || '#7c3aed'}
+O_QUE_EU_OFEREÇO: ${strategicVars.o_que_oferece || (project as any).businessDescription || 'Não informado'}
+PRINCIPAIS_SERVICOS: ${strategicVars.o_que_oferece || (project as any).businessSummary || 'Não informado'}
+ANOS_EXPERIENCIA: ${strategicVars.anos_experiencia || 'Não informado'}
+PROVAS_SOCIAIS: ${strategicVars.prova_social || 'Não informado'}
+MODELO_DE_ENTREGA: ${strategicVars.modelo_entrega || 'Não informado'}
+DIFERENCIAL_COMPETITIVO: ${strategicVars.diferencial_competitivo || (briefing as any)?.differentials || 'Não informado'}
+VALORES: ${strategicVars.valores_inegociaveis || 'Não informado'}
+MISSAO: ${strategicVars.filosofia_central || 'Não informado'}
+PERFIS_DE_CLIENTES: ${strategicVars.publico_alvo || (briefing as any)?.targetAudience || 'Não informado'}
+DORES_DO_CLIENTE: ${strategicVars.desafios_publico || 'Não informado'}
+OBJETIVOS_DO_CLIENTE: ${strategicVars.aspiracoes_publico || 'Não informado'}
 TOM_COMUNICACAO: ${strategicVars.tom_voz || 'Profissional'}
 TOM_DE_VOZ: ${strategicVars.tom_voz || 'Profissional'}
+OBJETIVO_DA_MARCA: ${strategicVars.objetivo_estrategico || 'Não informado'}
+CRENÇA_CENTRAL: ${strategicVars.filosofia_central || 'Não informado'}
+DESCRICAO_NEGOCIO: ${(project as any).businessDescription || 'Não informado'}
+DEPOIMENTOS: ${contentBySection.depoimentos || 'Depoimentos ainda não disponíveis'}
+CONTEXTO_DE_MERCADO: ${strategicVars.contexto_mercado || 'Não informado'}
+PROMESSA_FINAL: ${strategicVars.promessa_final || 'Não informado'}
+WHATSAPP: ${(project as Project).whatsapp || 'Não informado'}
+EMAIL: ${(project as Project).email || 'Não informado'}
+OBJETIVO_SITE: ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Gerar leads e conversões'}
+COR_PRIMARIA: ${(briefing as any)?.primaryColor || '#2563eb'}
+COR_SECUNDARIA: ${(briefing as any)?.secondaryColor || '#7c3aed'}
 \`\`\`
 
 ---
@@ -314,7 +297,15 @@ TOM_DE_VOZ: ${strategicVars.tom_voz || 'Profissional'}
 **🎨 UI Design:** {{COR_PRIMARIA}} para CTAs, {{COR_SECUNDARIA}} para acentos, tipografia moderna  
 **👤 UX Design:** Captura imediata de atenção, proposta de valor clara, CTA evidente  
 
-**📝 Conteúdo Gerado:**
+**✍️ Estrutura de Copy:**
+\`\`\`html
+<h1>{{NOME_EMPRESA}} - [BENEFÍCIO EXTRAÍDO DE {{O_QUE_EU_OFEREÇO}}]</h1>
+<h2>{{PRINCIPAIS_SERVICOS}} em {{LOCALIZACAO}} • {{ANOS_EXPERIENCIA}} de experiência</h2>
+<p>{{DIFERENCIAL_COMPETITIVO}} • {{PROMESSA_FINAL}}</p>
+<CTA>Fale Conosco pelo WhatsApp</CTA>
+\`\`\`
+
+**📝 Conteúdo Compilado:**
 ${contentBySection.home || contentBySection.hero || 'Conteúdo da seção home não disponível'}
 
 ---
@@ -325,7 +316,17 @@ ${contentBySection.home || contentBySection.hero || 'Conteúdo da seção home n
 **🎨 UI Design:** Ícones para missão/valores, hierarquia visual clara, tom {{TOM_COMUNICACAO}}  
 **👤 UX Design:** Construção de confiança, storytelling progressivo, elementos de prova  
 
-**📝 Conteúdo Gerado:**
+**✍️ Estrutura de Copy:**
+\`\`\`html
+<h2>Sobre a {{NOME_EMPRESA}}</h2>
+<p>A {{NOME_EMPRESA}} atua há {{ANOS_EXPERIENCIA}} no setor de {{SEGMENTO}}, 
+dedicada a {{MISSAO}}.</p>
+<p>{{CRENÇA_CENTRAL}}, e por isso {{DESCRICAO_NEGOCIO}}.</p>
+<p>Nossos valores: {{VALORES}}</p>
+<p>Já impactamos: {{PROVAS_SOCIAIS}}</p>
+\`\`\`
+
+**📝 Focos Estratégicos:**
 ${contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['sobre-mim'] || 'Conteúdo da seção sobre não disponível'}
 
 ---
@@ -336,7 +337,24 @@ ${contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['s
 **🎨 UI Design:** Cards com hover, ícones representativos, {{COR_PRIMARIA}} nos destaques  
 **👤 UX Design:** Escaneabilidade rápida, comparação implícita com concorrentes  
 
-**📝 Conteúdo Gerado:**
+**✍️ Estrutura de Copy:**
+\`\`\`html
+<h2>O Que Nos Torna Únicos</h2>
+<div class="diferencial">
+    <h3>{{DIFERENCIAL_COMPETITIVO}}</h3>
+    <p>Como isso beneficia {{PERFIS_DE_CLIENTES}}</p>
+</div>
+<div class="diferencial">
+    <h3>{{ANOS_EXPERIENCIA}} Anos de Experiência</h3>
+    <p>Expertise comprovada em {{SEGMENTO}}</p>
+</div>
+<div class="diferencial">
+    <h3>{{MODELO_DE_ENTREGA}}</h3>
+    <p>Metodologia que garante {{PROMESSA_FINAL}}</p>
+</div>
+\`\`\`
+
+**📝 Elementos Chave:**
 ${contentBySection.diferenciais || contentBySection.beneficios || 'Conteúdo da seção diferenciais não disponível'}
 
 ---
@@ -347,7 +365,20 @@ ${contentBySection.diferenciais || contentBySection.beneficios || 'Conteúdo da 
 **🎨 UI Design:** Cards uniformes, ícones específicos, hierarquia de informação  
 **👤 UX Design:** Clareza sobre ofertas, foco em benefícios, facilidade de compreensão  
 
-**📝 Conteúdo Gerado:**
+**✍️ Estrutura de Copy:**
+\`\`\`html
+<h2>{{PRINCIPAIS_SERVICOS}}</h2>
+<p>Desenvolvidos especificamente para {{PERFIS_DE_CLIENTES}} que enfrentam {{DORES_DO_CLIENTE}} 
+e desejam {{OBJETIVOS_DO_CLIENTE}}.</p>
+
+<div class="servico">
+    <h3>[SERVIÇO PRINCIPAL EXTRAÍDO DE {{O_QUE_EU_OFEREÇO}}]</h3>
+    <p>{{MODELO_DE_ENTREGA}} focado em resolver {{DORES_DO_CLIENTE}}</p>
+    <p>Resultado: {{OBJETIVOS_DO_CLIENTE}}</p>
+</div>
+\`\`\`
+
+**📝 Abordagem Estratégica:**
 ${contentBySection.servicos || contentBySection.solucao || contentBySection.conteudo || contentBySection.oferta || 'Conteúdo da seção serviços não disponível'}
 
 ---
@@ -358,7 +389,18 @@ ${contentBySection.servicos || contentBySection.solucao || contentBySection.cont
 **🎨 UI Design:** Cards com aspas, elementos de credibilidade, tom {{TOM_DE_VOZ}}  
 **👤 UX Design:** Validação social, autenticidade, resultados específicos  
 
-**📝 Conteúdo Gerado:**
+**✍️ Estrutura de Copy:**
+\`\`\`html
+<h2>O Que Nossos Clientes Dizem</h2>
+<div class="depoimento">
+    <p>"{{DEPOIMENTOS}}"</p>
+    <span>- Cliente {{SEGMENTO}}</span>
+</div>
+<p>Empresas como essas confiaram na {{NOME_EMPRESA}} para {{PRINCIPAIS_SERVICOS}} 
+e alcançaram {{OBJETIVOS_DO_CLIENTE}}.</p>
+\`\`\`
+
+**📝 Elementos de Credibilidade:**
 ${contentBySection.depoimentos || 'Conteúdo da seção depoimentos não disponível'}
 
 ---
@@ -369,15 +411,90 @@ ${contentBySection.depoimentos || 'Conteúdo da seção depoimentos não dispon�
 **🎨 UI Design:** {{COR_PRIMARIA}} dominante, WhatsApp em evidência, urgência visual  
 **👤 UX Design:** Múltiplas formas de contato, redução de fricção, expectativa clara  
 
-**📝 Conteúdo Gerado:**
+**✍️ Estrutura de Copy:**
+\`\`\`html
+<h2>Pronto para {{OBJETIVOS_DO_CLIENTE}}?</h2>
+<p>{{PROMESSA_FINAL}} está a um clique de distância.</p>
+<p>{{CONTEXTO_DE_MERCADO}}, e a {{NOME_EMPRESA}} está pronta para ajudar.</p>
+
+<div class="contato">
+    <h3>Fale Conosco Agora:</h3>
+    <p>📱 WhatsApp: {{WHATSAPP}}</p>
+    <p>📧 Email: {{EMAIL}}</p>
+    <p>📍 {{LOCALIZACAO}}</p>
+    <p><strong>Resposta garantida em até 2 horas!</strong></p>
+</div>
+\`\`\`
+
+**📝 Urgência Estratégica:**
 ${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
 
 ---
 
-## 📋 SEÇÕES ADICIONAIS GERADAS
+## 🎨 ESPECIFICAÇÕES VISUAIS E TÉCNICAS
 
-${Object.entries(contentBySection).filter(([key]) => !['home', 'hero', 'sobre', 'sobre-nos', 'sobre-mim', 'diferenciais', 'beneficios', 'servicos', 'solucao', 'conteudo', 'oferta', 'depoimentos', 'contato'].includes(key)).map(([key, content]) => `### 📄 ${key.toUpperCase().replace(/-/g, ' ')}
-**Conteúdo:** ${content || 'Não disponível'}`).join('\n\n') || '(Nenhuma seção adicional gerada)'}
+### **Design System:**
+\`\`\`css
+:root {
+    --primary-color: {{COR_PRIMARIA}};
+    --secondary-color: {{COR_SECUNDARIA}};
+    --text-primary: #212529;
+    --text-secondary: #6C757D;
+    --background: #FFFFFF;
+    --background-light: #F8F9FA;
+}
+\`\`\`
+
+### **Tipografia Responsiva:**
+- **Tom {{TOM_COMUNICACAO}}**: Refletir no peso das fontes e espaçamento
+- **{{TOM_DE_VOZ}}**: Influenciar choice de words nos CTAs
+- Headlines: 32-48px desktop, 24-32px mobile
+- Corpo: 16-18px desktop, 14-16px mobile
+
+### **Responsividade:**
+- **Mobile**: 320-767px (1 coluna, menu hambúrguer)
+- **Tablet**: 768-1023px (2 colunas adaptáveis)  
+- **Desktop**: 1024px+ (layout completo)
+
+---
+
+## 🔧 IMPLEMENTAÇÃO TÉCNICA OBRIGATÓRIA
+
+### **HTML5 Estrutural:**
+\`\`\`html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{NOME_EMPRESA}} - {{SEGMENTO}} em {{LOCALIZACAO}}</title>
+    <meta name="description" content="{{O_QUE_EU_OFEREÇO}} • {{DIFERENCIAL_COMPETITIVO}}">
+    <meta name="keywords" content="{{SEGMENTO}}, {{LOCALIZACAO}}, {{PRINCIPAIS_SERVICOS}}">
+</head>
+\`\`\`
+
+### **JavaScript Funcionalidades:**
+\`\`\`javascript
+// WhatsApp Integration
+const whatsappNumber = "{{WHATSAPP}}";
+const whatsappMessage = \`Olá! Vi o site da {{NOME_EMPRESA}} e gostaria de saber mais sobre {{PRINCIPAIS_SERVICOS}}\`;
+
+// Menu Responsivo + Scroll Suave + Animações
+// Formulário com Validação
+// Botão Voltar ao Topo
+\`\`\`
+
+### **CSS Grid System:**
+\`\`\`css
+/* Mobile-first Approach */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+.grid { display: grid; gap: 2rem; }
+.grid-2 { grid-template-columns: 1fr; }
+
+@media (min-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+\`\`\`
 
 ---
 
@@ -444,7 +561,7 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
 - [x] Botão "voltar ao topo" após 500px scroll
 
 ### **WhatsApp Integration:**
-- [x] Botão flutuante fixo com ${(project as Project).whatsapp}
+- [x] Botão flutuante fixo com {{WHATSAPP}}
 - [x] Mensagem pré-configurada específica da empresa
 - [x] Links em todos os CTAs principais
 - [x] Formatação correta do número brasileiro
@@ -467,32 +584,21 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
 
 **Execute o seguinte processo:**
 
-1. **ANÁLISE**: Todas as variáveis foram extraídas e organizadas acima
-2. **ESTRUTURAÇÃO**: Conteúdo organizado nas 6 seções definidas  
-3. **CONTEXTUALIZAÇÃO**: Aplique tom ${strategicVars.tom_voz || 'profissional'} consistentemente
-4. **OTIMIZAÇÃO**: Foque em ${(project as any).siteObjectives || 'gerar leads e conversões'} como meta principal
+1. **ANÁLISE**: Extraia todas as variáveis do input fornecido
+2. **ESTRUTURAÇÃO**: Organize o conteúdo nas 6 seções definidas  
+3. **CONTEXTUALIZAÇÃO**: Aplique {{TOM_COMUNICACAO}} e {{TOM_DE_VOZ}} consistentemente
+4. **OTIMIZAÇÃO**: Foque em {{OBJETIVO_SITE}} como meta principal
 5. **IMPLEMENTAÇÃO**: Gere código HTML + CSS + JS completo e funcional
 
 **Critérios de Qualidade:**
 - ✅ Todas as variáveis processadas e utilizadas estrategicamente
-- ✅ Design responsivo com cores primária (#2563eb) e secundária (#7c3aed)
-- ✅ Tom ${strategicVars.tom_voz || 'profissional'} refletido no copy e design
-- ✅ Foco total em conversão via ${(project as Project).whatsapp}
-- ✅ ${(project as any).siteObjectives || 'Objetivo do site'} como norte de todas as decisões
+- ✅ Design responsivo com {{COR_PRIMARIA}} e {{COR_SECUNDARIA}}
+- ✅ Tom {{TOM_COMUNICACAO}} refletido no copy e design
+- ✅ Foco total em conversão via {{WHATSAPP}}
+- ✅ {{OBJETIVO_SITE}} como norte de todas as decisões
 - ✅ Site pronto para produção sem ajustes necessários
 
-**GERE AGORA O CÓDIGO COMPLETO (HTML + CSS + JavaScript) BASEADO NO INPUT FORNECIDO.**
-
----
-
-**📊 Estatísticas do Projeto:**
-- **Total de caracteres:** A ser calculado após geração
-- **Seções completadas:** ${Object.keys(contentBySection).length}/6
-- **Tipo de site:** ${getSiteTypeLabel((project as Project).siteType)}
-- **Status:** Pronto para desenvolvimento
-- **Gerado em:** ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
-
-**🤖 Desenvolvido por:** Criador de Sites IA - Sistema de Prompts Estruturados`;
+**GERE AGORA O CÓDIGO COMPLETO (HTML + CSS + JavaScript) BASEADO NO INPUT FORNECIDO.**`;
 
     setPromptContent(generatedPrompt);
     setCharacterCount(generatedPrompt.length);
