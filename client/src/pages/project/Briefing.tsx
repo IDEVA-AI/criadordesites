@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { FileText, Zap, ArrowRight, Save } from "lucide-react";
 import type { Project, Briefing } from "@/types/project";
 
@@ -626,17 +627,35 @@ export default function BriefingPage() {
                       <span className="text-gray-500 font-normal ml-1">- Cor principal da marca</span>
                     </Label>
                     <div className="flex items-center space-x-3">
-                      <div 
-                        className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
-                        style={{ backgroundColor: primaryColor }}
-                        onClick={() => {
-                          const input = document.createElement('input');
-                          input.type = 'color';
-                          input.value = primaryColor;
-                          input.onchange = (e) => handleColorChange('primary', (e.target as HTMLInputElement).value);
-                          input.click();
-                        }}
-                      />
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <div 
+                            className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                            style={{ backgroundColor: primaryColor }}
+                          />
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64 p-4" align="start">
+                          <div className="space-y-3">
+                            <Label className="text-sm font-medium">Escolha uma cor</Label>
+                            <input
+                              type="color"
+                              value={primaryColor}
+                              onChange={(e) => handleColorChange('primary', e.target.value)}
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer"
+                            />
+                            <div className="grid grid-cols-6 gap-2">
+                              {['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
+                                <div
+                                  key={color}
+                                  className="w-8 h-8 rounded border border-gray-300 cursor-pointer hover:scale-110 transition-transform"
+                                  style={{ backgroundColor: color }}
+                                  onClick={() => handleColorChange('primary', color)}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                       <div className="flex-1">
                         <Input
                           type="text"
@@ -656,17 +675,35 @@ export default function BriefingPage() {
                       <span className="text-gray-500 font-normal ml-1">- Cor de apoio</span>
                     </Label>
                     <div className="flex items-center space-x-3">
-                      <div 
-                        className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
-                        style={{ backgroundColor: secondaryColor }}
-                        onClick={() => {
-                          const input = document.createElement('input');
-                          input.type = 'color';
-                          input.value = secondaryColor;
-                          input.onchange = (e) => handleColorChange('secondary', (e.target as HTMLInputElement).value);
-                          input.click();
-                        }}
-                      />
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <div 
+                            className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                            style={{ backgroundColor: secondaryColor }}
+                          />
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64 p-4" align="start">
+                          <div className="space-y-3">
+                            <Label className="text-sm font-medium">Escolha uma cor</Label>
+                            <input
+                              type="color"
+                              value={secondaryColor}
+                              onChange={(e) => handleColorChange('secondary', e.target.value)}
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer"
+                            />
+                            <div className="grid grid-cols-6 gap-2">
+                              {['#10B981', '#3B82F6', '#EF4444', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
+                                <div
+                                  key={color}
+                                  className="w-8 h-8 rounded border border-gray-300 cursor-pointer hover:scale-110 transition-transform"
+                                  style={{ backgroundColor: color }}
+                                  onClick={() => handleColorChange('secondary', color)}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                       <div className="flex-1">
                         <Input
                           type="text"
