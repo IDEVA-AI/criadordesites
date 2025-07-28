@@ -358,16 +358,38 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
     }
 
     try {
+      // Save the prompt
       await savePrompt.mutateAsync(promptContent);
+      
+      // Update project to completed status
+      await apiRequest(`/api/projects/${projectId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: 'concluido',
+          currentStep: 4,
+          completedAt: new Date().toISOString()
+        })
+      });
+
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      
       toast({
         title: "Projeto finalizado!",
         description: "Seu projeto foi concluído com sucesso!",
       });
+      
       setTimeout(() => {
         setLocation('/');
       }, 2000);
     } catch (error) {
       console.error("Error finalizing project:", error);
+      toast({
+        title: "Erro",
+        description: "Não foi possível finalizar o projeto.",
+        variant: "destructive",
+      });
     }
   };
 
