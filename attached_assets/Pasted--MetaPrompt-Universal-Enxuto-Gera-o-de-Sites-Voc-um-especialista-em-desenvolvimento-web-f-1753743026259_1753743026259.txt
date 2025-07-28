@@ -1,0 +1,126 @@
+# 🧠 MetaPrompt Universal Enxuto - Geração de Sites
+
+Você é um especialista em desenvolvimento web full-stack. Gere um site institucional completo, funcional e responsivo baseado nas variáveis fornecidas.
+
+**Objetivo:** Site profissional de 6 seções otimizado para conversão via WhatsApp.
+
+---
+
+## 📥 VARIÁVEIS DE ENTRADA
+
+### **CONTEXTO COMPLETO DO NEGÓCIO:**
+```
+"Somos a {{NOME_EMPRESA}}, localizada em {{LOCALIZACAO}}, atuando no setor de {{SEGMENTO}}. O nosso negócio é {{DESCRICAO_NEGOCIO}}, com foco em {{FOCO_PRINCIPAL}}.
+Temos {{EXPERIENCIA}} de experiência e já impactamos {{RESULTADOS_ALCANCADOS}} com soluções baseadas em {{METODOLOGIA_TRABALHO}}.
+Nosso diferencial é {{DIFERENCIAIS}}, integrando nossos valores: {{VALORES}} e uma missão clara: {{MISSAO}}.
+Nosso público-alvo são {{PUBLICO_ALVO}}, que enfrentam {{DORES_PUBLICO}} e desejam {{DESEJOS_PUBLICO}}.
+Comunicamos de forma {{TOM_COMUNICACAO}}, alinhada ao nosso tom de voz: {{TOM_DE_VOZ}}, e nosso objetivo como marca é {{OBJETIVO_MARCA}}.
+Acreditamos que {{CRENCAS}} e por isso, nossas entregas são pautadas em {{PROPOSTA_VALOR}}.
+Contamos com depoimentos como: {{DEPOIMENTOS}}, que reforçam nossa entrega.
+Em um mercado {{CONTEXTO_MERCADO}}, garantimos: {{PROMESSA_MARCA}}.
+Para saber mais, fale conosco:
+WhatsApp: {{WHATSAPP}} | Email: {{EMAIL}}
+O site foi criado com o objetivo de {{OBJETIVO_SITE}}, utilizando as cores {{COR_PRIMARIA}} e {{COR_SECUNDARIA}} como base visual."
+```
+
+---
+
+## 🏗️ ESTRUTURA DO SITE (6 SEÇÕES)
+
+### 1. **HERO SECTION**
+- Header fixo + hero fullscreen 
+- Headline impactante baseada em {{DESCRICAO_NEGOCIO}}
+- CTA WhatsApp principal com {{COR_PRIMARIA}}
+
+### 2. **SOBRE NÓS**
+- Grid 50/50 (imagem + texto)
+- História baseada em {{EXPERIENCIA}} 
+- Credenciais e conquistas
+
+### 3. **DIFERENCIAIS** 
+- Grid responsivo de cards
+- 3-4 pontos principais de {{DIFERENCIAIS}}
+- Ícones + hover effects
+
+### 4. **SERVIÇOS**
+- Cards uniformes dos principais serviços
+- Focado em benefícios para {{PUBLICO_ALVO}}
+- CTA secundário por serviço
+
+### 5. **DEPOIMENTOS**
+- Carousel ou grid 2x1
+- Gerar baseado em {{SEGMENTO}} se não fornecido
+- Credibilidade social
+
+### 6. **CONTATO**
+- Split 60/40 (CTA + informações)
+- {{WHATSAPP}} em evidência
+- Múltiplas formas de contato
+
+---
+
+## 🎨 ESPECIFICAÇÕES VISUAIS
+
+```css
+:root {
+    --primary: {{COR_PRIMARIA}};
+    --secondary: {{COR_SECUNDARIA}};
+    --text: #212529;
+    --text-light: #6C757D;
+    --bg: #FFFFFF;
+    --bg-light: #F8F9FA;
+}
+```
+
+**Tipografia:** Ajustar baseado em {{TOM_COMUNICACAO}}
+**Responsivo:** Mobile-first (320px, 768px, 1024px+)
+
+---
+
+## 🔧 FUNCIONALIDADES OBRIGATÓRIAS
+
+### **Navegação & UX:**
+- Header fixo com logo {{NOME_EMPRESA}}
+- Menu hambúrguer mobile
+- Scroll suave entre seções
+- Botão voltar ao topo
+
+### **WhatsApp Integration:**
+```javascript
+const whatsapp = "{{WHATSAPP}}";
+const empresa = "{{NOME_EMPRESA}}";
+
+function abrirWhatsApp(mensagem = '') {
+    const msg = mensagem || `Olá! Vi o site da ${empresa} e gostaria de saber mais.`;
+    window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+```
+
+### **Performance & SEO:**
+- Carregamento < 3 segundos
+- Meta tags baseadas nas variáveis
+- Design responsivo
+- Acessibilidade (contraste 4.5:1)
+
+---
+
+## 🎯 INSTRUÇÕES FINAIS
+
+1. **Processe todas as variáveis {{VARIAVEL}}** contextualmente
+2. **Mantenha tom consistente** com {{TOM_COMUNICACAO}}
+3. **Foque em conversão** via {{WHATSAPP}}
+4. **Use {{COR_PRIMARIA}}** para CTAs e {{COR_SECUNDARIA}} como apoio
+
+**HTML Base:**
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{NOME_EMPRESA}} - {{SEGMENTO}} em {{LOCALIZACAO}}</title>
+    <meta name="description" content="[Gerar baseado em {{DESCRICAO_NEGOCIO}}]">
+</head>
+```
+
+**GERE O CÓDIGO COMPLETO HTML + CSS + JS AGORA.**
