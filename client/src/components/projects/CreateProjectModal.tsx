@@ -25,6 +25,25 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedSiteType, setSelectedSiteType] = useState<string>("");
   const [projectData, setProjectData] = useState<Partial<CreateProjectData & { businessSummary: string; businessProposal: string }>>({});
+
+  // Função para calcular o número de linhas baseado no conteúdo
+  const calculateRows = (text: string, minRows: number = 3, maxRows: number = 8): number => {
+    if (!text) return minRows;
+    
+    const lines = text.split('\n');
+    const averageCharsPerLine = 80; // Aproximadamente 80 caracteres por linha
+    let totalLines = 0;
+    
+    lines.forEach(line => {
+      if (line.length === 0) {
+        totalLines += 1;
+      } else {
+        totalLines += Math.ceil(line.length / averageCharsPerLine);
+      }
+    });
+    
+    return Math.min(Math.max(totalLines, minRows), maxRows);
+  };
   
   const createProject = useCreateProject();
 
@@ -418,10 +437,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 <Textarea
                   id="businessProposal"
                   placeholder="Proposta gerada automaticamente baseada nos dados fornecidos..."
-                  rows={3}
+                  rows={calculateRows(projectData.businessProposal || "", 3, 6)}
                   value={projectData.businessProposal || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessProposal: e.target.value }))}
-                  className={generateAI.isPending && !projectData.businessProposal ? "animate-pulse" : ""}
+                  className={`resize-none transition-all duration-200 ${generateAI.isPending && !projectData.businessProposal ? "animate-pulse" : ""}`}
                 />
                 {generateAI.isPending && !projectData.businessProposal && (
                   <p className="text-xs text-blue-600 mt-1 flex items-center">
@@ -454,9 +473,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 <Textarea
                   id="businessDescription"
                   placeholder="Descrição profissional será gerada usando a proposta e dados anteriores..."
-                  rows={4}
+                  rows={calculateRows(projectData.businessDescription || "", 4, 8)}
                   value={projectData.businessDescription || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, businessDescription: e.target.value }))}
+                  className="resize-none transition-all duration-200"
                 />
               </div>
 
@@ -483,9 +503,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 <Textarea
                   id="siteObjectives"
                   placeholder="Objetivos estratégicos serão criados com base em todo o contexto coletado..."
-                  rows={4}
+                  rows={calculateRows(projectData.siteObjectives || "", 4, 6)}
                   value={projectData.siteObjectives || ""}
                   onChange={(e) => setProjectData(prev => ({ ...prev, siteObjectives: e.target.value }))}
+                  className="resize-none transition-all duration-200"
                 />
               </div>
             </div>
