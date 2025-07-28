@@ -260,26 +260,26 @@ Você é um especialista em desenvolvimento web full-stack, UI/UX design, copywr
 \`\`\`
 NOME_EMPRESA: ${(project as Project).name || (project as Project).companyName}
 LOCALIZACAO: ${(project as Project).location || 'Não informado'}
-SEGMENTO: ${(project as Project).segment || 'Não informado'}
-O_QUE_EU_OFEREÇO: ${strategicVars.o_que_oferece || (project as any).businessDescription || 'Não informado'}
-PRINCIPAIS_SERVICOS: ${strategicVars.o_que_oferece || (project as any).businessSummary || 'Não informado'}
-ANOS_EXPERIENCIA: ${strategicVars.anos_experiencia || 'Não informado'}
-PROVAS_SOCIAIS: ${strategicVars.prova_social || 'Não informado'}
-MODELO_DE_ENTREGA: ${strategicVars.modelo_entrega || 'Não informado'}
-DIFERENCIAL_COMPETITIVO: ${strategicVars.diferencial_competitivo || (briefing as any)?.differentials || 'Não informado'}
-VALORES: ${strategicVars.valores_inegociaveis || 'Não informado'}
-MISSAO: ${strategicVars.filosofia_central || 'Não informado'}
-PERFIS_DE_CLIENTES: ${strategicVars.publico_alvo || (briefing as any)?.targetAudience || 'Não informado'}
-DORES_DO_CLIENTE: ${strategicVars.desafios_publico || 'Não informado'}
-OBJETIVOS_DO_CLIENTE: ${strategicVars.aspiracoes_publico || 'Não informado'}
-TOM_COMUNICACAO: ${strategicVars.tom_voz || 'Profissional'}
-TOM_DE_VOZ: ${strategicVars.tom_voz || 'Profissional'}
-OBJETIVO_DA_MARCA: ${strategicVars.objetivo_estrategico || 'Não informado'}
-CRENÇA_CENTRAL: ${strategicVars.filosofia_central || 'Não informado'}
+SEGMENTO: ${strategicVars.business_sector || (project as Project).segment || 'Não informado'}
+O_QUE_EU_OFEREÇO: ${strategicVars.what_i_offer || (project as any).businessDescription || 'Não informado'}
+PRINCIPAIS_SERVICOS: ${strategicVars.what_i_offer || (project as any).businessSummary || 'Não informado'}
+ANOS_EXPERIENCIA: ${strategicVars.social_proof || 'Experiência comprovada no mercado'}
+PROVAS_SOCIAIS: ${strategicVars.social_proof || 'Não informado'}
+MODELO_DE_ENTREGA: ${strategicVars.delivery_model || 'Não informado'}
+DIFERENCIAL_COMPETITIVO: ${strategicVars.competitive_differential || (briefing as any)?.differentials || 'Não informado'}
+VALORES: ${strategicVars.non_negotiable_values || 'Não informado'}
+MISSAO: ${strategicVars.core_philosophy || 'Não informado'}
+PERFIS_DE_CLIENTES: ${strategicVars.target_audience || (briefing as any)?.targetAudience || 'Não informado'}
+DORES_DO_CLIENTE: ${strategicVars.audience_challenges || 'Não informado'}
+OBJETIVOS_DO_CLIENTE: ${strategicVars.audience_aspirations || 'Não informado'}
+TOM_COMUNICACAO: ${strategicVars.brand_voice || 'Profissional'}
+TOM_DE_VOZ: ${strategicVars.brand_voice || 'Profissional'}
+OBJETIVO_DA_MARCA: ${strategicVars.strategic_objective || 'Não informado'}
+CRENÇA_CENTRAL: ${strategicVars.core_philosophy || 'Não informado'}
 DESCRICAO_NEGOCIO: ${(project as any).businessDescription || 'Não informado'}
 DEPOIMENTOS: ${contentBySection.depoimentos || 'Depoimentos ainda não disponíveis'}
-CONTEXTO_DE_MERCADO: ${strategicVars.contexto_mercado || 'Não informado'}
-PROMESSA_FINAL: ${strategicVars.promessa_final || 'Não informado'}
+CONTEXTO_DE_MERCADO: ${strategicVars.market_context || 'Não informado'}
+PROMESSA_FINAL: ${strategicVars.final_promise || 'Não informado'}
 WHATSAPP: ${(project as Project).whatsapp || 'Não informado'}
 EMAIL: ${(project as Project).email || 'Não informado'}
 OBJETIVO_SITE: ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Gerar leads e conversões'}
