@@ -38,18 +38,6 @@ export default function PromptPage() {
   // Fetch all project data
   const { data: project, isLoading: projectLoading } = useQuery({
     queryKey: ["/api/projects", projectId],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   });
 
   const { data: briefing } = useQuery({
@@ -60,39 +48,28 @@ export default function PromptPage() {
     queryKey: ["/api/projects", projectId, "content"],
   });
 
-
-
   const { data: prompt, isLoading: promptLoading } = useQuery({
     queryKey: ["/api/projects", projectId, "prompt"],
-    onError: (error: Error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      }
-    },
   });
 
   // Initialize prompt content
   useEffect(() => {
-    if (prompt && prompt.content) {
-      setPromptContent(prompt.content);
-      setCharacterCount(prompt.content.length);
+    if (prompt && (prompt as any).content) {
+      setPromptContent((prompt as any).content);
+      setCharacterCount((prompt as any).content.length);
     }
   }, [prompt]);
 
   // Save prompt mutation
   const savePrompt = useMutation({
     mutationFn: async (content: string) => {
-      const response = await apiRequest("POST", `/api/projects/${projectId}/prompt`, {
-        content,
-        characterCount: content.length,
-        generated: true
+      const response = await apiRequest(`/api/projects/${projectId}/prompt`, {
+        method: "POST",
+        body: JSON.stringify({
+          content,
+          characterCount: content.length,
+          generated: true
+        })
       });
       return response.json();
     },
@@ -108,12 +85,12 @@ export default function PromptPage() {
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
         toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
+          title: "Não autorizado",
+          description: "Sessão expirada. Redirecionando...",
           variant: "destructive",
         });
         setTimeout(() => {
-          window.location.href = "/api/login";
+          window.location.href = "/login";
         }, 500);
         return;
       }
@@ -257,33 +234,33 @@ ${content}
       'curso_online': 'curso online'
     };
 
-    const contentSections = sections.reduce((acc: Record<string, string>, section: ContentSection) => {
+    const contentSections = (sections as ContentSection[]).reduce((acc: Record<string, string>, section: ContentSection) => {
       acc[section.sectionKey] = section.content || '';
       return acc;
     }, {});
 
-    const generatedPrompt = `Crie um site ${siteTypeLabels[project.siteType] || project.siteType} completo para ${project.companyName} usando HTML, CSS e JavaScript.
+    const generatedPrompt = `Crie um site ${siteTypeLabels[(project as Project).siteType] || (project as Project).siteType} completo para ${(project as Project).companyName} usando HTML, CSS e JavaScript.
 
 📋 INFORMAÇÕES DA EMPRESA:
-- Nome: ${project.companyName}
-- Segmento: ${project.segment}
-- Localização: ${project.location}
-- WhatsApp: ${project.whatsapp}
-- Email: ${project.email || 'Não informado'}
-- Descrição: ${project.businessDescription}
+- Nome: ${(project as Project).companyName}
+- Segmento: ${(project as Project).segment}
+- Localização: ${(project as Project).location}
+- WhatsApp: ${(project as Project).whatsapp}
+- Email: ${(project as Project).email || 'Não informado'}
+- Descrição: ${(project as any).businessDescription}
 
 🎯 BRIEFING ESTRATÉGICO:
-- Objetivo: ${briefing.siteObjective}
-- Público-alvo: ${briefing.targetAudience}
-- Diferenciais: ${briefing.differentials}
-- Cores preferidas: ${briefing.preferredColors}
-- Estilo visual: ${briefing.visualStyle}
-- Funcionalidades: ${briefing.features}
-- Referências: ${briefing.references}
+- Objetivo: ${(briefing as any)?.siteObjective}
+- Público-alvo: ${(briefing as any)?.targetAudience}
+- Diferenciais: ${(briefing as any)?.differentials}
+- Cores preferidas: ${(briefing as any)?.preferredColors}
+- Estilo visual: ${(briefing as any)?.visualStyle}
+- Funcionalidades: ${(briefing as any)?.features}
+- Referências: ${(briefing as any)?.references}
 
 📄 INSTRUÇÕES DE DESIGN POR SEÇÃO:
 ${Object.entries(contentSections).map(([key, content]) => {
-  return generateSectionDesignInstructions(key, content, project, briefing);
+  return generateSectionDesignInstructions(key, content as string, project, briefing);
 }).join('\n\n')}
 
 🎨 DESIGN E ESTRUTURA:
@@ -296,7 +273,7 @@ ${Object.entries(contentSections).map(([key, content]) => {
 - HTML5 semântico e acessível
 - CSS responsivo (mobile-first)
 - JavaScript vanilla para interações
-- Integração WhatsApp: ${project.whatsapp}
+- Integração WhatsApp: ${(project as Project).whatsapp}
 - Formulário de contato funcional
 - Otimização SEO básica
 - Performance otimizada
@@ -358,7 +335,7 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `prompt-${project?.name.toLowerCase().replace(/\s+/g, '-')}.txt`;
+    a.download = `prompt-${(project as Project)?.name.toLowerCase().replace(/\s+/g, '-')}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -405,11 +382,11 @@ Gere o código HTML, CSS e JavaScript completo e funcional.`;
 
   const getProjectSummary = (): ProjectSummary => {
     return {
-      projectName: project?.name || '',
-      clientName: project?.clientName || '',
-      companyName: project?.companyName || '',
-      siteType: project?.siteType || '',
-      sectionsCount: sections?.length || 0,
+      projectName: (project as Project)?.name || '',
+      clientName: (project as Project)?.clientName || '',
+      companyName: (project as Project)?.companyName || '',
+      siteType: (project as Project)?.siteType || '',
+      sectionsCount: (sections as ContentSection[])?.length || 0,
       allStepsComplete: !!(briefing && sections),
       estimatedPages: 1
     };
