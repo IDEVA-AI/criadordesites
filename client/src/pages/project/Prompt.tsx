@@ -344,6 +344,7 @@ Um site institucional completo, moderno e responsivo que:
     if (generatedPrompt) {
       savePromptMutation.mutate({
         content: generatedPrompt,
+        characterCount: generatedPrompt.length,
         templateType
       });
     }
