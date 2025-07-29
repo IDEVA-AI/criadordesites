@@ -57,6 +57,10 @@ export default function PromptPage() {
       });
       queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
       queryClient.invalidateQueries({ queryKey: ['/api/projects', projectId, 'prompt'] });
+      // Redirect to dashboard after successful save
+      setTimeout(() => {
+        setLocation('/');
+      }, 1500);
     },
     onError: () => {
       toast({
