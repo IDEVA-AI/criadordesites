@@ -149,10 +149,10 @@ export default function PromptPage() {
         HORARIO_FUNCIONAMENTO: 'Segunda a Sexta, 8h às 18h',
         
         // Design & Brand
-        COR_PRIMARIA: (briefing as any)?.preferredColors?.split(',')[0]?.trim() || '#000000',
-        PRIMARY_COLORS: (briefing as any)?.preferredColors?.split(',')[0]?.trim() || '#000000',
-        COR_SECUNDARIA: (briefing as any)?.preferredColors?.split(',')[1]?.trim() || '#ffffff',
-        SECONDARY_COLORS: (briefing as any)?.preferredColors?.split(',')[1]?.trim() || '#ffffff',
+        COR_PRIMARIA: (briefing as any)?.primaryColor || '#3B82F6',
+        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#3B82F6',
+        COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
+        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
         COR_ACCENT: '#28a745',
         ESTILO_VISUAL: (briefing as any)?.visualStyle || 'Moderno e profissional',
         INSPIRACAO: 'Sites de alta conversão',
