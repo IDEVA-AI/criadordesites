@@ -7,15 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Download, Copy, Check, RefreshCw } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
-import { useLocation } from 'wouter';
+import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
 
-interface PromptPageProps {
-  projectId: number;
-}
-
-export default function PromptPage({ projectId }: PromptPageProps) {
+export default function PromptPage() {
+  const params = useParams();
   const [, setLocation] = useLocation();
+  const projectId = parseInt(params.id as string);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [generatedPrompt, setGeneratedPrompt] = useState('');
@@ -23,22 +21,26 @@ export default function PromptPage({ projectId }: PromptPageProps) {
 
   // Fetch project data
   const { data: project } = useQuery({
-    queryKey: ['/api/projects', projectId],
+    queryKey: [`/api/projects/${projectId}`],
+    enabled: !!projectId,
   });
 
   // Fetch briefing data
   const { data: briefing } = useQuery({
-    queryKey: ['/api/projects', projectId, 'briefing'],
+    queryKey: [`/api/projects/${projectId}/briefing`],
+    enabled: !!projectId,
   });
 
   // Fetch content sections
   const { data: sections } = useQuery({
-    queryKey: ['/api/projects', projectId, 'content-sections'],
+    queryKey: [`/api/projects/${projectId}/content`],
+    enabled: !!projectId,
   });
 
   // Fetch existing prompt
   const { data: existingPrompt } = useQuery({
-    queryKey: ['/api/projects', projectId, 'prompt'],
+    queryKey: [`/api/projects/${projectId}/prompt`],
+    enabled: !!projectId,
   });
 
   // Save prompt mutation
@@ -190,7 +192,7 @@ ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Aprese
 
 ## 📝 CONTEÚDO DAS SEÇÕES
 
-${sections?.map((section: ContentSection) => `
+${(sections as ContentSection[])?.map((section: ContentSection) => `
 ### ${section.sectionKey.toUpperCase()}
 ${section.content}
 `).join('') || 'Conteúdo será gerado baseado no contexto fornecido.'}
@@ -226,7 +228,7 @@ ${section.content}
 ${(project as any).siteObjectives || 'Apresentar a marca e facilitar contato via WhatsApp'}
 
 ## Conteúdo
-${sections?.map((section: ContentSection) => `**${section.sectionKey}:** ${section.content}`).join('\n') || 'Conteúdo personalizado'}
+${(sections as ContentSection[])?.map((section: ContentSection) => `**${section.sectionKey}:** ${section.content}`).join('\n') || 'Conteúdo personalizado'}
 
 ## Especificações
 - **Cores:** ${(briefing as any)?.primaryColors} / ${(briefing as any)?.secondaryColors}
@@ -261,7 +263,7 @@ ${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Aprese
 
 ## 📝 CONTEÚDO PERSONALIZADO DAS SEÇÕES
 
-${sections?.map((section: ContentSection) => `
+${(sections as ContentSection[])?.map((section: ContentSection) => `
 ### ${section.sectionKey.toUpperCase()}
 
 ${section.content}
@@ -347,7 +349,7 @@ Um site institucional completo, moderno e responsivo que:
   const getStepSummary = () => {
     const hasProject = !!project;
     const hasBriefing = !!briefing;
-    const hasSections = sections && sections.length > 0;
+    const hasSections = sections && Array.isArray(sections) && sections.length > 0;
     const hasPrompt = !!existingPrompt;
 
     return {
