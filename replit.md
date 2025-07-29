@@ -50,6 +50,9 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 29, 2025)
+- **CRITICAL BUG FIXED: BUSINESS PROPOSAL GENERATION**: Corrigido erro onde geração de proposta do negócio ignorava segmento selecionado (ex: automotivo gerava texto de tecnologia)
+- **COMPLETE SEGMENTS MAPPING ADDED**: Adicionados mapeamentos específicos para todos os 13 segmentos: Marketing Digital, Medicina e Saúde, Nutrição, Personal Trainer, Psicologia, Restaurante, Serviços Automotivos, Turismo, Veterinária e Pet Shop, Consultoria, Educação, Tecnologia, Arquitetura e Design
+- **ENHANCED BUSINESS SUMMARY ANALYSIS**: Implementada análise inteligente do resumo do negócio com detecção de palavras-chave específicas para cada segmento
 - **PROGRESS BAR COMPLETION**: Após salvar prompt, projeto é marcado como currentStep=4 para barra de progresso 100%
 - **AUTO REDIRECT AFTER SAVE**: Usuário é redirecionado automaticamente para dashboard após salvar prompt (1.5s delay)
 - **BRIEFING UX IMPROVEMENTS**: Removida caixa de análise estratégica IA (executa automaticamente), melhorado seletor de cores com contraste inteligente

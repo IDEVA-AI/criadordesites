@@ -520,19 +520,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 beneficioEntregue: 'resolver problemas legais e proteger seus direitos',
                 objecaoEvitada: 'enfrentar processos complicados sem apoio adequado'
               },
-              'Marketing e Publicidade': {
-                publicoAlvo: 'empresas e marcas',
-                problemaComum: 'dificuldades para alcançar o público-alvo e gerar resultados',
-                solucaoOfertada: 'criar estratégias de marketing digital personalizadas',
-                beneficioEntregue: 'aumentar visibilidade e gerar mais vendas',
-                objecaoEvitada: 'desperdiçar investimento em campanhas ineficazes'
-              },
+
               'Arquitetura e Design': {
                 publicoAlvo: 'proprietários e empresas',
                 problemaComum: 'desafios para criar espaços funcionais e esteticamente agradáveis',
                 solucaoOfertada: 'desenvolver projetos arquitetônicos e de design personalizados',
                 beneficioEntregue: 'transformar ambientes em espaços únicos e funcionais',
                 objecaoEvitada: 'lidar com projetos que não atendem às expectativas ou necessidades'
+              },
+              'Serviços Automotivos': {
+                publicoAlvo: 'proprietários de veículos e empresas',
+                problemaComum: 'problemas mecânicos e falta de manutenção adequada dos veículos',
+                solucaoOfertada: 'oferecer serviços automotivos especializados e peças de qualidade',
+                beneficioEntregue: 'manter seus veículos funcionando perfeitamente e com segurança',
+                objecaoEvitada: 'se preocupar com quebras inesperadas ou serviços de baixa qualidade'
+              },
+              'Marketing Digital': {
+                publicoAlvo: 'empresas e empreendedores',
+                problemaComum: 'dificuldades para alcançar o público-alvo e gerar resultados online',
+                solucaoOfertada: 'criar estratégias de marketing digital personalizadas',
+                beneficioEntregue: 'aumentar visibilidade online e gerar mais vendas',
+                objecaoEvitada: 'desperdiçar investimento em campanhas ineficazes'
+              },
+              'Nutrição': {
+                publicoAlvo: 'pessoas que buscam saúde e bem-estar',
+                problemaComum: 'dificuldades para manter uma alimentação saudável e equilibrada',
+                solucaoOfertada: 'fornecer orientação nutricional personalizada',
+                beneficioEntregue: 'alcançar seus objetivos de saúde através da alimentação',
+                objecaoEvitada: 'seguir dietas restritivas ou inadequadas'
+              },
+              'Personal Trainer': {
+                publicoAlvo: 'pessoas que querem melhorar a forma física',
+                problemaComum: 'falta de motivação e conhecimento para exercitar-se adequadamente',
+                solucaoOfertada: 'oferecer treinamento personalizado e acompanhamento',
+                beneficioEntregue: 'alcançar seus objetivos fitness com segurança',
+                objecaoEvitada: 'se machucar ou desistir por falta de orientação'
+              },
+              'Psicologia': {
+                publicoAlvo: 'pessoas que buscam bem-estar mental',
+                problemaComum: 'dificuldades emocionais e falta de apoio psicológico',
+                solucaoOfertada: 'fornecer atendimento psicológico especializado',
+                beneficioEntregue: 'desenvolver ferramentas para lidar com desafios emocionais',
+                objecaoEvitada: 'carregar problemas sozinho ou buscar soluções inadequadas'
+              },
+              'Restaurante': {
+                publicoAlvo: 'pessoas que buscam experiências gastronômicas',
+                problemaComum: 'dificuldade para encontrar refeições saborosas e de qualidade',
+                solucaoOfertada: 'oferecer pratos deliciosos e experiência gastronômica única',
+                beneficioEntregue: 'desfrutar de momentos especiais com comida de qualidade',
+                objecaoEvitada: 'se preocupar com a qualidade da comida ou atendimento'
+              },
+              'Turismo': {
+                publicoAlvo: 'pessoas que desejam viajar e conhecer novos lugares',
+                problemaComum: 'dificuldades para planejar viagens e encontrar experiências autênticas',
+                solucaoOfertada: 'criar roteiros personalizados e experiências turísticas únicas',
+                beneficioEntregue: 'viver viagens inesquecíveis com tranquilidade',
+                objecaoEvitada: 'perder tempo com planejamento ou ter experiências frustrantes'
+              },
+              'Consultoria': {
+                publicoAlvo: 'empresas e profissionais',
+                problemaComum: 'desafios complexos e falta de expertise específica',
+                solucaoOfertada: 'fornecer consultoria especializada e soluções estratégicas',
+                beneficioEntregue: 'resolver problemas e otimizar resultados',
+                objecaoEvitada: 'tomar decisões equivocadas por falta de conhecimento'
               }
             };
 
@@ -563,6 +613,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               if (summaryLower.includes('educação') || summaryLower.includes('curso') || summaryLower.includes('ensino')) {
                 return `Eu ajudo profissionais que sofrem com falta de capacitação adequada a adquirir conhecimentos através de cursos especializados, para que possam avançar na carreira, sem que percam tempo com conteúdos desatualizados.`;
+              }
+              
+              if (summaryLower.includes('automotiv') || summaryLower.includes('carro') || summaryLower.includes('veículo') || summaryLower.includes('mecânic')) {
+                return `Eu ajudo proprietários de veículos que sofrem com problemas mecânicos e falta de manutenção adequada a receber serviços automotivos especializados e peças de qualidade, para que possam manter seus veículos funcionando perfeitamente e com segurança, sem que se preocupem com quebras inesperadas ou serviços de baixa qualidade.`;
+              }
+              
+              if (summaryLower.includes('marketing') || summaryLower.includes('digital') || summaryLower.includes('publicidade')) {
+                return `Eu ajudo empresas que sofrem com dificuldades para alcançar o público-alvo online a criar estratégias de marketing digital personalizadas, para que possam aumentar visibilidade e gerar mais vendas, sem que desperdicem investimento em campanhas ineficazes.`;
+              }
+              
+              if (summaryLower.includes('nutrição') || summaryLower.includes('nutric') || summaryLower.includes('alimentação')) {
+                return `Eu ajudo pessoas que sofrem com dificuldades para manter uma alimentação saudável a receber orientação nutricional personalizada, para que possam alcançar seus objetivos de saúde através da alimentação, sem que sigam dietas restritivas inadequadas.`;
+              }
+              
+              if (summaryLower.includes('personal') || summaryLower.includes('fitness') || summaryLower.includes('exercício')) {
+                return `Eu ajudo pessoas que sofrem com falta de motivação para exercitar-se a receber treinamento personalizado e acompanhamento, para que possam alcançar seus objetivos fitness com segurança, sem que se machuquem ou desistam por falta de orientação.`;
+              }
+              
+              if (summaryLower.includes('psicolog') || summaryLower.includes('terapia') || summaryLower.includes('mental')) {
+                return `Eu ajudo pessoas que sofrem com dificuldades emocionais a receber atendimento psicológico especializado, para que possam desenvolver ferramentas para lidar com desafios emocionais, sem que carreguem problemas sozinhas.`;
+              }
+              
+              if (summaryLower.includes('restaurante') || summaryLower.includes('gastronomia') || summaryLower.includes('comida')) {
+                return `Eu ajudo pessoas que sofrem com dificuldade para encontrar refeições saborosas a desfrutar de pratos deliciosos e experiência gastronômica única, para que possam viver momentos especiais com comida de qualidade, sem que se preocupem com a qualidade da comida.`;
+              }
+              
+              if (summaryLower.includes('turismo') || summaryLower.includes('viagem') || summaryLower.includes('roteiro')) {
+                return `Eu ajudo pessoas que sofrem com dificuldades para planejar viagens a criar roteiros personalizados e experiências únicas, para que possam viver viagens inesquecíveis com tranquilidade, sem que percam tempo com planejamento frustrante.`;
+              }
+              
+              if (summaryLower.includes('consultoria') || summaryLower.includes('consultor') || summaryLower.includes('estratégia')) {
+                return `Eu ajudo empresas que sofrem com desafios complexos e falta de expertise a receber consultoria especializada e soluções estratégicas, para que possam resolver problemas e otimizar resultados, sem que tomem decisões equivocadas.`;
               }
             }
 
