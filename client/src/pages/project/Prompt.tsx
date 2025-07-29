@@ -323,35 +323,297 @@ INSPIRACAO: "Sites de alta conversão"
 
 ## 📝 CONTEÚDO ESPECÍFICO DAS SEÇÕES
 
-### **1. HERO SECTION**
+### **1. HERO SECTION - DESIGN DE MÁXIMA EXCELÊNCIA**
+\`\`\`html
+<!-- ESTRUTURA HERO IMPACTANTE -->
+<section class="hero-section">
+  <div class="hero-background">
+    <div class="hero-image"></div>
+    <div class="hero-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-container">
+      <h1 class="hero-headline">[HEADLINE_IMPACTANTE]</h1>
+      <p class="hero-subheadline">[SUBHEADLINE_BENEFICIO]</p>
+      <div class="hero-proof">[PROVA_SOCIAL_NUMERICA]</div>
+      <div class="hero-cta-container">
+        <a href="https://wa.me/${(project as Project).whatsapp?.replace(/\D/g, '') || ''}" class="hero-cta-primary">
+          [CTA_PRINCIPAL]
+        </a>
+        <p class="hero-cta-subtitle">[GARANTIA_OU_BENEFICIO]</p>
+      </div>
+    </div>
+  </div>
+</section>
+\`\`\`
+
+**📝 CONTEÚDO COPY ESPECÍFICO:**
 \`\`\`
 ${contentBySection.home || contentBySection.hero || 'Headline impactante será gerada baseada no problema + solução'}
 \`\`\`
 
-### **2. SOBRE NÓS**
+**🎨 CSS HERO DE ALTA CONVERSÃO:**
+\`\`\`css
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.hero-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('hero-background.jpg') center/cover no-repeat;
+  background-attachment: fixed; /* Efeito parallax */
+  filter: brightness(0.4) contrast(1.1); /* Escurecer para legibilidade */
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, 
+    ${(briefing as any)?.primaryColor || '#2563eb'}CC 0%, 
+    ${(briefing as any)?.secondaryColor || '#7c3aed'}AA 50%,
+    transparent 100%);
+  mix-blend-mode: multiply; /* Mistura harmoniosa com a imagem */
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 2rem;
+  text-align: center;
+  color: white;
+}
+
+.hero-headline {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  text-shadow: 2px 4px 8px rgba(0,0,0,0.7);
+  background: linear-gradient(135deg, #ffffff, #f0f0f0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subheadline {
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.4;
+  margin-bottom: 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  opacity: 0.95;
+  text-shadow: 1px 2px 4px rgba(0,0,0,0.8);
+}
+
+.hero-proof {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 0.8rem 1.5rem;
+  border-radius: 50px;
+  margin-bottom: 2.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.hero-cta-container {
+  margin-top: 2rem;
+}
+
+.hero-cta-primary {
+  display: inline-block;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+  padding: 1.2rem 3rem;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 30px rgba(40, 167, 69, 0.4);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-cta-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(40, 167, 69, 0.6);
+}
+
+.hero-cta-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s;
+}
+
+.hero-cta-primary:hover::before {
+  left: 100%;
+}
+
+.hero-cta-subtitle {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  opacity: 0.9;
+  font-style: italic;
+}
+
+/* Animações de entrada */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-headline {
+  animation: fadeInUp 0.8s ease-out 0.2s both;
+}
+
+.hero-subheadline {
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+}
+
+.hero-proof {
+  animation: fadeInUp 0.8s ease-out 0.6s both;
+}
+
+.hero-cta-container {
+  animation: fadeInUp 0.8s ease-out 0.8s both;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .hero-section {
+    min-height: 100svh; /* Mobile viewport */
+  }
+  
+  .hero-image {
+    background-attachment: scroll; /* Melhor performance mobile */
+  }
+  
+  .hero-content {
+    padding: 0 1rem;
+  }
+  
+  .hero-cta-primary {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+  }
+}
+\`\`\`
+
+**🎯 COPY STRATEGY HERO:**
+- **HEADLINE:** Máximo 8 palavras focando no maior benefício
+- **SUBHEADLINE:** Explicar como resolve o problema específico
+- **PROVA SOCIAL:** Número concreto de credibilidade
+- **CTA:** Ação + benefício + urgência sutil
+- **IMAGEM:** Relacionada ao segmento ${strategicVars.business_sector || (project as Project).segment}
+- **CORES:** Overlay que harmoniza com ${(briefing as any)?.primaryColor || '#2563eb'}
+
+### **2. SOBRE NÓS - CONSTRUÇÃO DE AUTORIDADE**
+**📝 CONTEÚDO ESPECÍFICO:**
 \`\`\`
 ${contentBySection.sobre || contentBySection['sobre-nos'] || 'História da empresa e credenciais serão apresentadas'}
 \`\`\`
 
-### **3. DIFERENCIAIS**
+**🎨 DESIGN ESTRATÉGICO:**
+- Layout 60/40 (conteúdo + imagem da equipe/instalações)
+- Background sutil com padrão geométrico
+- Cards de credenciais com ícones de conquistas
+- Timeline visual da jornada da empresa
+- Cores: fundo branco com detalhes em ${(briefing as any)?.primaryColor || '#2563eb'}
+
+### **3. DIFERENCIAIS - VANTAGENS COMPETITIVAS**
+**📝 CONTEÚDO ESPECÍFICO:**
 \`\`\`
 ${contentBySection.diferenciais || contentBySection.beneficios || 'Diferenciais únicos serão destacados em cards'}
 \`\`\`
 
-### **4. SERVIÇOS/PRODUTOS**
+**🎨 DESIGN IMPACTANTE:**
+- Grid 2x2 com cards interativos
+- Ícones personalizados para cada diferencial
+- Hover effects com elevação 3D
+- Background gradient sutil
+- Animações de entrada escalonadas (0.2s delay entre cards)
+
+### **4. SERVIÇOS/PRODUTOS - APRESENTAÇÃO PERSUASIVA**
+**📝 CONTEÚDO ESPECÍFICO:**
 \`\`\`
 ${contentBySection.servicos || contentBySection.solucao || 'Serviços serão apresentados com benefícios claros'}
 \`\`\`
 
-### **5. DEPOIMENTOS/CASES**
+**🎨 DESIGN PROFISSIONAL:**
+- Cards uniformes com imagens de alta qualidade
+- Preços/CTA individuais por serviço
+- Layout masonry responsivo
+- Badges de "Mais Popular" ou "Recomendado"
+- Micro-interações nos hovers
+
+### **5. DEPOIMENTOS/CASES - PROVA SOCIAL PODEROSA**
+**📝 CONTEÚDO ESPECÍFICO:**
 \`\`\`
 ${contentBySection.depoimentos || 'Depoimentos persuasivos serão criados baseados no segmento'}
 \`\`\`
 
-### **6. CONTATO/CTA FINAL**
+**🎨 DESIGN DE CREDIBILIDADE:**
+- Carousel com fotos reais dos clientes
+- Cards com aspas grandes estilizadas
+- Estrelas de avaliação animadas
+- Background com depoimento em destaque
+- Navegação intuitiva com dots indicator
+
+### **6. CONTATO/CTA FINAL - CONVERSÃO MÁXIMA**
+**📝 CONTEÚDO ESPECÍFICO:**
 \`\`\`
 ${contentBySection.contato || 'Seção de contato com urgência e eliminação de objeções'}
 \`\`\`
+
+**🎨 DESIGN DE ALTA CONVERSÃO:**
+- Background gradient dramático
+- CTA gigante centralizado com pulsação sutil
+- Elementos de urgência (contadores, ofertas limitadas)
+- Múltiplas formas de contato organizadas
+- Mapa/endereço se for negócio físico
+- Garantias e selos de segurança em destaque
 
 ---
 
