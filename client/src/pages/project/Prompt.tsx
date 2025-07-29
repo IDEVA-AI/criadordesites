@@ -71,6 +71,87 @@ export default function PromptPage() {
     },
   });
 
+  // Function to generate visual style based on brand analysis
+  const generateVisualStyle = (strategicVars: any, project: any) => {
+    const segment = project?.segment || '';
+    const brandVoice = strategicVars?.brand_voice || '';
+    const corePhi = strategicVars?.core_philosophy || '';
+    const businessSector = strategicVars?.business_sector || '';
+    
+    // Análise do branding para definir estilo visual
+    const combined = `${segment} ${brandVoice} ${corePhi} ${businessSector}`.toLowerCase();
+    
+    // Estilo baseado no segmento e tom de voz
+    if (combined.includes('medicina') || combined.includes('saúde') || combined.includes('médic')) {
+      return 'Clean, confiável e humanizado - cores suaves, tipografia legível, elementos que transmitem cuidado e profissionalismo médico';
+    }
+    
+    if (combined.includes('tecnologia') || combined.includes('software') || combined.includes('digital')) {
+      return 'Moderno e inovador - design minimalista, gradientes sutis, microinterações, elementos tech que demonstram expertise';
+    }
+    
+    if (combined.includes('automotiv') || combined.includes('mecânic') || combined.includes('auto')) {
+      return 'Sólido e confiável - cores fortes, tipografia robusta, elementos que transmitem segurança e experiência técnica';
+    }
+    
+    if (combined.includes('nutrição') || combined.includes('personal') || combined.includes('fitness')) {
+      return 'Energético e motivador - cores vibrantes, elementos dinâmicos, design que inspira ação e transformação';
+    }
+    
+    if (combined.includes('psicolog') || combined.includes('terapia') || combined.includes('mental')) {
+      return 'Acolhedor e tranquilo - paleta suave, elementos orgânicos, design que transmite calma e segurança emocional';
+    }
+    
+    if (combined.includes('restaurante') || combined.includes('gastronomia') || combined.includes('alimenta')) {
+      return 'Apetitoso e acolhedor - cores quentes, imagens gastronômicas, elementos que despertam sensações e desejo';
+    }
+    
+    if (combined.includes('veterinár') || combined.includes('pet') || combined.includes('animal')) {
+      return 'Carinhoso e confiável - cores amigáveis, elementos lúdicos mas profissionais, design que transmite amor pelos pets';
+    }
+    
+    if (combined.includes('marketing') || combined.includes('publicidade') || combined.includes('digital')) {
+      return 'Criativo e impactante - design ousado, cores vibrantes, elementos visuais que demonstram capacidade criativa';
+    }
+    
+    if (combined.includes('turismo') || combined.includes('viagem') || combined.includes('aventur')) {
+      return 'Inspirador e aventureiro - imagens deslumbrantes, cores que remetem à natureza, elementos que despertam wanderlust';
+    }
+    
+    if (combined.includes('consultoria') || combined.includes('negócios') || combined.includes('empresarial')) {
+      return 'Executivo e sofisticado - design elegante, cores corporativas, elementos que transmitem autoridade e expertise';
+    }
+    
+    if (combined.includes('educação') || combined.includes('ensino') || combined.includes('curso')) {
+      return 'Didático e acessível - design claro, cores amigáveis, elementos que facilitam aprendizado e engajamento';
+    }
+    
+    if (combined.includes('arquitetura') || combined.includes('design') || combined.includes('decoração')) {
+      return 'Estético e refinado - design impecável, cores harmoniosas, elementos que demonstram senso estético apurado';
+    }
+    
+    // Análise do tom de voz para refinamento
+    if (brandVoice.includes('técnico') || brandVoice.includes('científico')) {
+      return 'Técnico e profissional - design preciso, cores sóbrias, elementos que demonstram conhecimento especializado';
+    }
+    
+    if (brandVoice.includes('acolhedor') || brandVoice.includes('empático') || brandVoice.includes('humano')) {
+      return 'Humano e acolhedor - design caloroso, cores suaves, elementos que criam conexão emocional';
+    }
+    
+    if (brandVoice.includes('motivador') || brandVoice.includes('encorajador') || brandVoice.includes('energético')) {
+      return 'Energético e motivador - design dinâmico, cores vibrantes, elementos que inspiram ação';
+    }
+    
+    // Fallback baseado na filosofia central
+    if (corePhi.includes('qualidade') || corePhi.includes('excelência')) {
+      return 'Premium e sofisticado - design refinado, cores elegantes, elementos que transmitem qualidade superior';
+    }
+    
+    // Fallback padrão
+    return 'Moderno e profissional - design equilibrado, cores harmoniosas, elementos que transmitem confiança e competência';
+  };
+
   // Function to generate V2.0 Coding Template using database template
   const generateV2CodingTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
     try {
@@ -154,7 +235,8 @@ export default function PromptPage() {
         COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
         SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
 
-        ESTILO_VISUAL: (briefing as any)?.visualStyle || 'Moderno e profissional',
+        ESTILO_VISUAL: generateVisualStyle(strategicVars, project),
+        VISUAL_STYLE: generateVisualStyle(strategicVars, project),
         INSPIRACAO: 'Sites de alta conversão',
         
         // Content Sections
