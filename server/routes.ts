@@ -933,29 +933,29 @@ INSTRUÇÕES:
 
             const templates = {
               home: {
-                corporativo: `Bem-vindos à ${company}! ${whatOffer} com ${competitive}. Sabemos que ${targetAudience} enfrentam ${challenges}, e é exatamente por isso que nossa missão é ajudá-los a ${aspirations}. ${socialProof} e ${philosophy} nos tornam a escolha certa. ${finalPromise}. Entre em contato via WhatsApp e descubra como podemos transformar seu negócio.`,
-                servicos: `Olá! Sou especialista em ${whatOffer}, oferecendo ${competitive} para ${targetAudience}. Entendo que ${challenges} são uma realidade, mas meu foco é ajudar você a ${aspirations}. Com ${socialProof} e ${deliveryModel}, garanto ${finalPromise}. Minha abordagem é baseada em ${philosophy} e ${values}. Vamos conversar no WhatsApp!`,
-                curso_online: `Transforme sua carreira! ${whatOffer} com metodologia única que combina ${competitive}. Se você é ${targetAudience} e quer superar ${challenges} para ${aspirations}, este curso é para você. ${socialProof} e nosso compromisso com ${philosophy} garantem ${finalPromise}. Clique no WhatsApp e garanta sua vaga!`
+                corporativo: `Bem-vindos à ${company}! ${competitive}. ${socialProof}. Entre em contato via WhatsApp.`,
+                servicos: `${company} | Especialista em ${whatOffer}. ${competitive}. ${socialProof}. Vamos conversar no WhatsApp!`,
+                curso_online: `Transforme sua carreira! ${whatOffer} com metodologia exclusiva. ${competitive}. ${socialProof}. Clique no WhatsApp e garanta sua vaga!`
               },
               sobre: {
-                corporativo: `A ${company} nasceu da paixão por ${whatOffer} e do compromisso com ${philosophy}. Nossa jornada é marcada por ${socialProof} e pela dedicação em ajudar ${targetAudience} a superar ${challenges}. Construímos nossa reputação baseada em ${values}, sempre priorizando ${strategicObjective}. Hoje, nos orgulhamos de ${finalPromise} através de nosso ${deliveryModel} diferenciado.`,
-                servicos: `Minha trajetória começou com a missão de ${whatOffer} de forma diferenciada. Com ${socialProof} e foco em ${targetAudience}, desenvolvi uma abordagem única que combina ${competitive} com ${philosophy}. Entendo que ${challenges} são reais, por isso meu trabalho é guiado por ${values} e pela determinação de ajudar você a ${aspirations}. Cada projeto é uma oportunidade de entregar ${finalPromise}.`,
-                curso_online: `Este programa foi criado por quem entende as necessidades de ${targetAudience} e sabe que ${challenges} são obstáculos reais. Nossa metodologia combina ${competitive} com ${philosophy}, garantindo que você desenvolva habilidades práticas para ${aspirations}. Com ${socialProof} e compromisso com ${values}, oferecemos ${deliveryModel} que transforma carreiras. Nosso objetivo é ${finalPromise} para cada aluno.`
+                corporativo: `A ${company} é uma empresa consolidada no setor. Nossa história: ${socialProof}. Trabalhamos com base em ${philosophy} e ${values}. Nossa missão é ${finalPromise}.`,
+                servicos: `Profissional especializado em ${whatOffer}. Experiência: ${socialProof}. Trabalho baseado em ${philosophy} e ${values}. Cada projeto é desenvolvido para garantir ${finalPromise}.`,
+                curso_online: `Programa educacional especializado em ${whatOffer}. Nossa metodologia: ${competitive}. Histórico: ${socialProof}. Objetivo: ${finalPromise} para cada aluno.`
               },
               servicos: {
-                corporativo: `${whatOffer} através de ${deliveryModel} desenvolvido especificamente para ${targetAudience}. Nossa abordagem combina ${competitive} com ${philosophy}, garantindo ${strategicObjective}. Sabemos que ${marketContext} exige soluções diferenciadas, por isso cada projeto é conduzido com base em ${values}. ${socialProof} nos permite entregar ${finalPromise}. Entre em contato via WhatsApp e descubra como podemos superar suas expectativas.`,
-                servicos: `${whatOffer} com foco total em ${targetAudience} que buscam ${aspirations}. Minha metodologia combina ${competitive} com ${deliveryModel} personalizado. Entendo que ${challenges} são uma realidade, por isso trabalho com ${philosophy} e ${values} como base. ${socialProof} me permite garantir ${finalPromise}. Cada projeto é uma oportunidade de demonstrar como ${strategicObjective} pode transformar seu negócio. Vamos conversar no WhatsApp!`,
-                curso_online: `${whatOffer} estruturado especialmente para ${targetAudience} que querem ${aspirations}. O programa combina ${competitive} com metodologia prática que aborda ${challenges} reais do mercado. Baseado em ${philosophy} e ${socialProof}, garantimos ${deliveryModel} que gera ${finalPromise}. Nosso compromisso com ${values} assegura que você alcance ${strategicObjective} em sua carreira.`
+                corporativo: `Nossos Serviços: ${whatOffer}. Metodologia: ${deliveryModel} com ${competitive}. ${socialProof}. Entre em contato via WhatsApp.`,
+                servicos: `Serviços: ${whatOffer} com ${competitive}. Metodologia: ${deliveryModel} personalizado. ${socialProof}. Vamos conversar no WhatsApp!`,
+                curso_online: `Programa: ${whatOffer} com metodologia prática. Diferenciais: ${competitive}. ${socialProof}. Matricule-se via WhatsApp!`
               },
               contato: {
-                corporativo: `Pronto para ${aspirations} com a ${company}? Sabemos que ${targetAudience} buscam ${strategicObjective}, e é exatamente isso que oferecemos através de ${deliveryModel}. Nossa equipe está preparada para entregar ${finalPromise} baseado em ${philosophy} e ${values}. ${socialProof} nos permite garantir que você alcance seus objetivos. Não perca mais tempo - clique no WhatsApp e vamos conversar agora mesmo!`,
-                servicos: `Vamos conversar sobre como ${aspirations}? Especializado em ${whatOffer}, estou pronto para ajudar ${targetAudience} a superar ${challenges}. Meu ${deliveryModel} é baseado em ${philosophy} e ${values}, garantindo ${finalPromise}. ${socialProof} me permite assegurar que você alcance ${strategicObjective}. Entre em contato via WhatsApp - sua transformação começa com uma simples mensagem!`,
-                curso_online: `Pronto para ${aspirations}? Entre em contato via WhatsApp e garante sua transformação! Nosso programa em ${whatOffer} foi desenvolvido para ${targetAudience} que querem superar ${challenges}. Com ${competitive} e ${socialProof}, oferecemos ${deliveryModel} que entrega ${finalPromise}. Baseado em ${philosophy} e ${values}, garantimos que você alcance ${strategicObjective}. Não perca esta oportunidade!`
+                corporativo: `Entre em contato com a ${company}! ${socialProof}. Clique no WhatsApp e vamos conversar agora mesmo!`,
+                servicos: `Vamos conversar? Especializado em ${whatOffer}. ${socialProof}. Entre em contato via WhatsApp!`,
+                curso_online: `Matricule-se agora! Programa: ${whatOffer}. ${socialProof}. Entre em contato via WhatsApp!`
               },
               diferenciais: {
-                corporativo: `O que torna a ${company} única? Nosso ${competitive} combinado com ${philosophy} faz toda a diferença. Enquanto ${marketContext} apresenta desafios, nós oferecemos ${whatOffer} através de ${deliveryModel} baseado em ${values}. ${socialProof} nos permite garantir ${finalPromise} para ${targetAudience}. Nossa missão é ${strategicObjective}, sempre priorizando ${aspirations} de nossos clientes.`,
-                servicos: `Por que escolher meu trabalho? Porque ${competitive} é meu diferencial para ajudar ${targetAudience} a ${aspirations}. Enquanto outros oferecem soluções genéricas, eu entrego ${whatOffer} através de ${deliveryModel} personalizado. Guiado por ${philosophy} e ${values}, garanto ${finalPromise}. ${socialProof} me permite assegurar que você alcance ${strategicObjective} com excelência.`,
-                curso_online: `O que faz nosso programa ser diferente? ${competitive} aplicado especificamente para ${targetAudience} que querem ${aspirations}. Enquanto ${marketContext} cria desafios, oferecemos ${whatOffer} com ${deliveryModel} baseado em ${philosophy}. ${socialProof} e compromisso com ${values} garantem ${finalPromise}. Nosso objetivo é que você alcance ${strategicObjective} de forma sustentável.`
+                corporativo: `Nossos Diferenciais: ${competitive}. Valores: ${values}. ${socialProof}. Nossa missão: ${finalPromise}.`,
+                servicos: `Meus Diferenciais: ${competitive}. Especialidade: ${whatOffer} personalizado. ${socialProof}. Valores: ${values}.`,
+                curso_online: `Diferenciais do Programa: ${competitive}. Especialização: ${whatOffer}. ${socialProof}. Garantia: ${finalPromise}.`
               }
             };
             
