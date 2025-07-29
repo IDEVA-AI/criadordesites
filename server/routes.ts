@@ -337,6 +337,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate optimized ultra-compact prompt
+  app.get('/api/projects/:id/prompt-optimized', authMiddleware, async (req, res) => {
+    try {
+      const alunoId = req.aluno!.id;
+      const projectId = parseInt(req.params.id);
+      
+      // Verify project ownership
+      const project = await storage.getProject(projectId, alunoId);
+      if (!project) {
+        return res.status(404).json({ message: "Projeto não encontrado" });
+      }
+
+      const briefing = await storage.getBriefing(projectId);
+      const sections = await storage.getContentSections(projectId);
+      
+      if (!briefing || !sections || sections.length === 0) {
+        return res.status(400).json({ message: "Dados incompletos para gerar prompt otimizado" });
+      }
+
+      // Helper function to truncate text intelligently
+      const truncate = (text: string | null | undefined, maxLength: number): string => {
+        if (!text || text.length <= maxLength) return text || '';
+        return text.substring(0, maxLength).replace(/\s+\S*$/, '') + '...';
+      };
+
+      // Get strategic variables with proper typing
+      const vars = (briefing.strategicVariables as any) || {};
+      
+      // Get section contents
+      const sectionMap = sections.reduce((acc: any, section: any) => {
+        acc[section.sectionKey] = section.content;
+        return acc;
+      }, {});
+
+      // Generate ultra-optimized prompt (max 400 characters)
+      const optimizedPrompt = `Crie site ${project.siteType} para ${project.companyName} - ${project.segment}
+
+DIFERENCIAL: ${vars.competitive_differential || 'Atendimento diferenciado'}
+PÚBLICO: ${vars.target_audience || 'Clientes em geral'}
+OBJETIVO: ${vars.strategic_objective || 'Gerar leads e vendas'}
+
+SEÇÕES:
+• Home: ${truncate(sectionMap.home, 60)}
+• Sobre: ${truncate(sectionMap.sobre, 60)}
+• Serviços: ${truncate(sectionMap.servicos, 60)}
+• Contato: WhatsApp ${project.whatsapp}
+
+DESIGN: ${briefing.primaryColor || '#3B82F6'} + ${briefing.secondaryColor || '#10B981'}, estilo ${briefing.visualStyle || 'moderno'}
+Tech: Tailwind CSS + shadcn/ui + WhatsApp integration`;
+
+      res.json({ 
+        content: optimizedPrompt, 
+        characterCount: optimizedPrompt.length,
+        isOptimized: true
+      });
+    } catch (error) {
+      console.error("Error generating optimized prompt:", error);
+      res.status(500).json({ message: "Falha ao gerar prompt otimizado" });
+    }
+  });
+
   // Strategic Variables Generation endpoint
   app.post('/api/projects/:id/generate-strategic-variables', authMiddleware, async (req, res) => {
     try {
