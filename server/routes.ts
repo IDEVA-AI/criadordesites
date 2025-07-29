@@ -365,13 +365,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get strategic variables with proper typing
       const vars = (briefing.strategicVariables as any) || {};
       
-      // Get section contents
+      // Get section contents with better mapping
       const sectionMap = sections.reduce((acc: any, section: any) => {
         acc[section.sectionKey] = section.content;
         return acc;
       }, {});
 
-      // Generate ultra-optimized prompt (max 400 characters)
+      // Helper function to get section content with fallbacks
+      const getSectionContent = (sectionKeys: string[], fallback: string) => {
+        for (const key of sectionKeys) {
+          if (sectionMap[key] && sectionMap[key].trim()) {
+            return truncate(sectionMap[key], 45);
+          }
+        }
+        return fallback;
+      };
+
+      // Generate ultra-optimized prompt (max 500 characters for better content)
       const optimizedPrompt = `Crie site ${project.siteType} para ${project.companyName} - ${project.segment}
 
 DIFERENCIAL: ${vars.competitive_differential || 'Atendimento diferenciado'}
@@ -379,10 +389,10 @@ PÚBLICO: ${vars.target_audience || 'Clientes em geral'}
 OBJETIVO: ${vars.strategic_objective || 'Gerar leads e vendas'}
 
 SEÇÕES:
-• Home: ${truncate(sectionMap.home, 60)}
-• Sobre: ${truncate(sectionMap.sobre, 60)}
-• Serviços: ${truncate(sectionMap.servicos, 60)}
-• Contato: WhatsApp ${project.whatsapp}
+1. Home: ${getSectionContent(['home', 'hero'], 'Página inicial impactante')}
+2. Sobre: ${getSectionContent(['sobre', 'sobre-nos', 'sobre-mim'], 'História da empresa')}
+3. Serviços: ${getSectionContent(['servicos', 'solucao', 'produtos'], 'Serviços oferecidos')}  
+4. Contato: WhatsApp ${project.whatsapp}
 
 DESIGN: ${briefing.primaryColor || '#3B82F6'} + ${briefing.secondaryColor || '#10B981'}, estilo ${briefing.visualStyle || 'moderno'}
 Tech: Tailwind CSS + shadcn/ui + WhatsApp integration`;

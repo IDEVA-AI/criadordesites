@@ -23,7 +23,7 @@
 - Conteúdo truncado inteligentemente
 - Foco apenas nos dados essenciais
 
-### Conteúdo Incluído
+### Conteúdo Incluído (ATUALIZADO)
 ```
 Crie site ${siteType} para ${companyName} - ${segment}
 
@@ -32,13 +32,21 @@ PÚBLICO: ${target_audience}
 OBJETIVO: ${strategic_objective}
 
 SEÇÕES:
-• Home: (conteúdo truncado 60 chars)
-• Sobre: (conteúdo truncado 60 chars)
-• Serviços: (conteúdo truncado 60 chars)
-• Contato: WhatsApp ${whatsapp}
+1. Home: [conteúdo real truncado 45 chars]
+2. Sobre: [conteúdo real truncado 45 chars]
+3. Serviços: [conteúdo real truncado 45 chars]
+4. Contato: WhatsApp ${whatsapp}
 
 DESIGN: ${primaryColor} + ${secondaryColor}, estilo ${visualStyle}
 Tech: Tailwind CSS + shadcn/ui + WhatsApp integration
+```
+
+### Melhorias Implementadas
+- ✅ Conteúdo real das seções é capturado
+- ✅ Sistema de fallbacks para diferentes nomes de seções
+- ✅ Numeração clara das seções (1, 2, 3, 4)
+- ✅ Truncamento inteligente preservando palavras completas
+- ✅ Múltiplas opções de nomes por seção (home/hero, sobre/sobre-nos, etc.)
 ```
 
 ## 🧪 Como Testar
