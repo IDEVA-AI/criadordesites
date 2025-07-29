@@ -187,6 +187,23 @@ export default function BriefingPage() {
     return Math.min(Math.max(totalLines, minRows), maxRows);
   };
 
+  // Function to determine text color based on background color brightness
+  const getTextColor = (hexColor: string): string => {
+    // Remove # if present
+    const hex = hexColor.replace('#', '');
+    
+    // Parse RGB values
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    
+    // Calculate brightness using relative luminance formula
+    const brightness = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    
+    // Return white for dark colors, black for light colors
+    return brightness > 0.5 ? '#000000' : '#FFFFFF';
+  };
+
   const handleSave = () => {
     saveBriefing.mutate(briefingData);
   };
@@ -638,11 +655,15 @@ export default function BriefingPage() {
                             style={{ backgroundColor: primaryColor }}
                           />
                         </PopoverTrigger>
-                        <PopoverContent className="w-64 p-4" align="start" side="bottom">
+                        <PopoverContent className="w-64 p-4" align="center" side="bottom" sideOffset={5}>
                           <div className="space-y-3">
                             <Label className="text-sm font-medium">Escolha uma cor</Label>
                             <div 
-                              className="w-full h-10 border border-gray-300 rounded cursor-pointer bg-orange-400 flex items-center justify-center text-white text-sm font-medium hover:bg-orange-500 transition-colors"
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer flex items-center justify-center text-sm font-medium hover:opacity-80 transition-opacity"
+                              style={{ 
+                                backgroundColor: primaryColor,
+                                color: getTextColor(primaryColor)
+                              }}
                               onClick={() => primaryColorRef.current?.click()}
                             >
                               Clique para escolher
@@ -693,11 +714,15 @@ export default function BriefingPage() {
                             style={{ backgroundColor: secondaryColor }}
                           />
                         </PopoverTrigger>
-                        <PopoverContent className="w-64 p-4" align="start" side="bottom">
+                        <PopoverContent className="w-64 p-4" align="center" side="bottom" sideOffset={5}>
                           <div className="space-y-3">
                             <Label className="text-sm font-medium">Escolha uma cor</Label>
                             <div 
-                              className="w-full h-10 border border-gray-300 rounded cursor-pointer bg-orange-400 flex items-center justify-center text-white text-sm font-medium hover:bg-orange-500 transition-colors"
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer flex items-center justify-center text-sm font-medium hover:opacity-80 transition-opacity"
+                              style={{ 
+                                backgroundColor: secondaryColor,
+                                color: getTextColor(secondaryColor)
+                              }}
                               onClick={() => secondaryColorRef.current?.click()}
                             >
                               Clique para escolher
