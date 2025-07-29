@@ -90,25 +90,74 @@ export default function PromptPage() {
 
       // Mapping template variables to actual data
       const templateVariables = {
+        // Company Information
+        EMPRESA: (project as Project).name || (project as Project).companyName || 'Nome da Empresa',
         COMPANY_NAME: (project as Project).name || (project as Project).companyName || 'Nome da Empresa',
+        SETOR: strategicVars.business_sector || (project as Project).segment || 'Setor de Atuação',
         BUSINESS_SECTOR: strategicVars.business_sector || (project as Project).segment || 'Setor de Atuação',
+        LOCALIZACAO: (project as Project).location || 'Localização',
         COMPANY_LOCATION: (project as Project).location || 'Localização',
+        ANOS_EXPERIENCIA: strategicVars.social_proof || 'Experiência no mercado',
         SOCIAL_PROOF: strategicVars.social_proof || 'Experiência no mercado',
+        
+        // Strategic Variables
         WEBSITE_OBJETIVO: (project as any).siteObjectives || (briefing as any)?.siteObjective || 'Objetivos do site',
+        PUBLICO_ALVO: strategicVars.target_audience || (briefing as any)?.targetAudience || 'Público-alvo',
         TARGET_AUDIENCE: strategicVars.target_audience || (briefing as any)?.targetAudience || 'Público-alvo',
+        PROBLEMA_PRINCIPAL: strategicVars.audience_challenges || 'Desafios do público',
         AUDIENCE_CHALLENGES: strategicVars.audience_challenges || 'Desafios do público',
+        DESEJO_PRINCIPAL: strategicVars.audience_aspirations || 'Aspirações do público',
         AUDIENCE_ASPIRATIONS: strategicVars.audience_aspirations || 'Aspirações do público',
+        OBJECOES_COMUNS: strategicVars.audience_challenges || 'Desafios do público',
+        URGENCIA: strategicVars.market_context || 'Contexto de mercado',
         MARKET_CONTEXT: strategicVars.market_context || 'Contexto de mercado',
+        
+        // Value Proposition
+        DIFERENCIAL_UNICO: strategicVars.competitive_differential || (briefing as any)?.differentials || 'Diferencial competitivo',
         COMPETITIVE_DIFFERENTIAL: strategicVars.competitive_differential || (briefing as any)?.differentials || 'Diferencial competitivo',
+        BENEFICIO_PRINCIPAL: strategicVars.what_i_offer || 'O que oferecemos',
         WHAT_I_OFFER: strategicVars.what_i_offer || 'O que oferecemos',
+        METODO_PROPRIO: strategicVars.delivery_model || 'Modelo de entrega',
         DELIVERY_MODEL: strategicVars.delivery_model || 'Modelo de entrega',
+        PROVA_SOCIAL: strategicVars.social_proof || 'Experiência no mercado',
+        GARANTIA: strategicVars.final_promise || 'Promessa final',
         FINAL_PROMISE: strategicVars.final_promise || 'Promessa final',
+        
+        // Communication Style
+        TOM_VOZ: strategicVars.brand_voice || 'Tom de voz',
         BRAND_VOICE: strategicVars.brand_voice || 'Tom de voz',
+        PERSONALIDADE: strategicVars.core_philosophy || 'Filosofia central',
         CENTRAL_PHILOSOPHY: strategicVars.core_philosophy || 'Filosofia central',
-        WHATSAPP_NUMBER: (briefing as any)?.whatsapp || '(00) 00000-0000',
-        COMPANY_EMAIL: (briefing as any)?.email || 'contato@empresa.com',
-        PRIMARY_COLORS: (briefing as any)?.primaryColors || '#000000',
-        SECONDARY_COLORS: (briefing as any)?.secondaryColors || '#ffffff',
+        LINGUAGEM: strategicVars.brand_voice || 'Tom de voz',
+        EMOCAO_DESEJADA: 'Confiança e segurança',
+        
+        // Services/Products  
+        SERVICO_1: strategicVars.what_i_offer || 'Serviço principal',
+        SERVICO_2: strategicVars.delivery_model || 'Modelo de entrega',
+        SERVICO_3: strategicVars.competitive_differential || 'Consultoria especializada',
+        PRODUTO_ESTRELA: strategicVars.what_i_offer || 'Produto principal',
+        TICKET_MEDIO: 'Sob consulta',
+        
+        // Contact & Conversion
+        WHATSAPP: (project as Project).whatsapp || (briefing as any)?.whatsapp || '(00) 00000-0000',
+        WHATSAPP_NUMBER: (project as Project).whatsapp || (briefing as any)?.whatsapp || '(00) 00000-0000',
+        EMAIL: (project as Project).email || (briefing as any)?.email || 'contato@empresa.com',
+        COMPANY_EMAIL: (project as Project).email || (briefing as any)?.email || 'contato@empresa.com',
+        ENDERECO: (project as Project).location || 'Localização',
+        REDES_SOCIAIS: 'Instagram, LinkedIn',
+        CTA_PRINCIPAL: 'Falar no WhatsApp Agora',
+        HORARIO_FUNCIONAMENTO: 'Segunda a Sexta, 8h às 18h',
+        
+        // Design & Brand
+        COR_PRIMARIA: (briefing as any)?.preferredColors?.split(',')[0]?.trim() || '#000000',
+        PRIMARY_COLORS: (briefing as any)?.preferredColors?.split(',')[0]?.trim() || '#000000',
+        COR_SECUNDARIA: (briefing as any)?.preferredColors?.split(',')[1]?.trim() || '#ffffff',
+        SECONDARY_COLORS: (briefing as any)?.preferredColors?.split(',')[1]?.trim() || '#ffffff',
+        COR_ACCENT: '#28a745',
+        ESTILO_VISUAL: (briefing as any)?.visualStyle || 'Moderno e profissional',
+        INSPIRACAO: 'Sites de alta conversão',
+        
+        // Content Sections
         CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
         CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
         CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
