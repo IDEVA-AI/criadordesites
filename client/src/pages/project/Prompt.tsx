@@ -115,8 +115,12 @@ export default function PromptPage() {
 
       // Replace all template variables in the structure
       Object.entries(templateVariables).forEach(([key, value]) => {
-        const placeholder = `{{${key}}}`;
-        templateStructure = templateStructure.replace(new RegExp(placeholder, 'g'), value);
+        // Try both single and double brace formats
+        const doubleBracePlaceholder = `{{${key}}}`;
+        const singleBracePlaceholder = `{${key}}`;
+        
+        templateStructure = templateStructure.replace(new RegExp(doubleBracePlaceholder.replace(/[{}]/g, '\\$&'), 'g'), value);
+        templateStructure = templateStructure.replace(new RegExp(singleBracePlaceholder.replace(/[{}]/g, '\\$&'), 'g'), value);
       });
 
       return templateStructure;
