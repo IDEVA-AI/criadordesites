@@ -754,7 +754,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
               objecaoEvitada: 'se preocupar com resultados insatisfatórios'
             };
 
-            // If businessSummary contains specific information, try to adapt the mapping
+            // Priority 1: Check segment first to ensure correct category
+            if (segment === 'Serviços Automotivos') {
+              return `Eu ajudo proprietários de veículos que sofrem com problemas mecânicos e falta de manutenção adequada a receber serviços automotivos especializados e peças de qualidade, para que possam manter seus veículos funcionando perfeitamente e com segurança, sem que se preocupem com quebras inesperadas ou serviços de baixa qualidade.`;
+            }
+            
+            if (segment === 'Marketing Digital') {
+              return `Eu ajudo empresas que sofrem com dificuldades para alcançar o público-alvo online a criar estratégias de marketing digital personalizadas, para que possam aumentar visibilidade e gerar mais vendas, sem que desperdicem investimento em campanhas ineficazes.`;
+            }
+            
+            if (segment === 'Medicina e Saúde') {
+              return `Eu ajudo pacientes que sofrem com dificuldades para encontrar atendimento médico especializado a receber consultas e tratamentos personalizados, para que possam recuperar e manter a saúde, sem que enfrentem filas longas ou atendimento impessoal.`;
+            }
+            
+            if (segment === 'Veterinária e Pet Shop') {
+              return `Eu ajudo tutores de pets que sofrem com dificuldades para encontrar cuidados veterinários de qualidade a garantir atendimento especializado e produtos confiáveis, para que possam manter a saúde e bem-estar dos seus animais, sem que se preocupem com a qualidade do atendimento.`;
+            }
+            
+            if (segment === 'Tecnologia') {
+              return `Eu ajudo empresas que sofrem com desafios tecnológicos a implementar soluções digitais eficientes, para que possam otimizar processos e aumentar produtividade, sem que lidem com sistemas complexos.`;
+            }
+
+            if (segment === 'Nutrição') {
+              return `Eu ajudo pessoas que sofrem com dificuldades para manter uma alimentação saudável a receber orientação nutricional personalizada, para que possam alcançar seus objetivos de saúde através da alimentação, sem que sigam dietas restritivas inadequadas.`;
+            }
+
+            if (segment === 'Personal Trainer') {
+              return `Eu ajudo pessoas que sofrem com falta de motivação para exercitar-se a receber treinamento personalizado e acompanhamento, para que possam alcançar seus objetivos fitness com segurança, sem que se machuquem ou desistam por falta de orientação.`;
+            }
+
+            if (segment === 'Psicologia') {
+              return `Eu ajudo pessoas que sofrem com dificuldades emocionais a receber atendimento psicológico especializado, para que possam desenvolver ferramentas para lidar com desafios emocionais, sem que carreguem problemas sozinhas.`;
+            }
+
+            if (segment === 'Restaurante') {
+              return `Eu ajudo pessoas que sofrem com dificuldade para encontrar refeições saborosas a desfrutar de pratos deliciosos e experiência gastronômica única, para que possam viver momentos especiais com comida de qualidade, sem que se preocupem com a qualidade da comida.`;
+            }
+
+            if (segment === 'Turismo') {
+              return `Eu ajudo pessoas que sofrem com dificuldades para planejar viagens a criar roteiros personalizados e experiências únicas, para que possam viver viagens inesquecíveis com tranquilidade, sem que percam tempo com planejamento frustrante.`;
+            }
+
+            if (segment === 'Consultoria') {
+              return `Eu ajudo empresas que sofrem com desafios complexos e falta de expertise a receber consultoria especializada e soluções estratégicas, para que possam resolver problemas e otimizar resultados, sem que tomem decisões equivocadas.`;
+            }
+
+            if (segment === 'Educação') {
+              return `Eu ajudo profissionais que sofrem com falta de capacitação adequada a adquirir conhecimentos através de cursos especializados, para que possam avançar na carreira, sem que percam tempo com conteúdos desatualizados.`;
+            }
+            
+            // Priority 2: If businessSummary contains specific information, try to adapt the mapping
             if (businessSummary && businessSummary.length > 10) {
               // Customize based on business summary content
               const summaryLower = businessSummary.toLowerCase();
@@ -775,7 +824,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 return `Eu ajudo profissionais que sofrem com falta de capacitação adequada a adquirir conhecimentos através de cursos especializados, para que possam avançar na carreira, sem que percam tempo com conteúdos desatualizados.`;
               }
               
-              if (summaryLower.includes('automotiv') || summaryLower.includes('carro') || summaryLower.includes('veículo') || summaryLower.includes('mecânic')) {
+              if (summaryLower.includes('automotiv') || summaryLower.includes('carro') || summaryLower.includes('veículo') || summaryLower.includes('mecânic') || summaryLower.includes('suspensão') || summaryLower.includes('alinhamento') || summaryLower.includes('auto peça') || summaryLower.includes('automecânica') || summaryLower.includes('premier')) {
                 return `Eu ajudo proprietários de veículos que sofrem com problemas mecânicos e falta de manutenção adequada a receber serviços automotivos especializados e peças de qualidade, para que possam manter seus veículos funcionando perfeitamente e com segurança, sem que se preocupem com quebras inesperadas ou serviços de baixa qualidade.`;
               }
               
