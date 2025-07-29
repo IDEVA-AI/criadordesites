@@ -189,7 +189,7 @@ export default function PromptPage() {
 
       // Replace all template variables
       const templateVariables = {
-        WEBSITE_OBJETIVO: (briefing as any)?.siteObjectives || 'Criar um site de alta conversão',
+        WEBSITE_OBJETIVO: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
         COMPANY_NAME: project?.companyName || 'Nome da Empresa',
         BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
         COMPANY_LOCATION: project?.location || 'Localização',
@@ -271,7 +271,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
 
       // Replace all template variables (same as V2.0 but using optimized template)
       const templateVariables = {
-        WEBSITE_OBJETIVO: (briefing as any)?.siteObjectives || 'Criar um site de alta conversão',
+        WEBSITE_OBJETIVO: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
         COMPANY_NAME: project?.companyName || 'Nome da Empresa',
         BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
         COMPANY_LOCATION: project?.location || 'Localização',
@@ -376,7 +376,7 @@ Você é um especialista em desenvolvimento web focado em criar sites institucio
 
 ## 🎯 OBJETIVO DO SITE
 
-${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Apresentar a marca como referência no mercado, destacando credibilidade e expertise. Facilitar contato direto via WhatsApp para consultas e orçamentos.'}
+${(briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Apresentar a marca como referência no mercado, destacando credibilidade e expertise. Facilitar contato direto via WhatsApp para consultas e orçamentos.'}
 
 ## 📝 CONTEÚDO DAS SEÇÕES
 
@@ -413,7 +413,7 @@ ${section.content}
 **WhatsApp:** ${(briefing as any)?.whatsapp}
 
 ## Objetivo
-${(project as any).siteObjectives || 'Apresentar a marca e facilitar contato via WhatsApp'}
+${(briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Apresentar a marca e facilitar contato via WhatsApp'}
 
 ## Conteúdo
 ${(sections as ContentSection[])?.map((section: ContentSection) => `**${section.sectionKey}:** ${section.content}`).join('\n') || 'Conteúdo personalizado'}
@@ -436,7 +436,7 @@ ${(sections as ContentSection[])?.map((section: ContentSection) => `**${section.
 
 ## 🎯 OBJETIVO ESTRATÉGICO DO SITE
 
-${(project as any).siteObjectives || (briefing as any)?.siteObjective || 'Apresentar a marca como referência no mercado, destacando credibilidade e expertise através de um site profissional que facilite o contato direto via WhatsApp para consultas e orçamentos.'}
+${(briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Apresentar a marca como referência no mercado, destacando credibilidade e expertise através de um site profissional que facilite o contato direto via WhatsApp para consultas e orçamentos.'}
 
 ## 📞 INFORMAÇÕES DE CONTATO
 
