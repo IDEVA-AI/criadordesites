@@ -153,7 +153,7 @@ export default function PromptPage() {
         PRIMARY_COLORS: (briefing as any)?.primaryColor || '#3B82F6',
         COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
         SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
-        COR_ACCENT: '#28a745',
+
         ESTILO_VISUAL: (briefing as any)?.visualStyle || 'Moderno e profissional',
         INSPIRACAO: 'Sites de alta conversão',
         
