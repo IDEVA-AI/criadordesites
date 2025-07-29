@@ -50,6 +50,10 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 29, 2025)
+- **PROGRESS BAR COMPLETION**: Após salvar prompt, projeto é marcado como currentStep=4 para barra de progresso 100%
+- **AUTO REDIRECT AFTER SAVE**: Usuário é redirecionado automaticamente para dashboard após salvar prompt (1.5s delay)
+- **BRIEFING UX IMPROVEMENTS**: Removida caixa de análise estratégica IA (executa automaticamente), melhorado seletor de cores com contraste inteligente
+- **TOAST NOTIFICATIONS FIXED**: Duração ajustada para 5s e posicionamento superior direito
 - **TEMPLATE SYSTEM CLEANUP**: Removido template Ultra-Enxuto conforme solicitação do usuário
 - **SYSTEM SIMPLIFICATION**: Sistema mantém três templates principais (Completo, Enxuto, V2.0)
 - **DETAILED DESIGN INSTRUCTIONS IMPLEMENTED**: Implementadas instruções detalhadas de design nos prompts finais:

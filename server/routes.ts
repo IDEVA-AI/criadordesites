@@ -324,9 +324,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const promptData = insertPromptSchema.parse({ ...req.body, projectId });
       const prompt = await storage.upsertPrompt(promptData);
       
-      // Update project to completed
+      // Update project to completed with step 4 for full progress bar
       await storage.updateProject(projectId, alunoId, { 
         status: 'concluido',
+        currentStep: 4,
         completedAt: new Date()
       });
       
