@@ -60,12 +60,38 @@
 
 /* Toast positioning - move to top right */
 [data-sonner-toaster] {
+  position: fixed !important;
   top: 1rem !important;
   right: 1rem !important;
   left: auto !important;
   bottom: auto !important;
+  z-index: 9999 !important;
 }
 
 [data-sonner-toast] {
   transform: translateX(0) !important;
+}
+
+/* Alternative selectors for toast positioning */
+.sonner-toaster {
+  position: fixed !important;
+  top: 1rem !important;
+  right: 1rem !important;
+  left: auto !important;
+  bottom: auto !important;
+  z-index: 9999 !important;
+}
+
+/* Shadcn UI toast container */
+[data-radix-toast-viewport] {
+  position: fixed !important;
+  top: 1rem !important;
+  right: 1rem !important;
+  left: auto !important;  
+  bottom: auto !important;
+  z-index: 9999 !important;
+}
+
+.toast {
+  position: relative !important;
 }
