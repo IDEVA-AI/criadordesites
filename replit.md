@@ -47,10 +47,18 @@ The backend is built with Node.js and Express:
 - CRUD operations for projects with proper authorization
 - Project templates for different site types (corporate, services, online courses)
 
+### Visual Style Intelligence System
+- User-selected color analysis (warm/cool, vibrant/elegant, dark/light)
+- Segment-based branding recommendations (medicine, technology, automotive, etc.)
+- Brand voice integration (technical, empathetic, motivational)
+- Strategic color application guidelines for CTAs and brand elements
+- Dynamic visual style generation combining user preferences with AI analysis
+
 ### Content Generation Pipeline
-1. **Briefing Collection**: Strategic variables and business information
+1. **Briefing Collection**: Strategic variables, business information, and user-selected colors
 2. **Content Generation**: AI-powered section content creation
-3. **Prompt Assembly**: Final prompt generation for website builders
+3. **Visual Style Analysis**: Intelligent branding analysis based on segment, brand voice, and user colors
+4. **Prompt Assembly**: Final prompt generation with personalized visual guidelines for website builders
 
 ### Database Schema
 - **alunos**: User accounts with authentication data
