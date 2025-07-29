@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +27,10 @@ export default function BriefingPage() {
   const [hasChanges, setHasChanges] = useState(false);
   const [primaryColor, setPrimaryColor] = useState("#3B82F6"); // Default blue
   const [secondaryColor, setSecondaryColor] = useState("#10B981"); // Default green
+  
+  // Refs for color inputs
+  const primaryColorRef = useRef<HTMLInputElement>(null);
+  const secondaryColorRef = useRef<HTMLInputElement>(null);
 
   // Fetch project data
   const { data: project, isLoading: projectLoading, error: projectError } = useQuery({
@@ -637,11 +641,18 @@ export default function BriefingPage() {
                         <PopoverContent className="w-64 p-4" align="start">
                           <div className="space-y-3">
                             <Label className="text-sm font-medium">Escolha uma cor</Label>
+                            <div 
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer bg-orange-400 flex items-center justify-center text-white text-sm font-medium hover:bg-orange-500 transition-colors"
+                              onClick={() => primaryColorRef.current?.click()}
+                            >
+                              Clique para escolher
+                            </div>
                             <input
+                              ref={primaryColorRef}
                               type="color"
                               value={primaryColor}
                               onChange={(e) => handleColorChange('primary', e.target.value)}
-                              className="w-full h-10 border border-gray-300 rounded cursor-pointer"
+                              className="hidden"
                             />
                             <div className="grid grid-cols-6 gap-2">
                               {['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
@@ -685,11 +696,18 @@ export default function BriefingPage() {
                         <PopoverContent className="w-64 p-4" align="start">
                           <div className="space-y-3">
                             <Label className="text-sm font-medium">Escolha uma cor</Label>
+                            <div 
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer bg-orange-400 flex items-center justify-center text-white text-sm font-medium hover:bg-orange-500 transition-colors"
+                              onClick={() => secondaryColorRef.current?.click()}
+                            >
+                              Clique para escolher
+                            </div>
                             <input
+                              ref={secondaryColorRef}
                               type="color"
                               value={secondaryColor}
                               onChange={(e) => handleColorChange('secondary', e.target.value)}
-                              className="w-full h-10 border border-gray-300 rounded cursor-pointer"
+                              className="hidden"
                             />
                             <div className="grid grid-cols-6 gap-2">
                               {['#10B981', '#3B82F6', '#EF4444', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
@@ -719,37 +737,7 @@ export default function BriefingPage() {
                 </div>
               </div>
 
-              {/* AI Generation Section */}
-              <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
-                      <Zap className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900">Análise Estratégica com IA</h3>
-                      <p className="text-sm text-gray-600">Preencha automaticamente as 13 variáveis baseado nos dados da sua empresa</p>
-                    </div>
-                  </div>
-                  <Button 
-                    onClick={() => generateStrategicVariables.mutate()}
-                    disabled={generateStrategicVariables.isPending}
-                    className="bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-90"
-                  >
-                    {generateStrategicVariables.isPending ? (
-                      <>
-                        <Spinner size="sm" className="mr-2" />
-                        Analisando...
-                      </>
-                    ) : (
-                      <>
-                        <Zap className="w-5 h-5 mr-2" />
-                        Gerar Briefing Completo
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
+
             </div>
           </CardContent>
         </Card>
