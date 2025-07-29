@@ -1,0 +1,76 @@
+Implemente as seguintes instruções nos prompts finais:
+HOME
+📐 LAYOUT & ESTRUTURA:
+Hero section com header fixo
+🎨 UI DESIGN:
+Banner principal fullscreen, título impactante, subtítulo explicativo, CTA primário destacado
+👤 UX DESIGN:
+Primeira impressão decisiva, navegação clara, call-to-action evidente
+✍️ COPY & CONTEÚDO:
+Título: máximo 8 palavras, subtítulo: benefício principal, CTA: ação específica
+📝 CONTEÚDO ESPECÍFICO:
+
+---
+
+SOBRE
+📐 LAYOUT & ESTRUTURA:
+Seção informativa com grid 50/50
+🎨 UI DESIGN:
+Imagem/vídeo institucional à esquerda, texto estruturado à direita, ícones de credibilidade
+👤 UX DESIGN:
+Construção de confiança, storytelling visual, elementos de prova social
+✍️ COPY & CONTEÚDO:
+História da empresa, missão clara, números/conquistas, tom pessoal e confiável
+📝 CONTEÚDO ESPECÍFICO:
+
+---
+DIFERENCIAIS
+📐 LAYOUT & ESTRUTURA:
+Grid de cards ou lista destacada
+🎨 UI DESIGN:
+Cards com ícones, títulos chamativos, descrições concisas, hierarquia visual clara
+👤 UX DESIGN:
+Escaneabilidade, compreensão rápida, destaque dos pontos fortes
+✍️ COPY & CONTEÚDO:
+Títulos objetivos, benefícios mensuráveis, linguagem de impacto, máximo 3-4 diferenciais
+📝 CONTEÚDO ESPECÍFICO:
+
+---
+
+SERVICOS
+📐 LAYOUT & ESTRUTURA:
+Grid responsivo de serviços
+🎨 UI DESIGN:
+Cards organizados, ícones representativos, preços/pacotes se aplicável, CTAs secundários
+👤 UX DESIGN:
+Organização clara, facilidade de comparação, caminho para conversão
+✍️ COPY & CONTEÚDO:
+Títulos dos serviços, descrições objetivas, benefícios específicos, indicação de resultados
+📝 CONTEÚDO ESPECÍFICO:
+
+---
+
+DEPOIMENTOS
+📐 LAYOUT & ESTRUTURA:
+Carousel ou grid de testimonials
+🎨 UI DESIGN:
+Cards com fotos dos clientes, estrelas/rating, aspas destacadas, dados do cliente
+👤 UX DESIGN:
+Credibilidade social, rotação automática, elementos de confiança
+✍️ COPY & CONTEÚDO:
+Depoimentos específicos, resultados mencionados, nomes e empresas reais, linguagem autêntica
+📝 CONTEÚDO ESPECÍFICO:
+
+---
+
+CONTATO
+📐 LAYOUT & ESTRUTURA:
+Formulário + informações de contato
+🎨 UI DESIGN:
+Formulário simplificado, informações de contato visíveis, mapa se aplicável, WhatsApp destacado
+👤 UX DESIGN:
+Redução de fricção, múltiplas formas de contato, resposta rápida esperada
+✍️ COPY & CONTEÚDO:
+CTA claro, campos essenciais apenas, expectativa de retorno, urgência controlada
+📝 CONTEÚDO ESPECÍFICO:
+

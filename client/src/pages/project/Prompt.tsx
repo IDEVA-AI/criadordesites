@@ -327,7 +327,9 @@ INSPIRACAO: "Sites de alta conversão"
 
 ## 📝 CONTEÚDO ESPECÍFICO DAS SEÇÕES
 
-### **1. HERO SECTION - DESIGN DE MÁXIMA EXCELÊNCIA**
+${generateSectionDesignInstructions('home', contentBySection.home || contentBySection.hero || 'Headline impactante será gerada baseada no problema + solução', project, briefing)}
+
+### **🎨 HERO SECTION - CSS DE MÁXIMA EXCELÊNCIA:**
 \`\`\`html
 <!-- ESTRUTURA HERO IMPACTANTE -->
 <section class="hero-section">
@@ -349,11 +351,6 @@ INSPIRACAO: "Sites de alta conversão"
     </div>
   </div>
 </section>
-\`\`\`
-
-**📝 CONTEÚDO COPY ESPECÍFICO:**
-\`\`\`
-${contentBySection.home || contentBySection.hero || 'Headline impactante será gerada baseada no problema + solução'}
 \`\`\`
 
 **🎨 CSS HERO DE ALTA CONVERSÃO:**
@@ -553,71 +550,15 @@ ${contentBySection.home || contentBySection.hero || 'Headline impactante será g
 - **IMAGEM:** Relacionada ao segmento ${strategicVars.business_sector || (project as Project).segment}
 - **CORES:** Overlay que harmoniza com ${(briefing as any)?.primaryColor || '#2563eb'}
 
-### **2. SOBRE NÓS - CONSTRUÇÃO DE AUTORIDADE**
-**📝 CONTEÚDO ESPECÍFICO:**
-\`\`\`
-${contentBySection.sobre || contentBySection['sobre-nos'] || 'História da empresa e credenciais serão apresentadas'}
-\`\`\`
+${generateSectionDesignInstructions('sobre', contentBySection.sobre || contentBySection['sobre-nos'] || 'História da empresa e credenciais serão apresentadas', project, briefing)}
 
-**🎨 DESIGN ESTRATÉGICO:**
-- Layout 60/40 (conteúdo + imagem da equipe/instalações)
-- Background sutil com padrão geométrico
-- Cards de credenciais com ícones de conquistas
-- Timeline visual da jornada da empresa
-- Cores: fundo branco com detalhes em ${(briefing as any)?.primaryColor || '#2563eb'}
+${generateSectionDesignInstructions('diferenciais', contentBySection.diferenciais || contentBySection.beneficios || 'Diferenciais únicos serão destacados em cards', project, briefing)}
 
-### **3. DIFERENCIAIS - VANTAGENS COMPETITIVAS**
-**📝 CONTEÚDO ESPECÍFICO:**
-\`\`\`
-${contentBySection.diferenciais || contentBySection.beneficios || 'Diferenciais únicos serão destacados em cards'}
-\`\`\`
+${generateSectionDesignInstructions('servicos', contentBySection.servicos || contentBySection.solucao || 'Serviços serão apresentados com benefícios claros', project, briefing)}
 
-**🎨 DESIGN IMPACTANTE:**
-- Grid 2x2 com cards interativos
-- Ícones personalizados para cada diferencial
-- Hover effects com elevação 3D
-- Background gradient sutil
-- Animações de entrada escalonadas (0.2s delay entre cards)
+${generateSectionDesignInstructions('depoimentos', contentBySection.depoimentos || 'Depoimentos persuasivos serão criados baseados no segmento', project, briefing)}
 
-### **4. SERVIÇOS/PRODUTOS - APRESENTAÇÃO PERSUASIVA**
-**📝 CONTEÚDO ESPECÍFICO:**
-\`\`\`
-${contentBySection.servicos || contentBySection.solucao || 'Serviços serão apresentados com benefícios claros'}
-\`\`\`
-
-**🎨 DESIGN PROFISSIONAL:**
-- Cards uniformes com imagens de alta qualidade
-- Preços/CTA individuais por serviço
-- Layout masonry responsivo
-- Badges de "Mais Popular" ou "Recomendado"
-- Micro-interações nos hovers
-
-### **5. DEPOIMENTOS/CASES - PROVA SOCIAL PODEROSA**
-**📝 CONTEÚDO ESPECÍFICO:**
-\`\`\`
-${contentBySection.depoimentos || 'Depoimentos persuasivos serão criados baseados no segmento'}
-\`\`\`
-
-**🎨 DESIGN DE CREDIBILIDADE:**
-- Carousel com fotos reais dos clientes
-- Cards com aspas grandes estilizadas
-- Estrelas de avaliação animadas
-- Background com depoimento em destaque
-- Navegação intuitiva com dots indicator
-
-### **6. CONTATO/CTA FINAL - CONVERSÃO MÁXIMA**
-**📝 CONTEÚDO ESPECÍFICO:**
-\`\`\`
-${contentBySection.contato || 'Seção de contato com urgência e eliminação de objeções'}
-\`\`\`
-
-**🎨 DESIGN DE ALTA CONVERSÃO:**
-- Background gradient dramático
-- CTA gigante centralizado com pulsação sutil
-- Elementos de urgência (contadores, ofertas limitadas)
-- Múltiplas formas de contato organizadas
-- Mapa/endereço se for negócio físico
-- Garantias e selos de segurança em destaque
+${generateSectionDesignInstructions('contato', contentBySection.contato || 'Seção de contato com urgência e eliminação de objeções', project, briefing)}
 
 ---
 
@@ -780,37 +721,17 @@ O site foi criado com o objetivo de ${(project as any).siteObjectives || (briefi
 
 ---
 
-## 📝 CONTEÚDO ESPECÍFICO DAS SEÇÕES
+${generateSectionDesignInstructions('home', contentBySection.home || contentBySection.hero || 'Conteúdo da seção inicial será gerado baseado no contexto do negócio', project, briefing)}
 
-### **HERO/HOME:**
-\`\`\`
-${contentBySection.home || contentBySection.hero || 'Conteúdo da seção inicial será gerado baseado no contexto do negócio'}
-\`\`\`
+${generateSectionDesignInstructions('sobre', contentBySection.sobre || contentBySection['sobre-nos'] || 'História e credenciais da empresa baseada no contexto fornecido', project, briefing)}
 
-### **SOBRE NÓS:**
-\`\`\`
-${contentBySection.sobre || contentBySection['sobre-nos'] || 'História e credenciais da empresa baseada no contexto fornecido'}
-\`\`\`
+${generateSectionDesignInstructions('diferenciais', contentBySection.diferenciais || contentBySection.beneficios || 'Principais vantagens competitivas baseadas no contexto', project, briefing)}
 
-### **DIFERENCIAIS:**
-\`\`\`
-${contentBySection.diferenciais || contentBySection.beneficios || 'Principais vantagens competitivas baseadas no contexto'}
-\`\`\`
+${generateSectionDesignInstructions('servicos', contentBySection.servicos || contentBySection.solucao || 'Descrição dos serviços oferecidos baseada no contexto', project, briefing)}
 
-### **SERVIÇOS:**
-\`\`\`
-${contentBySection.servicos || contentBySection.solucao || 'Descrição dos serviços oferecidos baseada no contexto'}
-\`\`\`
+${generateSectionDesignInstructions('depoimentos', contentBySection.depoimentos || 'Depoimentos serão gerados baseados no segmento e contexto fornecido', project, briefing)}
 
-### **DEPOIMENTOS:**
-\`\`\`
-${contentBySection.depoimentos || 'Depoimentos serão gerados baseados no segmento e contexto fornecido'}
-\`\`\`
-
-### **CONTATO:**
-\`\`\`
-${contentBySection.contato || 'Seção de contato será gerada com foco em conversão via WhatsApp'}
-\`\`\`
+${generateSectionDesignInstructions('contato', contentBySection.contato || 'Seção de contato será gerada com foco em conversão via WhatsApp', project, briefing)}
 
 ---
 
@@ -974,69 +895,17 @@ ${contentBySection.contato || 'Seção de contato será gerada com foco em conve
 
 ## 🏗️ ESTRUTURA DO SITE
 
-### 🔥 1. HERO SECTION
-**Layout:** Header fixo + hero fullscreen (60/40 split)  
-**UI:** {{COR_PRIMARIA}} para CTAs, tipografia moderna, CTA destacado  
-**UX:** Primeira impressão decisiva, proposta de valor clara  
-**Conteúdo:** Use {{CONTEUDO_HERO}} + dados relevantes para criar headline impactante + CTA WhatsApp
+${generateSectionDesignInstructions('home', contentBySection.home || contentBySection.hero || 'Conteúdo da seção home não disponível', project, briefing)}
 
-**📝 Conteúdo Específico:**
-${contentBySection.home || contentBySection.hero || 'Conteúdo da seção home não disponível'}
+${generateSectionDesignInstructions('sobre', contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['sobre-mim'] || 'Conteúdo da seção sobre não disponível', project, briefing)}
 
----
+${generateSectionDesignInstructions('diferenciais', contentBySection.diferenciais || contentBySection.beneficios || 'Conteúdo da seção diferenciais não disponível', project, briefing)}
 
-### 🏢 2. SOBRE NÓS  
-**Layout:** Grid 50/50 (imagem + texto)  
-**UI:** Ícones de credibilidade, hierarquia visual  
-**UX:** Construção de confiança, storytelling  
-**Conteúdo:** {{CONTEUDO_SOBRE}} + destaque para {{ANOS_EXPERIENCIA}} e credenciais
+${generateSectionDesignInstructions('servicos', contentBySection.servicos || contentBySection.solucao || contentBySection.conteudo || contentBySection.oferta || 'Conteúdo da seção serviços não disponível', project, briefing)}
 
-**📝 Conteúdo Específico:**
-${contentBySection.sobre || contentBySection['sobre-nos'] || contentBySection['sobre-mim'] || 'Conteúdo da seção sobre não disponível'}
+${generateSectionDesignInstructions('depoimentos', contentBySection.depoimentos || 'Conteúdo da seção depoimentos não disponível', project, briefing)}
 
----
-
-### ⚡ 3. DIFERENCIAIS
-**Layout:** Grid 2x2 ou 3x1 responsivo  
-**UI:** Cards com hover, ícones, {{COR_PRIMARIA}} nos destaques  
-**UX:** Escaneabilidade, comparação implícita  
-**Conteúdo:** {{CONTEUDO_DIFERENCIAIS}} estruturado em 3-4 pontos principais
-
-**📝 Conteúdo Específico:**
-${contentBySection.diferenciais || contentBySection.beneficios || 'Conteúdo da seção diferenciais não disponível'}
-
----
-
-### 🛠️ 4. SERVIÇOS
-**Layout:** Grid responsivo de cards  
-**UI:** Cards uniformes, ícones específicos  
-**UX:** Clareza sobre ofertas, foco em benefícios  
-**Conteúdo:** {{CONTEUDO_SERVICOS}} + CTA secundário
-
-**📝 Conteúdo Específico:**
-${contentBySection.servicos || contentBySection.solucao || contentBySection.conteudo || contentBySection.oferta || 'Conteúdo da seção serviços não disponível'}
-
----
-
-### 💬 5. DEPOIMENTOS
-**Layout:** Carousel ou grid 2x1  
-**UI:** Cards com aspas, {{COR_SECUNDARIA}} como apoio  
-**UX:** Credibilidade social, autenticidade  
-**Conteúdo:** {{CONTEUDO_DEPOIMENTOS}} ou gerar baseado em {{SEGMENTO}}
-
-**📝 Conteúdo Específico:**
-${contentBySection.depoimentos || 'Conteúdo da seção depoimentos não disponível'}
-
----
-
-### 📞 6. CONTATO
-**Layout:** Split 60/40 (CTA + informações)  
-**UI:** {{COR_PRIMARIA}} dominante, WhatsApp em evidência  
-**UX:** Múltiplas formas de contato, redução de fricção  
-**Conteúdo:** {{CONTEUDO_CONTATO}} + {{WHATSAPP}} + {{EMAIL}} + {{LOCALIZACAO}}
-
-**📝 Conteúdo Específico:**
-${contentBySection.contato || 'Conteúdo da seção contato não disponível'}
+${generateSectionDesignInstructions('contato', contentBySection.contato || 'Conteúdo da seção contato não disponível', project, briefing)}
 
 ---
 
