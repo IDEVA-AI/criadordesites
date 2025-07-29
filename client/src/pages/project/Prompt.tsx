@@ -252,13 +252,13 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
-  // Function to generate V2.1 Coding Template using database template
-  const generateV21CodingTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
+  // Function to generate V2.0 Beta Template using database template
+  const generateV2BetaTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
     try {
       // Fetch template from database
-      const response = await fetch(`/api/templates/v2.1-coding`);
+      const response = await fetch(`/api/templates/v2-beta`);
       if (!response.ok) {
-        throw new Error('Template V2.1 não encontrado no banco de dados');
+        throw new Error('Template V2.0 Beta não encontrado no banco de dados');
       }
       
       const templateData = await response.json();
@@ -269,7 +269,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
         return acc;
       }, {});
 
-      // Replace all template variables (same as V2.0 but using optimized template)
+      // Replace all template variables
       const templateVariables = {
         WEBSITE_OBJETIVO: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
         COMPANY_NAME: project?.companyName || 'Nome da Empresa',
@@ -299,6 +299,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
 
         ESTILO_VISUAL: generateVisualStyle(strategicVars, project, briefing),
         VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
+        INSPIRACAO: 'Sites de alta conversão',
         
         // Content Sections
         CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
@@ -317,25 +318,23 @@ Ocorreu um erro ao buscar o template do banco de dados.
 
       return templateStructure;
     } catch (error) {
-      console.error('Error generating V2.1 Coding template:', error);
-      return `# Template V2.1 Coding - Erro na Geração
+      console.error('Error generating V2.0 Beta template:', error);
+      return `# Template V2.0 Beta - Erro na Geração
 
-Ocorreu um erro ao buscar o template V2.1 do banco de dados.
+Ocorreu um erro ao buscar o template do banco de dados.
 
 **Dados do Projeto:**
 - Empresa: ${project?.companyName || 'N/A'}
 - Segmento: ${project?.segment || 'N/A'}
 - Localização: ${project?.location || 'N/A'}
-- WhatsApp: ${project?.whatsapp || 'N/A'}
-- Cores: ${(briefing as any)?.primaryColor || '#3B82F6'} / ${(briefing as any)?.secondaryColor || '#10B981'}
 
-*Template V2.1 Otimizado não disponível. Tente o V2.0 Coding.*`;
+*Template V2.0 Beta não disponível. Tente o V2.0 Coding.*`;
     }
   };
 
 
 
-  const generatePrompt = async (templateType: 'completo' | 'enxuto' | 'v2' | 'v2-coding' | 'v2.1-coding' = 'completo') => {
+  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' = 'v2-coding') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -357,151 +356,9 @@ Ocorreu um erro ao buscar o template V2.1 do banco de dados.
     // Extract strategic variables from briefing
     const strategicVars = (briefing as any)?.strategicVariables || {};
 
-    const generatedPrompt = templateType === 'v2.1-coding' ?
-    await generateV21CodingTemplate(project, briefing, sections as ContentSection[], strategicVars) :
-    templateType === 'v2-coding' ?
-    await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars) :
-    templateType === 'v2' ? 
-    `# 🚀 MetaPrompt Universal V2.0 - Sites de Alta Conversão
-
-Você é um especialista em desenvolvimento web focado em criar sites institucionais completos e responsivos que maximizam conversão via WhatsApp. Gere um site profissional baseado nas informações fornecidas.
-
-## 📊 DADOS DA EMPRESA
-
-**Empresa:** ${(project as Project).name || (project as Project).companyName}
-**Segmento:** ${(project as Project).segment}
-**Localização:** ${(project as Project).location}
-**Tipo de Site:** ${getSiteTypeLabel((project as any).siteType)}
-**WhatsApp:** ${(briefing as any)?.whatsapp || 'Não informado'}
-
-## 🎯 OBJETIVO DO SITE
-
-${(briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Apresentar a marca como referência no mercado, destacando credibilidade e expertise. Facilitar contato direto via WhatsApp para consultas e orçamentos.'}
-
-## 📝 CONTEÚDO DAS SEÇÕES
-
-${(sections as ContentSection[])?.map((section: ContentSection) => `
-### ${section.sectionKey.toUpperCase()}
-${section.content}
-`).join('') || 'Conteúdo será gerado baseado no contexto fornecido.'}
-
-## 🎨 ESPECIFICAÇÕES VISUAIS
-
-**Cores Primárias:** ${(briefing as any)?.primaryColors || 'A definir'}
-**Cores Secundárias:** ${(briefing as any)?.secondaryColors || 'A definir'}
-**Estilo Visual:** Moderno, profissional e focado em conversão
-
-## 📋 INSTRUÇÕES FINAIS
-
-1. Crie um site responsivo completo (HTML, CSS, JavaScript)
-2. Implemente design moderno e profissional
-3. Otimize para conversão via WhatsApp
-4. Garanta que todas as seções estejam integradas
-5. Use as cores e informações fornecidas
-6. Mantenha foco na experiência do usuário
-
-**GERAR O SITE COMPLETO AGORA.**
-
----
-
-*Template V2.0 criado para máxima conversão e usabilidade.*` :
-    templateType === 'enxuto' ?
-    `# MetaPrompt Enxuto - ${(project as Project).name || (project as Project).companyName}
-
-**Site:** ${getSiteTypeLabel((project as any).siteType)} para ${(project as Project).name}
-**Segmento:** ${(project as Project).segment} em ${(project as Project).location}
-**WhatsApp:** ${(briefing as any)?.whatsapp}
-
-## Objetivo
-${(briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Apresentar a marca e facilitar contato via WhatsApp'}
-
-## Conteúdo
-${(sections as ContentSection[])?.map((section: ContentSection) => `**${section.sectionKey}:** ${section.content}`).join('\n') || 'Conteúdo personalizado'}
-
-## Especificações
-- **Cores:** ${(briefing as any)?.primaryColors} / ${(briefing as any)?.secondaryColors}
-- **Responsivo:** Mobile-first
-- **Conversão:** Foco em WhatsApp
-- **Estilo:** Moderno e profissional
-
-**Criar site completo HTML+CSS+JS focado em conversão.**` :
-    `# MetaPrompt Universal - Criação de Sites Profissionais
-
-## 📋 INFORMAÇÕES DA EMPRESA
-
-**Nome da Empresa:** ${(project as Project).name || (project as Project).companyName}
-**Segmento de Atuação:** ${(project as Project).segment}
-**Localização:** ${(project as Project).location}
-**Tipo de Site:** ${getSiteTypeLabel((project as any).siteType)}
-
-## 🎯 OBJETIVO ESTRATÉGICO DO SITE
-
-${(briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Apresentar a marca como referência no mercado, destacando credibilidade e expertise através de um site profissional que facilite o contato direto via WhatsApp para consultas e orçamentos.'}
-
-## 📞 INFORMAÇÕES DE CONTATO
-
-**WhatsApp:** ${(briefing as any)?.whatsapp || 'A definir'}
-**E-mail:** ${(briefing as any)?.email || 'A definir'}
-
-## 🎨 IDENTIDADE VISUAL
-
-**Cores Primárias:** ${(briefing as any)?.primaryColors || 'A definir conforme identidade da marca'}
-**Cores Secundárias:** ${(briefing as any)?.secondaryColors || 'A definir conforme identidade da marca'}
-**Estilo Visual:** Moderno, profissional e alinhado com o segmento de ${(project as Project).segment}
-
-## 📝 CONTEÚDO PERSONALIZADO DAS SEÇÕES
-
-${(sections as ContentSection[])?.map((section: ContentSection) => `
-### ${section.sectionKey.toUpperCase()}
-
-${section.content}
-
----
-`).join('') || 'O conteúdo será desenvolvido baseado no contexto e segmento da empresa.'}
-
-## 🚀 ESPECIFICAÇÕES TÉCNICAS
-
-### Responsividade
-- Layout adaptável para desktop, tablet e mobile
-- Foco em experiência mobile-first
-- Navegação intuitiva em todos os dispositivos
-
-### Funcionalidades Obrigatórias
-- Header fixo com menu de navegação
-- Seções bem definidas e organizadas
-- Botões de WhatsApp integrados e destacados
-- Formulários de contato funcionais
-- Design moderno e profissional
-
-### Otimização para Conversão
-- CTAs (Call-to-Actions) estrategicamente posicionados
-- Foco no direcionamento para WhatsApp
-- Elementos de confiança e credibilidade
-- Velocidade de carregamento otimizada
-
-## 📋 INSTRUÇÕES PARA DESENVOLVIMENTO
-
-1. **Estrutura HTML5:** Semântica completa e acessível
-2. **CSS Responsivo:** Framework moderno (flexbox/grid)
-3. **JavaScript:** Interatividade e funcionalidades
-4. **Design System:** Consistência visual em todo o site
-5. **Integração WhatsApp:** Links diretos e bem posicionados
-6. **SEO Básico:** Meta tags e estrutura otimizada
-
-## 🎯 RESULTADO ESPERADO
-
-Um site institucional completo, moderno e responsivo que:
-- Apresente a empresa de forma profissional
-- Destaque os diferenciais competitivos
-- Facilite o contato via WhatsApp
-- Converta visitantes em leads qualificados
-- Funcione perfeitamente em todos os dispositivos
-
-**DESENVOLVER O SITE COMPLETO COM TODAS AS ESPECIFICAÇÕES ACIMA.**
-
----
-
-*Template criado para maximizar conversão através de design profissional e experiência otimizada.*`;
+    const generatedPrompt = templateType === 'v2-beta' ?
+    await generateV2BetaTemplate(project, briefing, sections as ContentSection[], strategicVars) :
+    await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars);
 
     setGeneratedPrompt(generatedPrompt);
   };
@@ -612,60 +469,26 @@ Um site institucional completo, moderno e responsivo que:
             <CardTitle>Escolha o Template</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="gap-4 space-y-4">
-              {/* Primeira linha - Templates básicos */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <Button 
-                  onClick={() => generatePrompt('completo')}
-                  disabled={!summary.allStepsComplete}
-                  variant="outline"
-                  className="border-blue-300 text-blue-600 hover:bg-blue-50"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Template Completo
-                </Button>
-                <Button 
-                  onClick={() => generatePrompt('enxuto')}
-                  disabled={!summary.allStepsComplete}
-                  variant="outline"
-                  className="border-orange-300 text-orange-600 hover:bg-orange-50"
-                >
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                  Template Enxuto
-                </Button>
-                <Button 
-                  onClick={() => generatePrompt('v2')}
-                  disabled={!summary.allStepsComplete}
-                  variant="outline"
-                  className="border-green-300 text-green-600 hover:bg-green-50"
-                >
-                  🚀
-                  <span className="ml-2">Template V2.0</span>
-                </Button>
-              </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Button 
+                onClick={() => generatePrompt('v2-coding')}
+                disabled={!summary.allStepsComplete}
+                variant="outline"
+                className="border-purple-300 text-purple-600 hover:bg-purple-50"
+              >
+                💻
+                <span className="ml-2">V2.0 Coding</span>
+              </Button>
               
-              {/* Segunda linha - Templates Coding */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button 
-                  onClick={() => generatePrompt('v2-coding')}
-                  disabled={!summary.allStepsComplete}
-                  variant="outline"
-                  className="border-purple-300 text-purple-600 hover:bg-purple-50"
-                >
-                  💻
-                  <span className="ml-2">V2.0 Coding</span>
-                </Button>
-                
-                <Button 
-                  onClick={() => generatePrompt('v2.1-coding')}
-                  disabled={!summary.allStepsComplete}
-                  variant="outline"
-                  className="border-indigo-300 text-indigo-600 hover:bg-indigo-50"
-                >
-                  ⚡
-                  <span className="ml-2">V2.1 Otimizado</span>
-                </Button>
-              </div>
+              <Button 
+                onClick={() => generatePrompt('v2-beta')}
+                disabled={!summary.allStepsComplete}
+                variant="outline"
+                className="border-green-300 text-green-600 hover:bg-green-50"
+              >
+                🚀
+                <span className="ml-2">V2.0 Beta</span>
+              </Button>
             </div>
           </CardContent>
         </Card>
