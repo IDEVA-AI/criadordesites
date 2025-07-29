@@ -187,68 +187,30 @@ export default function PromptPage() {
         return acc;
       }, {});
 
-      // Mapping template variables to actual data
+      // Replace all template variables
       const templateVariables = {
-        // Company Information
-        EMPRESA: (project as Project).name || (project as Project).companyName || 'Nome da Empresa',
-        COMPANY_NAME: (project as Project).name || (project as Project).companyName || 'Nome da Empresa',
-        SETOR: strategicVars.business_sector || (project as Project).segment || 'Setor de Atuação',
-        BUSINESS_SECTOR: strategicVars.business_sector || (project as Project).segment || 'Setor de Atuação',
-        LOCALIZACAO: (project as Project).location || 'Localização',
-        COMPANY_LOCATION: (project as Project).location || 'Localização',
-        ANOS_EXPERIENCIA: strategicVars.social_proof || 'Experiência no mercado',
-        SOCIAL_PROOF: strategicVars.social_proof || 'Experiência no mercado',
+        WEBSITE_OBJETIVO: (briefing as any)?.siteObjectives || 'Criar um site de alta conversão',
+        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
+        BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
+        COMPANY_LOCATION: project?.location || 'Localização',
+        SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
         
-        // Strategic Variables
-        WEBSITE_OBJETIVO: (project as any).siteObjectives || (briefing as any)?.siteObjective || 'Objetivos do site',
-        PUBLICO_ALVO: strategicVars.target_audience || (briefing as any)?.targetAudience || 'Público-alvo',
-        TARGET_AUDIENCE: strategicVars.target_audience || (briefing as any)?.targetAudience || 'Público-alvo',
-        PROBLEMA_PRINCIPAL: strategicVars.audience_challenges || 'Desafios do público',
-        AUDIENCE_CHALLENGES: strategicVars.audience_challenges || 'Desafios do público',
-        DESEJO_PRINCIPAL: strategicVars.audience_aspirations || 'Aspirações do público',
-        AUDIENCE_ASPIRATIONS: strategicVars.audience_aspirations || 'Aspirações do público',
-        OBJECOES_COMUNS: strategicVars.audience_challenges || 'Desafios do público',
-        URGENCIA: strategicVars.market_context || 'Contexto de mercado',
-        MARKET_CONTEXT: strategicVars.market_context || 'Contexto de mercado',
+        TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
+        AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
+        AUDIENCE_ASPIRATIONS: strategicVars?.audience_aspirations || 'Aspirações do público',
+        MARKET_CONTEXT: strategicVars?.market_context || 'Contexto de mercado',
         
-        // Value Proposition
-        DIFERENCIAL_UNICO: strategicVars.competitive_differential || (briefing as any)?.differentials || 'Diferencial competitivo',
-        COMPETITIVE_DIFFERENTIAL: strategicVars.competitive_differential || (briefing as any)?.differentials || 'Diferencial competitivo',
-        BENEFICIO_PRINCIPAL: strategicVars.what_i_offer || 'O que oferecemos',
-        WHAT_I_OFFER: strategicVars.what_i_offer || 'O que oferecemos',
-        METODO_PROPRIO: strategicVars.delivery_model || 'Modelo de entrega',
-        DELIVERY_MODEL: strategicVars.delivery_model || 'Modelo de entrega',
-        PROVA_SOCIAL: strategicVars.social_proof || 'Experiência no mercado',
-        GARANTIA: strategicVars.final_promise || 'Promessa final',
-        FINAL_PROMISE: strategicVars.final_promise || 'Promessa final',
+        COMPETITIVE_DIFFERENTIAL: strategicVars?.competitive_differential || 'Diferencial competitivo',
+        WHAT_I_OFFER: strategicVars?.what_i_offer || 'Principais ofertas',
+        DELIVERY_MODEL: strategicVars?.delivery_model || 'Modelo de entrega',
+        FINAL_PROMISE: strategicVars?.final_promise || 'Promessa final',
         
-        // Communication Style
-        TOM_VOZ: strategicVars.brand_voice || 'Tom de voz',
-        BRAND_VOICE: strategicVars.brand_voice || 'Tom de voz',
-        PERSONALIDADE: strategicVars.core_philosophy || 'Filosofia central',
-        CENTRAL_PHILOSOPHY: strategicVars.core_philosophy || 'Filosofia central',
-        LINGUAGEM: strategicVars.brand_voice || 'Tom de voz',
-        EMOCAO_DESEJADA: 'Confiança e segurança',
+        BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
+        CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
         
-        // Services/Products  
-        SERVICO_1: strategicVars.what_i_offer || 'Serviço principal',
-        SERVICO_2: strategicVars.delivery_model || 'Modelo de entrega',
-        SERVICO_3: strategicVars.competitive_differential || 'Consultoria especializada',
-        PRODUTO_ESTRELA: strategicVars.what_i_offer || 'Produto principal',
-        TICKET_MEDIO: 'Sob consulta',
+        WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
+        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
         
-        // Contact & Conversion
-        WHATSAPP: (project as Project).whatsapp || (briefing as any)?.whatsapp || '(00) 00000-0000',
-        WHATSAPP_NUMBER: (project as Project).whatsapp || (briefing as any)?.whatsapp || '(00) 00000-0000',
-        EMAIL: (project as Project).email || (briefing as any)?.email || 'contato@empresa.com',
-        COMPANY_EMAIL: (project as Project).email || (briefing as any)?.email || 'contato@empresa.com',
-        ENDERECO: (project as Project).location || 'Localização',
-        REDES_SOCIAIS: 'Instagram, LinkedIn',
-        CTA_PRINCIPAL: 'Falar no WhatsApp Agora',
-        HORARIO_FUNCIONAMENTO: 'Segunda a Sexta, 8h às 18h',
-        
-        // Design & Brand
-        COR_PRIMARIA: (briefing as any)?.primaryColor || '#3B82F6',
         PRIMARY_COLORS: (briefing as any)?.primaryColor || '#3B82F6',
         COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
         SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
@@ -266,47 +228,114 @@ export default function PromptPage() {
         CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
       };
 
-      // Replace all template variables in the structure
+      // Replace all variables in template
       Object.entries(templateVariables).forEach(([key, value]) => {
-        // Try both single and double brace formats
-        const doubleBracePlaceholder = `{{${key}}}`;
-        const singleBracePlaceholder = `{${key}}`;
-        
-        templateStructure = templateStructure.replace(new RegExp(doubleBracePlaceholder.replace(/[{}]/g, '\\$&'), 'g'), value);
-        templateStructure = templateStructure.replace(new RegExp(singleBracePlaceholder.replace(/[{}]/g, '\\$&'), 'g'), value);
+        const regex = new RegExp(`{${key}}`, 'g');
+        templateStructure = templateStructure.replace(regex, value);
       });
 
       return templateStructure;
     } catch (error) {
-      console.error('Error fetching template from database:', error);
+      console.error('Error generating V2.0 Coding template:', error);
+      return `# Template V2.0 Coding - Erro na Geração
+
+Ocorreu um erro ao buscar o template do banco de dados.
+
+**Dados do Projeto:**
+- Empresa: ${project?.companyName || 'N/A'}
+- Segmento: ${project?.segment || 'N/A'}
+- Localização: ${project?.location || 'N/A'}
+- WhatsApp: ${project?.whatsapp || 'N/A'}
+- Cores: ${(briefing as any)?.primaryColor || '#3B82F6'} / ${(briefing as any)?.secondaryColor || '#10B981'}
+
+*Por favor, tente novamente ou entre em contato com o suporte.*`;
+    }
+  };
+
+  // Function to generate V2.1 Coding Template using database template
+  const generateV21CodingTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
+    try {
+      // Fetch template from database
+      const response = await fetch(`/api/templates/v2.1-coding`);
+      if (!response.ok) {
+        throw new Error('Template V2.1 não encontrado no banco de dados');
+      }
       
-      // Fallback to simplified template if database fails
+      const templateData = await response.json();
+      let templateStructure = templateData.structure;
+
       const contentBySection = sections.reduce((acc: any, section: any) => {
         acc[section.sectionKey] = section.content;
         return acc;
       }, {});
 
-      return `# 🚀 FALLBACK - MetaPrompt V2.0 Coding
-      
-Template ${(project as Project).name || 'Empresa'} - ${strategicVars.business_sector || (project as Project).segment || 'Setor'}
+      // Replace all template variables (same as V2.0 but using optimized template)
+      const templateVariables = {
+        WEBSITE_OBJETIVO: (briefing as any)?.siteObjectives || 'Criar um site de alta conversão',
+        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
+        BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
+        COMPANY_LOCATION: project?.location || 'Localização',
+        SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
+        
+        TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
+        AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
+        AUDIENCE_ASPIRATIONS: strategicVars?.audience_aspirations || 'Aspirações do público',
+        MARKET_CONTEXT: strategicVars?.market_context || 'Contexto de mercado',
+        
+        COMPETITIVE_DIFFERENTIAL: strategicVars?.competitive_differential || 'Diferencial competitivo',
+        WHAT_I_OFFER: strategicVars?.what_i_offer || 'Principais ofertas',
+        DELIVERY_MODEL: strategicVars?.delivery_model || 'Modelo de entrega',
+        FINAL_PROMISE: strategicVars?.final_promise || 'Promessa final',
+        
+        BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
+        CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
+        
+        WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
+        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
+        
+        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#3B82F6',
+        COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
+        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
 
-**OBJETIVO:** ${(project as any).siteObjectives || 'Apresentar a marca e facilitar contato via WhatsApp'}
+        ESTILO_VISUAL: generateVisualStyle(strategicVars, project, briefing),
+        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
+        
+        // Content Sections
+        CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
+        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+      };
 
-**CONTEÚDO SEÇÕES:**
-- HOME: ${contentBySection.home || 'Conteúdo Home'}
-- SOBRE: ${contentBySection.sobre || 'Conteúdo Sobre'}
-- SERVIÇOS: ${contentBySection.servicos || 'Conteúdo Serviços'}
-- CONTATO: ${contentBySection.contato || 'Conteúdo Contato'}
-- DIFERENCIAIS: ${contentBySection.diferenciais || 'Conteúdo Diferenciais'}
+      // Replace all variables in template
+      Object.entries(templateVariables).forEach(([key, value]) => {
+        const regex = new RegExp(`{${key}}`, 'g');
+        templateStructure = templateStructure.replace(regex, value);
+      });
 
-**WhatsApp:** ${(briefing as any)?.whatsapp || '(00) 00000-0000'}
-**Cores:** ${(briefing as any)?.primaryColors || '#000000'}
+      return templateStructure;
+    } catch (error) {
+      console.error('Error generating V2.1 Coding template:', error);
+      return `# Template V2.1 Coding - Erro na Geração
 
-*Fallback template - Template do banco de dados não disponível*`;
+Ocorreu um erro ao buscar o template V2.1 do banco de dados.
+
+**Dados do Projeto:**
+- Empresa: ${project?.companyName || 'N/A'}
+- Segmento: ${project?.segment || 'N/A'}
+- Localização: ${project?.location || 'N/A'}
+- WhatsApp: ${project?.whatsapp || 'N/A'}
+- Cores: ${(briefing as any)?.primaryColor || '#3B82F6'} / ${(briefing as any)?.secondaryColor || '#10B981'}
+
+*Template V2.1 Otimizado não disponível. Tente o V2.0 Coding.*`;
     }
   };
 
-  const generatePrompt = async (templateType: 'completo' | 'enxuto' | 'v2' | 'v2-coding' = 'completo') => {
+
+
+  const generatePrompt = async (templateType: 'completo' | 'enxuto' | 'v2' | 'v2-coding' | 'v2.1-coding' = 'completo') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -328,7 +357,9 @@ Template ${(project as Project).name || 'Empresa'} - ${strategicVars.business_se
     // Extract strategic variables from briefing
     const strategicVars = (briefing as any)?.strategicVariables || {};
 
-    const generatedPrompt = templateType === 'v2-coding' ?
+    const generatedPrompt = templateType === 'v2.1-coding' ?
+    await generateV21CodingTemplate(project, briefing, sections as ContentSection[], strategicVars) :
+    templateType === 'v2-coding' ?
     await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars) :
     templateType === 'v2' ? 
     `# 🚀 MetaPrompt Universal V2.0 - Sites de Alta Conversão
@@ -581,44 +612,60 @@ Um site institucional completo, moderno e responsivo que:
             <CardTitle>Escolha o Template</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Button 
-                onClick={() => generatePrompt('completo')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="border-blue-300 text-blue-600 hover:bg-blue-50"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Template Completo
-              </Button>
-              <Button 
-                onClick={() => generatePrompt('enxuto')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="border-orange-300 text-orange-600 hover:bg-orange-50"
-              >
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Template Enxuto
-              </Button>
-              <Button 
-                onClick={() => generatePrompt('v2')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="border-green-300 text-green-600 hover:bg-green-50"
-              >
-                🚀
-                <span className="ml-2">Template V2.0</span>
-              </Button>
+            <div className="gap-4 space-y-4">
+              {/* Primeira linha - Templates básicos */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <Button 
+                  onClick={() => generatePrompt('completo')}
+                  disabled={!summary.allStepsComplete}
+                  variant="outline"
+                  className="border-blue-300 text-blue-600 hover:bg-blue-50"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Template Completo
+                </Button>
+                <Button 
+                  onClick={() => generatePrompt('enxuto')}
+                  disabled={!summary.allStepsComplete}
+                  variant="outline"
+                  className="border-orange-300 text-orange-600 hover:bg-orange-50"
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Template Enxuto
+                </Button>
+                <Button 
+                  onClick={() => generatePrompt('v2')}
+                  disabled={!summary.allStepsComplete}
+                  variant="outline"
+                  className="border-green-300 text-green-600 hover:bg-green-50"
+                >
+                  🚀
+                  <span className="ml-2">Template V2.0</span>
+                </Button>
+              </div>
               
-              <Button 
-                onClick={() => generatePrompt('v2-coding')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="border-purple-300 text-purple-600 hover:bg-purple-50"
-              >
-                💻
-                <span className="ml-2">V2.0 Coding</span>
-              </Button>
+              {/* Segunda linha - Templates Coding */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Button 
+                  onClick={() => generatePrompt('v2-coding')}
+                  disabled={!summary.allStepsComplete}
+                  variant="outline"
+                  className="border-purple-300 text-purple-600 hover:bg-purple-50"
+                >
+                  💻
+                  <span className="ml-2">V2.0 Coding</span>
+                </Button>
+                
+                <Button 
+                  onClick={() => generatePrompt('v2.1-coding')}
+                  disabled={!summary.allStepsComplete}
+                  variant="outline"
+                  className="border-indigo-300 text-indigo-600 hover:bg-indigo-50"
+                >
+                  ⚡
+                  <span className="ml-2">V2.1 Otimizado</span>
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
