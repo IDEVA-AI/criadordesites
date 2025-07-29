@@ -72,38 +72,56 @@ export default function PromptPage() {
   });
 
   // Function to generate visual style based on brand analysis
-  const generateVisualStyle = (strategicVars: any, project: any) => {
+  const generateVisualStyle = (strategicVars: any, project: any, briefing?: any) => {
     const segment = project?.segment || '';
     const brandVoice = strategicVars?.brand_voice || '';
     const corePhi = strategicVars?.core_philosophy || '';
     const businessSector = strategicVars?.business_sector || '';
+    const primaryColor = briefing?.primaryColor || '#3B82F6';
+    const secondaryColor = briefing?.secondaryColor || '#10B981';
+    
+    // Análise das cores escolhidas pelo usuário
+    const analyzeColorPalette = (primary: string, secondary: string) => {
+      const isWarm = primary.includes('#f') || primary.includes('#e') || primary.includes('#d') || primary.includes('red') || primary.includes('orange') || primary.includes('yellow');
+      const isCool = primary.includes('#0') || primary.includes('#1') || primary.includes('#2') || primary.includes('#3') || primary.includes('blue') || primary.includes('green');
+      const isDark = primary.includes('#0') || primary.includes('#1') || primary.includes('#2') || primary.includes('black');
+      const isVibrant = !isDark && (primary.includes('#f') || primary.includes('#e'));
+      
+      if (isDark) return 'elegante e sofisticado';
+      if (isVibrant) return 'energético e moderno';
+      if (isWarm) return 'acolhedor e confiável';
+      if (isCool) return 'profissional e tecnológico';
+      return 'equilibrado e versátil';
+    };
+    
+    const colorPersonality = analyzeColorPalette(primaryColor, secondaryColor);
     
     // Análise do branding para definir estilo visual
     const combined = `${segment} ${brandVoice} ${corePhi} ${businessSector}`.toLowerCase();
     
-    // Estilo baseado no segmento e tom de voz
+    // Estilo baseado no segmento, tom de voz e cores escolhidas pelo usuário
     if (combined.includes('medicina') || combined.includes('saúde') || combined.includes('médic')) {
-      return 'Clean, confiável e humanizado - cores suaves, tipografia legível, elementos que transmitem cuidado e profissionalismo médico';
+      return `Clean, confiável e humanizado com paleta ${colorPersonality} - aplicar ${primaryColor} em CTAs de agendamento e ${secondaryColor} em elementos de confiança, tipografia legível, elementos que transmitem cuidado médico`;
     }
     
     if (combined.includes('tecnologia') || combined.includes('software') || combined.includes('digital')) {
-      return 'Moderno e inovador - design minimalista, gradientes sutis, microinterações, elementos tech que demonstram expertise';
+      return `Moderno e inovador com identidade ${colorPersonality} - usar ${primaryColor} em elementos tech principais e ${secondaryColor} em microinterações, gradientes sutis entre as cores, elementos que demonstram expertise`;
     }
     
     if (combined.includes('automotiv') || combined.includes('mecânic') || combined.includes('auto')) {
-      return 'Sólido e confiável - cores fortes, tipografia robusta, elementos que transmitem segurança e experiência técnica';
+      return `Sólido e confiável com visual ${colorPersonality} - destacar ${primaryColor} em CTAs de orçamento e ${secondaryColor} em elementos de credibilidade, tipografia robusta, elementos que transmitem experiência técnica`;
     }
     
     if (combined.includes('nutrição') || combined.includes('personal') || combined.includes('fitness')) {
-      return 'Energético e motivador - cores vibrantes, elementos dinâmicos, design que inspira ação e transformação';
+      return `Energético e motivador com visual ${colorPersonality} - aplicar ${primaryColor} em CTAs de transformação e ${secondaryColor} em elementos de progresso, design dinâmico que inspira ação`;
     }
     
     if (combined.includes('psicolog') || combined.includes('terapia') || combined.includes('mental')) {
-      return 'Acolhedor e tranquilo - paleta suave, elementos orgânicos, design que transmite calma e segurança emocional';
+      return `Acolhedor e tranquilo com paleta ${colorPersonality} - usar ${primaryColor} sutilmente em CTAs de contato e ${secondaryColor} em elementos de conforto, design que transmite segurança emocional`;
     }
     
     if (combined.includes('restaurante') || combined.includes('gastronomia') || combined.includes('alimenta')) {
-      return 'Apetitoso e acolhedor - cores quentes, imagens gastronômicas, elementos que despertam sensações e desejo';
+      return `Apetitoso e acolhedor com identidade ${colorPersonality} - destacar ${primaryColor} em CTAs de pedido e ${secondaryColor} em elementos gastronômicos, design que desperta apetite`;
     }
     
     if (combined.includes('veterinár') || combined.includes('pet') || combined.includes('animal')) {
@@ -148,8 +166,8 @@ export default function PromptPage() {
       return 'Premium e sofisticado - design refinado, cores elegantes, elementos que transmitem qualidade superior';
     }
     
-    // Fallback padrão
-    return 'Moderno e profissional - design equilibrado, cores harmoniosas, elementos que transmitem confiança e competência';
+    // Fallback padrão personalizado com as cores do usuário
+    return `Moderno e profissional com identidade ${colorPersonality} - aplicar ${primaryColor} estrategicamente em CTAs principais e ${secondaryColor} em elementos de apoio, design equilibrado que transmite confiança`;
   };
 
   // Function to generate V2.0 Coding Template using database template
@@ -235,8 +253,8 @@ export default function PromptPage() {
         COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
         SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
 
-        ESTILO_VISUAL: generateVisualStyle(strategicVars, project),
-        VISUAL_STYLE: generateVisualStyle(strategicVars, project),
+        ESTILO_VISUAL: generateVisualStyle(strategicVars, project, briefing),
+        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
         INSPIRACAO: 'Sites de alta conversão',
         
         // Content Sections
