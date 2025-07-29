@@ -50,23 +50,14 @@ The application uses a modern full-stack architecture with the following compone
 - **Users**: Legacy table kept for compatibility
 
 ### Recent Changes (July 29, 2025)
-- **ULTRA-ENXUTO PROMPT SYSTEM IMPLEMENTED**: Sistema agora oferece uma quarta opção de template ultra-compacto:
-  - Template Ultra-Enxuto: Versão minimalista com máximo 400 caracteres (vs 2000+ do completo)
-  - Geração instantânea com foco apenas nos dados essenciais
-  - Endpoint `/api/projects/:id/prompt-optimized` para geração automática
-  - Botão "Ultra-Enxuto" adicionado na interface com loading state
-  - Truncamento inteligente de conteúdo preservando informações-chave
-- **BACKEND OPTIMIZATION**: Novo endpoint de prompt otimizado implementado
-- **FRONTEND ENHANCEMENT**: Query e botão para prompt ultra-enxuto adicionados
-- **USER EXPERIENCE**: Feedback visual com toast notifications e contador de caracteres
-- **COMPREHENSIVE TESTING**: Sistema testado e documentado em TEST_PROMPT_ULTRA_ENXUTO.md
+- **TEMPLATE SYSTEM CLEANUP**: Removido template Ultra-Enxuto conforme solicitação do usuário
+- **SYSTEM SIMPLIFICATION**: Sistema mantém três templates principais (Completo, Enxuto, V2.0)
 
 ### Previous Changes (July 28, 2025)
-- **QUADRUPLE TEMPLATE SYSTEM IMPLEMENTED**: Sistema agora oferece quatro opções de templates:
+- **TRIPLE TEMPLATE SYSTEM IMPLEMENTED**: Sistema oferece três opções de templates:
   - Template Completo: Versão detalhada com especificações técnicas completas
   - Template Enxuto: Versão otimizada e concisa (60% mais compacto)
   - Template V2.0: Versão focada em conversão com briefing estratégico estruturado
-  - Template Ultra-Enxuto: Versão minimalista de 400 caracteres para testes rápidos (Nova)
 - **NEW V2.0 CONVERSION-FOCUSED TEMPLATE**: Template V2.0 implementado com foco total em conversão via WhatsApp
 - **ENHANCED STRATEGIC BRIEFING**: Template V2.0 inclui briefing estruturado em YAML com todas as variáveis organizadas
 - **PREMIUM HERO SECTION DESIGN**: Hero section do V2.0 com design de máxima excelência:

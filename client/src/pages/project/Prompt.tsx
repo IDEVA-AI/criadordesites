@@ -52,11 +52,7 @@ export default function PromptPage() {
     queryKey: ["/api/projects", projectId, "prompt"],
   });
 
-  // Query for optimized prompt
-  const { data: optimizedPrompt, isLoading: optimizedLoading, refetch: refetchOptimized } = useQuery({
-    queryKey: ["/api/projects", projectId, "prompt-optimized"],
-    enabled: false, // Manual trigger only
-  });
+
 
   // Initialize prompt content
   useEffect(() => {
@@ -224,27 +220,7 @@ ${content}
 ---`;
   };
 
-  // Function to generate optimized prompt
-  const generateOptimizedPrompt = async () => {
-    try {
-      const response = await refetchOptimized();
-      if (response.data) {
-        const optimized = response.data as any;
-        setPromptContent(optimized.content);
-        setCharacterCount(optimized.characterCount);
-        toast({
-          title: "Prompt Ultra-Enxuto Gerado!",
-          description: `Versão otimizada com ${optimized.characterCount} caracteres.`,
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível gerar o prompt otimizado.",
-        variant: "destructive",
-      });
-    }
-  };
+
 
   const generatePrompt = (templateType: 'completo' | 'enxuto' | 'v2' = 'completo') => {
     if (!project || !briefing || !sections) {
@@ -1528,19 +1504,7 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
                       🚀
                       <span className="ml-2">Template V2.0</span>
                     </Button>
-                    <Button 
-                      onClick={generateOptimizedPrompt}
-                      disabled={!summary.allStepsComplete || optimizedLoading}
-                      variant="outline"
-                      className="border-orange-300 text-orange-600 hover:bg-orange-50"
-                    >
-                      {optimizedLoading ? (
-                        <Spinner size="sm" className="mr-2" />
-                      ) : (
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                      )}
-                      Ultra-Enxuto
-                    </Button>
+
                   </div>
                 )}
               </div>
@@ -1634,19 +1598,7 @@ const whatsappMessage = "Olá! Vi o site da ${(project as Project).name} e gosta
                     🚀
                     <span className="ml-2">Template V2.0</span>
                   </Button>
-                  <Button 
-                    onClick={generateOptimizedPrompt}
-                    disabled={!summary.allStepsComplete || optimizedLoading}
-                    variant="outline"
-                    className="border-orange-300 text-orange-600 hover:bg-orange-50"
-                  >
-                    {optimizedLoading ? (
-                      <Spinner size="sm" className="mr-2" />
-                    ) : (
-                      <RefreshCw className="w-4 h-4 mr-2" />
-                    )}
-                    Ultra-Enxuto
-                  </Button>
+
                 </div>
               </div>
             )}
