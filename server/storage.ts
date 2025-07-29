@@ -3,8 +3,8 @@ import {
   projects,
   briefings,
   contentSections,
-
   prompts,
+  templateStructures,
   type Aluno,
   type InsertAluno,
   type Project,
@@ -13,9 +13,10 @@ import {
   type InsertBriefing,
   type ContentSection,
   type InsertContentSection,
-
   type Prompt,
   type InsertPrompt,
+  type TemplateStructure,
+  type InsertTemplateStructure,
   type LoginData,
   type RegisterData,
 } from "@shared/schema";
@@ -50,6 +51,10 @@ export interface IStorage {
   // Prompt operations
   getPrompt(projectId: number): Promise<Prompt | undefined>;
   upsertPrompt(prompt: InsertPrompt): Promise<Prompt>;
+  
+  // Template operations
+  getTemplateStructure(templateType: string): Promise<TemplateStructure | undefined>;
+  getActiveTemplates(): Promise<TemplateStructure[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -236,6 +241,28 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  // Template operations
+  async getTemplateStructure(templateType: string): Promise<TemplateStructure | undefined> {
+    const [template] = await db
+      .select()
+      .from(templateStructures)
+      .where(
+        and(
+          eq(templateStructures.templateType, templateType),
+          eq(templateStructures.isActive, true)
+        )
+      );
+    return template;
+  }
+
+  async getActiveTemplates(): Promise<TemplateStructure[]> {
+    return await db
+      .select()
+      .from(templateStructures)
+      .where(eq(templateStructures.isActive, true))
+      .orderBy(templateStructures.templateName);
   }
 }
 

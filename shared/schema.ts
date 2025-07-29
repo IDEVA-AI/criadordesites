@@ -86,6 +86,19 @@ export const prompts = pgTable("prompts", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Template structures table
+export const templateStructures = pgTable("template_structures", {
+  id: serial("id").primaryKey(),
+  templateName: varchar("template_name", { length: 100 }).notNull().unique(),
+  templateType: varchar("template_type", { length: 50 }).notNull(), // 'completo', 'enxuto', 'v2', 'v2-coding'
+  structure: text("structure").notNull(), // Template content structure
+  description: text("description"),
+  version: varchar("version", { length: 20 }).default("1.0"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Authentication schemas
 export const insertAlunoSchema = createInsertSchema(alunos).omit({
   id: true,
@@ -132,6 +145,12 @@ export const insertPromptSchema = createInsertSchema(prompts).omit({
   updatedAt: true,
 });
 
+export const insertTemplateStructureSchema = createInsertSchema(templateStructures).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertAluno = z.infer<typeof insertAlunoSchema>;
 export type Aluno = typeof alunos.$inferSelect;
@@ -147,6 +166,9 @@ export type ContentSection = typeof contentSections.$inferSelect;
 
 export type InsertPrompt = z.infer<typeof insertPromptSchema>;
 export type Prompt = typeof prompts.$inferSelect;
+
+export type InsertTemplateStructure = z.infer<typeof insertTemplateStructureSchema>;
+export type TemplateStructure = typeof templateStructures.$inferSelect;
 
 // Strategic Variables Schema (13 variáveis estratégicas)
 export const strategicVariablesSchema = z.object({
