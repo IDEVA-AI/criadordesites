@@ -50,10 +50,11 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     const stepRoutes = {
       1: 'briefing',
       2: 'conteudo', 
-      3: 'prompt'
+      3: 'prompt',
+      4: 'prompt' // Para projetos concluídos, voltar ao prompt
     };
     
-    const route = stepRoutes[project.currentStep as keyof typeof stepRoutes];
+    const route = stepRoutes[project.currentStep as keyof typeof stepRoutes] || 'briefing';
     setLocation(`/projeto/${project.id}/${route}`);
   };
 
