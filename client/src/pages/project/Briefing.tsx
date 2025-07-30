@@ -273,6 +273,29 @@ export default function BriefingPage() {
     <div className="min-h-screen bg-gray-50">
       <ProjectHeader project={project as Project} currentStep={1} />
 
+      {/* Loading overlay for strategic variables generation */}
+      {generateStrategicVariables.isPending && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl">
+            <div className="mb-6">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Zap className="w-8 h-8 text-blue-600 animate-pulse" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">IA Trabalhando</h3>
+              <p className="text-gray-600">
+                Nossa inteligência artificial está analisando seu negócio e gerando as 13 variáveis estratégicas personalizadas...
+              </p>
+            </div>
+            <div className="flex items-center justify-center space-x-1">
+              <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+              <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+              <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+            </div>
+            <p className="text-sm text-gray-500 mt-4">Isso pode levar alguns segundos...</p>
+          </div>
+        </div>
+      )}
+
       <main className="max-w-4xl mx-auto p-6">
         <Card className="shadow-sm border border-gray-200">
           <CardContent className="p-8">
