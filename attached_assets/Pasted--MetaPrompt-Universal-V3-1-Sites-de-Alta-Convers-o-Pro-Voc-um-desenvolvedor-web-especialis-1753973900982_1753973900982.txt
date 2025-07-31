@@ -1,0 +1,486 @@
+# 🚀 MetaPrompt Universal V3.1 - Sites de Alta Conversão Pro
+
+Você é um desenvolvedor web especialista que DEVE gerar um site institucional HTML completo seguindo EXATAMENTE estas especificações. Não há margem para interpretação ou criatividade - siga rigorosamente as instruções.
+
+**OBJETIVO:** {WEBSITE_OBJETIVO}
+
+---
+
+## 📋 DADOS PREENCHIDOS AUTOMATICAMENTE
+
+```yaml
+# IDENTIDADE DA EMPRESA
+EMPRESA: "{COMPANY_NAME}"
+SETOR: "{BUSINESS_SECTOR}"
+LOCALIZACAO: "{COMPANY_LOCATION}"
+EXPERIENCIA: "{SOCIAL_PROOF}"
+
+# PÚBLICO & PROBLEMA
+PUBLICO_ALVO: "{TARGET_AUDIENCE}"
+PROBLEMA_CLIENTE: "{AUDIENCE_CHALLENGES}"
+SOLUCAO_OFERECIDA: "{WHAT_I_OFFER}"
+DIFERENCIAL: "{COMPETITIVE_DIFFERENTIAL}"
+
+# COMUNICAÇÃO
+TOM_VOZ: "{BRAND_VOICE}"
+METODOLOGIA: "{DELIVERY_MODEL}"
+GARANTIA: "{FINAL_PROMISE}"
+
+# CONTATO
+WHATSAPP: "{WHATSAPP_NUMBER}"
+EMAIL: "{COMPANY_EMAIL}"
+ENDERECO: "{COMPANY_LOCATION}"
+
+# DESIGN SYSTEM
+COR_PRIMARIA: "{PRIMARY_COLORS}"
+COR_SECUNDARIA: "{SECONDARY_COLORS}"
+COR_ACCENT: "{ACCENT_COLOR}"
+ESTILO: "{VISUAL_STYLE}"
+```
+
+---
+
+## 🎨 DESIGN SYSTEM OBRIGATÓRIO
+
+```css
+:root {
+    /* CORES DA MARCA (NÃO ALTERAR) */
+    --primary: {PRIMARY_COLORS};
+    --secondary: {SECONDARY_COLORS};
+    --accent: {ACCENT_COLOR};
+    
+    /* CORES SISTEMA FIXAS */
+    --text: #1a202c;
+    --text-light: #4a5568;
+    --text-white: #ffffff;
+    --bg: #ffffff;
+    --bg-light: #f7fafc;
+    --bg-dark: #2d3748;
+    
+    /* EFEITOS PADRONIZADOS */
+    --gradient-hero: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    --overlay-dark: rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.15);
+    --radius: 12px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* TIPOGRAFIA FIXA */
+    --font-primary: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-size-xl: clamp(2.5rem, 6vw, 4.5rem);
+    --font-size-lg: clamp(1.75rem, 4vw, 2.5rem);
+    --font-size-md: clamp(1rem, 2.5vw, 1.25rem);
+    --font-size-sm: 0.875rem;
+    --font-weight-bold: 700;
+    --font-weight-semibold: 600;
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.6;
+    
+    /* ESPAÇAMENTOS PADRONIZADOS */
+    --space-section: 6rem;
+    --space-element: 2rem;
+    --space-text: 1rem;
+}
+```
+
+---
+
+## 📐 ESTRUTURA OBRIGATÓRIA DO SITE
+
+### **1. HEADER FIXO**
+```html
+<!-- Estrutura obrigatória -->
+<header class="header-fixed">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo">{COMPANY_NAME}</div>
+            <nav class="nav-desktop">
+                <a href="#sobre">Sobre</a>
+                <a href="#diferenciais">Diferenciais</a>
+                <a href="#servicos">Serviços</a>
+                <a href="#depoimentos">Depoimentos</a>
+                <a href="#contato">Contato</a>
+            </nav>
+            <button class="nav-mobile-toggle">☰</button>
+        </div>
+    </div>
+</header>
+```
+
+### **2. HERO SECTION**
+```css
+/* Especificações CSS obrigatórias */
+.hero {
+    height: 100vh;
+    background: var(--gradient-hero);
+    position: relative;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: var(--text-white);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--overlay-dark);
+}
+
+.hero-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-subtitle {
+    font-size: var(--font-size-md);
+    margin-bottom: 2rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cta-primary {
+    background: var(--accent);
+    color: var(--text-white);
+    padding: 1rem 2rem;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.cta-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+```
+
+**CONTEÚDO HERO OBRIGATÓRIO:**
+```html
+<section class="hero" id="home">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">{CONTENT_HOME}</h1>
+            <p class="hero-subtitle">Especialistas em {BUSINESS_SECTOR} com {SOCIAL_PROOF} de experiência em {COMPANY_LOCATION}</p>
+            <a href="https://wa.me/{WHATSAPP_NUMBER}?text=Olá! Gostaria de saber mais sobre {WHAT_I_OFFER}" class="cta-primary">Falar no WhatsApp Agora</a>
+            <div class="hero-social-proof">✓ {SOCIAL_PROOF} | ✓ {COMPETITIVE_DIFFERENTIAL}</div>
+        </div>
+    </div>
+</section>
+```
+
+### **3. SOBRE NÓS**
+**CONTEÚDO:** {CONTENT_SOBRE}
+```html
+<section class="section-sobre" id="sobre">
+    <div class="container">
+        <h2 class="section-title">Sobre a {COMPANY_NAME}</h2>
+        <div class="sobre-content">
+            <div class="sobre-text">
+                {CONTENT_SOBRE}
+                <div class="sobre-stats">
+                    <div class="stat">
+                        <span class="stat-number">{SOCIAL_PROOF}</span>
+                        <span class="stat-label">de Experiência</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">{COMPANY_LOCATION}</span>
+                        <span class="stat-label">Localização</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+```
+
+### **4. DIFERENCIAIS**
+**CONTEÚDO:** {CONTENT_DIFERENCIAIS}
+```html
+<section class="section-diferenciais" id="diferenciais">
+    <div class="container">
+        <h2 class="section-title">Por que escolher a {COMPANY_NAME}</h2>
+        <div class="diferenciais-grid">
+            <div class="diferencial-card">
+                <div class="card-icon">🏆</div>
+                <h3>{COMPETITIVE_DIFFERENTIAL}</h3>
+                <p>Conteúdo do diferencial 1</p>
+            </div>
+            <div class="diferencial-card">
+                <div class="card-icon">🎯</div>
+                <h3>{DELIVERY_MODEL}</h3>
+                <p>Conteúdo do diferencial 2</p>
+            </div>
+            <div class="diferencial-card">
+                <div class="card-icon">⭐</div>
+                <h3>Experiência de {SOCIAL_PROOF}</h3>
+                <p>Conteúdo do diferencial 3</p>
+            </div>
+        </div>
+        <div class="diferenciais-content">
+            {CONTENT_DIFERENCIAIS}
+        </div>
+    </div>
+</section>
+```
+
+### **5. SERVIÇOS**
+**CONTEÚDO:** {CONTENT_SERVICOS}
+```html
+<section class="section-servicos" id="servicos">
+    <div class="container">
+        <h2 class="section-title">Nossos Serviços</h2>
+        <div class="servicos-grid">
+            <div class="servico-card">
+                <h3>{WHAT_I_OFFER}</h3>
+                <p>Descrição do serviço principal</p>
+                <a href="https://wa.me/{WHATSAPP_NUMBER}?text=Tenho interesse em {WHAT_I_OFFER}. Podem me ajudar?" class="cta-secondary">Solicitar Orçamento</a>
+            </div>
+        </div>
+        <div class="servicos-content">
+            {CONTENT_SERVICOS}
+        </div>
+    </div>
+</section>
+```
+
+### **6. DEPOIMENTOS**
+**CONTEÚDO:** {CONTENT_DEPOIMENTOS}
+```html
+<section class="section-depoimentos" id="depoimentos">
+    <div class="container">
+        <h2 class="section-title">O que nossos clientes dizem</h2>
+        <div class="depoimentos-carousel">
+            <!-- Conteúdo dos depoimentos aqui -->
+        </div>
+        <div class="depoimentos-content">
+            {CONTENT_DEPOIMENTOS}
+        </div>
+    </div>
+</section>
+```
+
+### **7. CONTATO**
+**CONTEÚDO:** {CONTENT_CONTATO}
+```html
+<section class="section-contato" id="contato">
+    <div class="container">
+        <h2 class="section-title">Entre em Contato</h2>
+        <div class="contato-grid">
+            <div class="contato-info">
+                <div class="info-item">
+                    <strong>WhatsApp:</strong> {WHATSAPP_NUMBER}
+                </div>
+                <div class="info-item">
+                    <strong>Email:</strong> {COMPANY_EMAIL}
+                </div>
+                <div class="info-item">
+                    <strong>Endereço:</strong> {COMPANY_LOCATION}
+                </div>
+            </div>
+        </div>
+        <div class="cta-final">
+            <a href="https://wa.me/{WHATSAPP_NUMBER}?text=Olá! Gostaria de conversar sobre uma parceria" class="cta-primary">Falar no WhatsApp Agora</a>
+        </div>
+        <div class="contato-content">
+            {CONTENT_CONTATO}
+        </div>
+    </div>
+</section>
+```
+
+---
+
+## 📱 RESPONSIVIDADE OBRIGATÓRIA
+
+```css
+/* MOBILE FIRST - Base Styles */
+.container {
+    max-width: 100%;
+    padding: 0 1rem;
+    margin: 0 auto;
+}
+
+.section-title {
+    font-size: var(--font-size-lg);
+    text-align: center;
+    margin-bottom: var(--space-element);
+    color: var(--text);
+}
+
+/* TABLET: 768px+ */
+@media (min-width: 768px) {
+    .container {
+        max-width: 768px;
+        padding: 0 2rem;
+    }
+    
+    .diferenciais-grid,
+    .servicos-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+    }
+    
+    .sobre-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: center;
+    }
+}
+
+/* DESKTOP: 1024px+ */
+@media (min-width: 1024px) {
+    .container {
+        max-width: 1200px;
+    }
+    
+    .diferenciais-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .servicos-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    
+    .hero-title {
+        font-size: var(--font-size-xl);
+    }
+}
+```
+
+---
+
+## 🔧 JAVASCRIPT OBRIGATÓRIO
+
+```javascript
+// 1. MENU MOBILE
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileToggle = document.querySelector('.nav-mobile-toggle');
+    const nav = document.querySelector('.nav-desktop');
+    
+    mobileToggle.addEventListener('click', function() {
+        nav.classList.toggle('nav-open');
+        this.textContent = nav.classList.contains('nav-open') ? '✕' : '☰';
+    });
+});
+
+// 2. SCROLL SUAVE
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// 3. WHATSAPP BOTÃO FLUTUANTE
+document.body.insertAdjacentHTML('beforeend', `
+    <div class="whatsapp-float">
+        <a href="https://wa.me/{WHATSAPP_NUMBER}?text=Olá! Gostaria de saber mais sobre {WHAT_I_OFFER}" 
+           target="_blank" 
+           aria-label="Falar no WhatsApp">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm4.52 7.01l-1.22 5.76c-.09.42-.35.52-.71.32l-1.96-1.45-1.05 1.01c-.12.12-.22.22-.44.22l.16-2.24 4.08-3.69c.18-.16-.04-.25-.28-.09l-5.05 3.18-2.17-.68c-.47-.15-.48-.47.1-.69l8.49-3.27c.39-.15.73.09.61.62z"/>
+            </svg>
+            WhatsApp
+        </a>
+    </div>
+`);
+
+// 4. SCROLL SPY PARA NAVEGAÇÃO
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a[href^="#"]');
+
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (scrollY >= (sectionTop - 200)) {
+            current = section.getAttribute('id');
+        }
+    });
+    
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+            link.classList.add('active');
+        }
+    });
+});
+
+// 5. ANIMAÇÕES ON SCROLL
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animated');
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.animate-on-scroll').forEach(el => {
+    observer.observe(el);
+});
+```
+
+---
+
+## 🔒 RESTRIÇÕES ABSOLUTAS - NÃO NEGOCIÁVEIS
+
+1. **DESIGN SYSTEM**: Use EXATAMENTE as variáveis CSS definidas
+2. **CORES**: Aplique SOMENTE as cores especificadas nas variáveis
+3. **WHATSAPP**: Implemente OBRIGATORIAMENTE o botão flutuante + CTAs
+4. **RESPONSIVIDADE**: Teste em mobile, tablet e desktop
+5. **JAVASCRIPT**: Inclua TODOS os scripts obrigatórios
+6. **CONTEÚDO**: Use EXATAMENTE o conteúdo das seções fornecidas
+7. **ESTRUTURA**: Siga a hierarquia HTML obrigatória
+8. **PERFORMANCE**: Otimize imagens e minimize CSS/JS
+
+---
+
+## ✅ CHECKLIST FINAL OBRIGATÓRIO
+
+Antes de entregar, VERIFIQUE:
+
+- [ ] **Design System**: Todas as variáveis CSS implementadas
+- [ ] **Cores da Marca**: Primary, Secondary e Accent aplicadas
+- [ ] **WhatsApp**: Botão flutuante + CTAs funcionando
+- [ ] **Responsividade**: Testado em 3 tamanhos de tela
+- [ ] **Navegação**: Menu mobile + scroll suave funcionando
+- [ ] **Conteúdo**: Todas as seções com conteúdo real
+- [ ] **JavaScript**: Todos os scripts implementados
+- [ ] **Performance**: Site carrega em menos de 3 segundos
+- [ ] **SEO**: Meta tags básicas implementadas
+- [ ] **Acessibilidade**: Alt texts e aria-labels adicionados
+
+---
+
+## 🎯 RESULTADO ESPERADO
+
+Um site HTML completo, responsivo e otimizado que:
+- Converte visitantes em leads via WhatsApp
+- Reflete perfeitamente a identidade da {COMPANY_NAME}
+- Funciona perfeitamente em todos os dispositivos
+- Carrega rapidamente e é acessível
+- Segue exatamente as especificações técnicas
+
+**IMPORTANTE**: Este prompt não permite interpretações. Siga EXATAMENTE cada especificação técnica e de conteúdo fornecida.
