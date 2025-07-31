@@ -1,0 +1,89 @@
+--primary: Cor Base da Identidade
+
+Logotipo e elementos de marca
+Títulos principais
+Elementos de branding (headers, footers)
+Backgrounds de seções importantes
+Base do gradiente principal
+
+--secondary: Segunda Cor da Paleta
+
+Complementa a primary harmoniosamente
+Backgrounds alternativos (seções intercaladas)
+Textos de apoio e subtítulos
+Segunda parte do gradiente
+Elementos decorativos
+
+--accent: Cor de Ação/Realce
+
+Botões de CTA ("Falar no WhatsApp", "Comprar Agora")
+Bordas ativas (inputs em foco, cards selecionados)
+Ícones de ação (setas, check marks)
+Links importantes
+Estados hover e interações
+Elementos que precisam "saltar aos olhos"
+
+
+🔥 EXEMPLO PRÁTICO CORRETO:
+Marca: Netflix
+css--primary: #E50914;    /* Vermelho Netflix (identidade) */
+--secondary: #221F1F;  /* Preto/cinza escuro (elegância) */
+--accent: #FFFFFF;     /* Branco (CTAs e realces) */
+Uso no site:
+
+Primary: Logo, títulos principais, hero background
+Secondary: Navegação, cards de filmes, textos
+Accent: Botão "Assinar Agora", bordas ativas, ícones play
+
+Marca: Spotify
+css--primary: #1DB954;    /* Verde Spotify (identidade) */
+--secondary: #191414;  /* Preto (sofisticação) */
+--accent: #1ED760;     /* Verde claro (botões/ações) */
+Uso no site:
+
+Primary: Logo, wave animations, seções de destaque
+Secondary: Background geral, textos, navegação
+Accent: "Premium", botões play, elementos interativos
+
+
+⚡ DIFERENÇA CRUCIAL:
+❌ Minha explicação anterior (confusa):
+
+Primary = botões principais ← ERRADO
+Secondary = botões secundários ← ERRADO
+
+✅ Sua compreensão (correta):
+
+Primary = identidade da marca
+Secondary = cor complementar da marca
+Accent = cor de ação/interação
+
+
+🎯 IMPACTO REAL NO SITE:
+Quando você muda essas cores:
+PRIMARY alterada:
+
+Muda a "assinatura visual" da marca
+Altera logotipo e elementos de identidade
+Redefine seções principais (hero, about)
+
+SECONDARY alterada:
+
+Muda o "tom geral" do site
+Altera backgrounds e área de conteúdo
+Redefine harmonia entre seções
+
+ACCENT alterada:
+
+Muda todos os pontos de conversão
+Altera botões de ação (WhatsApp, Comprar, etc.)
+Redefine elementos interativos
+
+
+🧠 ESTRATÉGIA DE CONVERSÃO:
+No contexto do prompt:
+
+Primary + Secondary = constroem confiança e identidade
+Accent = gera ação e conversão
+
+O accent é estratégico - deve contrastar bem com primary/secondary para chamar atenção nos momentos de decisão!

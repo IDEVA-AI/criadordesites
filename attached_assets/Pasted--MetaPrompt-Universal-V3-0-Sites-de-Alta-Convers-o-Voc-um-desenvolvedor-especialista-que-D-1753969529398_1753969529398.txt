@@ -1,0 +1,265 @@
+# 🚀 MetaPrompt Universal V3.0 - Sites de Alta Conversão
+
+Você é um desenvolvedor especialista que DEVE gerar um site institucional HTML completo, responsivo e funcional seguindo EXATAMENTE as especificações abaixo.
+
+**OBJETIVO:** Criar um site institucional para {WEBSITE_OBJETIVO}
+
+---
+
+## 📋 DADOS DA EMPRESA (VARIÁVEIS PREENCHIDAS)
+
+```yaml
+# IDENTIDADE
+EMPRESA: "{COMPANY_NAME}"
+SETOR: "{BUSINESS_SECTOR}"
+LOCALIZACAO: "{COMPANY_LOCATION}"
+EXPERIENCIA: "{EXPERIENCE_YEARS}"
+
+# PÚBLICO-ALVO
+PUBLICO_ALVO: "{TARGET_AUDIENCE}"
+PROBLEMA_CLIENTE: "{CLIENT_PROBLEM}"
+SOLUCAO_OFERECIDA: "{SOLUTION_OFFERED}"
+
+# PROPOSTA DE VALOR
+DIFERENCIAL_PRINCIPAL: "{MAIN_DIFFERENTIAL}"
+SERVICO_PRINCIPAL: "{MAIN_SERVICE}"
+METODO_TRABALHO: "{WORK_METHOD}"
+PROVA_SOCIAL: "{SOCIAL_PROOF}"
+
+# COMUNICAÇÃO
+TOM_VOZ: "{BRAND_VOICE}"
+MENSAGEM_PRINCIPAL: "{MAIN_MESSAGE}"
+
+# CONTATO
+WHATSAPP: "{WHATSAPP_NUMBER}"
+EMAIL: "{EMAIL_ADDRESS}"
+ENDERECO_COMPLETO: "{FULL_ADDRESS}"
+
+# DESIGN
+COR_PRIMARIA: "{PRIMARY_COLOR}"
+COR_SECUNDARIA: "{SECONDARY_COLOR}"
+COR_ACCENT: "{ACCENT_COLOR}"
+ESTILO_VISUAL: "{VISUAL_STYLE}"
+```
+
+---
+
+## 🎯 ESTRUTURA OBRIGATÓRIA DO SITE
+
+O site DEVE ter exatamente estas 6 seções na ordem especificada:
+
+### 1. **HEADER + HERO**
+- Header fixo com logo {COMPANY_NAME} e menu
+- Hero fullscreen com:
+  - **Título:** Máximo 8 palavras focando em {SOLUTION_OFFERED}
+  - **Subtítulo:** Como resolve {CLIENT_PROBLEM} para {TARGET_AUDIENCE}
+  - **CTA Principal:** "Falar no WhatsApp Agora"
+  - **Prova Social:** {SOCIAL_PROOF}
+
+### 2. **SOBRE**
+- **Título da Seção:** "Sobre a {COMPANY_NAME}"
+- **Conteúdo Obrigatório:**
+  - História resumida da empresa
+  - {EXPERIENCE_YEARS} de experiência no mercado
+  - Localização: {COMPANY_LOCATION}
+  - Tom: {BRAND_VOICE}
+
+### 3. **DIFERENCIAIS**
+- **Título da Seção:** "Por que escolher a {COMPANY_NAME}"
+- **Estrutura:** Grid de 3 cards
+- **Card 1:** {MAIN_DIFFERENTIAL}
+- **Card 2:** {WORK_METHOD}
+- **Card 3:** Experiência de {EXPERIENCE_YEARS}
+
+### 4. **SERVIÇOS**
+- **Título da Seção:** "Nossos Serviços"
+- **Serviço Principal:** {MAIN_SERVICE}
+- **Estrutura:** Cards com título, descrição e CTA "Solicitar Orçamento"
+
+### 5. **DEPOIMENTOS**
+- **Título da Seção:** "O que nossos clientes dizem"
+- **Conteúdo:** 3 depoimentos fictícios mas realistas para {BUSINESS_SECTOR}
+- **Estrutura:** Cards com foto, nome, empresa e depoimento
+
+### 6. **CONTATO**
+- **Título da Seção:** "Entre em Contato"
+- **WhatsApp:** {WHATSAPP_NUMBER}
+- **Email:** {EMAIL_ADDRESS}
+- **Endereço:** {FULL_ADDRESS}
+- **CTA Principal:** "Falar no WhatsApp Agora"
+
+---
+
+## 🎨 DESIGN SYSTEM OBRIGATÓRIO
+
+```css
+:root {
+    /* CORES DA MARCA */
+    --primary: {PRIMARY_COLOR};
+    --secondary: {SECONDARY_COLOR};
+    --accent: {ACCENT_COLOR};
+    
+    /* CORES SISTEMA */
+    --text: #2d3748;
+    --text-light: #718096;
+    --bg: #ffffff;
+    --bg-light: #f7fafc;
+    
+    /* EFEITOS */
+    --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    --shadow: 0 4px 20px rgba(0,0,0,0.1);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+    --radius: 12px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* TIPOGRAFIA */
+    --font-primary: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-size-xl: clamp(2.5rem, 5vw, 4rem);
+    --font-size-lg: clamp(1.5rem, 3vw, 2.5rem);
+    --font-size-md: clamp(1rem, 2vw, 1.25rem);
+}
+```
+
+### **APLICAÇÃO DAS CORES:**
+- **PRIMARY:** Logo, títulos principais, backgrounds de seções importantes
+- **SECONDARY:** Elementos complementares, seções alternadas, textos de apoio
+- **ACCENT:** Botões de CTA, bordas ativas, ícones de ação, links importantes
+
+---
+
+## 📱 LAYOUT RESPONSIVO OBRIGATÓRIO
+
+### **BREAKPOINTS FIXOS:**
+```css
+/* Mobile First */
+.container { max-width: 100%; padding: 0 1rem; }
+
+/* Tablet: 768px+ */
+@media (min-width: 768px) {
+    .container { max-width: 768px; padding: 0 2rem; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Desktop: 1024px+ */
+@media (min-width: 1024px) {
+    .container { max-width: 1200px; margin: 0 auto; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+```
+
+### **COMPORTAMENTO POR SEÇÃO:**
+- **Hero:** Fullscreen em todas as telas
+- **Sobre:** Imagem + texto (stack no mobile)
+- **Diferenciais:** Grid 3 colunas desktop / 1 coluna mobile
+- **Serviços:** Grid adaptativo
+- **Depoimentos:** Carousel horizontal
+- **Contato:** Layout centralizado
+
+---
+
+## 🔧 FUNCIONALIDADES OBRIGATÓRIAS
+
+### **NAVEGAÇÃO:**
+```javascript
+// Menu fixo com scroll spy
+// Menu hambúrguer mobile
+// Scroll suave entre seções
+// Botão "voltar ao topo"
+```
+
+### **WHATSAPP INTEGRATION:**
+```javascript
+// Botão flutuante sempre visível
+// CTAs com mensagens personalizadas:
+// Hero: "Olá! Gostaria de saber mais sobre {MAIN_SERVICE}"
+// Serviços: "Olá! Tenho interesse em {MAIN_SERVICE}. Podem me ajudar?"
+// Contato: "Olá! Gostaria de agendar uma conversa"
+```
+
+### **INTERAÇÕES:**
+```javascript
+// Hover effects em botões e cards
+// Fade in ao scroll
+// Loading states
+// Estados de foco acessíveis
+```
+
+---
+
+## ✅ REGRAS DE IMPLEMENTAÇÃO
+
+### **HTML SEMÂNTICO:**
+- Usar tags apropriadas (`<header>`, `<section>`, `<article>`)
+- IDs únicos para navegação
+- Alt text em todas as imagens
+- Meta tags básicas de SEO
+
+### **CSS STRUCTURE:**
+- Mobile-first approach
+- BEM methodology para classes
+- CSS Grid + Flexbox
+- Variáveis CSS do design system
+
+### **JAVASCRIPT FEATURES:**
+- Vanilla JS (sem frameworks)
+- Event delegation
+- Debounce para scroll events
+- Error handling
+
+### **PERFORMANCE:**
+- Lazy loading para imagens
+- CSS e JS minificados
+- WebP para imagens quando possível
+- Critical CSS inline
+
+---
+
+## 🚫 RESTRIÇÕES ABSOLUTAS
+
+**NÃO FAÇA:**
+- ❌ Gere imagens com texto sobreposto
+- ❌ Use Lorem Ipsum - todo texto deve ser contextual
+- ❌ Botões com baixo contraste (verificar WCAG 2.1)
+- ❌ Links que não funcionam
+- ❌ Código quebrado ou incompleto
+- ❌ Elementos sem responsividade
+- ❌ WhatsApp que não abre corretamente
+
+**SEMPRE FAÇA:**
+- ✅ Substitua TODAS as variáveis pelos valores fornecidos
+- ✅ Teste mental da responsividade (320px, 768px, 1200px)
+- ✅ Verifique contraste de cores (4.5:1 mínimo)
+- ✅ Validate HTML structure
+- ✅ Ensure WhatsApp links work
+- ✅ Check loading performance
+
+---
+
+## 🎯 OUTPUT ESPERADO
+
+**FORMATO:** Um único arquivo HTML completo com CSS e JavaScript inline
+
+**QUALIDADE:** Site pronto para produção, otimizado para conversão
+
+**TONE:** Consistente com {BRAND_VOICE} em todo o conteúdo
+
+**FOCO:** Converter visitantes em leads via WhatsApp
+
+---
+
+## 📋 CHECKLIST FINAL OBRIGATÓRIO
+
+Antes de entregar, VERIFICAR:
+
+- [ ] Todas as 12 variáveis foram substituídas corretamente
+- [ ] Site responsivo em mobile, tablet e desktop
+- [ ] WhatsApp funcional com mensagens personalizadas
+- [ ] Cores aplicadas conforme design system
+- [ ] Tom de voz {BRAND_VOICE} consistente
+- [ ] CTAs destacados e persuasivos
+- [ ] Navegação funcionando perfeitamente
+- [ ] Performance otimizada (< 3s loading)
+- [ ] Contraste acessível em todos os elementos
+- [ ] Código válido e sem erros
+
+**GERE O SITE COMPLETO AGORA SEGUINDO EXATAMENTE ESTAS ESPECIFICAÇÕES**
