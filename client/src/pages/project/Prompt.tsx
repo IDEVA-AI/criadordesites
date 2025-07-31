@@ -409,7 +409,9 @@ Ocorreu um erro ao buscar o template do banco de dados.
         CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
         CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
         CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
-        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato',
+        // V3.0 addition: Accent color for CTAs and interactive elements
+        ACCENT_COLOR: briefing?.accentColor || '#F59E0B'
       };
 
       // Replace all variables in template
@@ -435,7 +437,80 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
-  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' | 'v2-brand' = 'v2-brand') => {
+  // V3.0 Brand template generation function
+  const generateV3BrandTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
+    try {
+      // Fetch template from database
+      const templateResponse = await apiRequest('/api/templates/v3-brand');
+      let templateStructure = templateResponse.structure;
+
+      // Prepare content by section
+      const contentBySection = (sections || []).reduce((acc, section) => {
+        acc[section.sectionKey] = section.content;
+        return acc;
+      }, {} as Record<string, string>);
+
+      // Map variables for V3.0 template
+      const templateVariables = {
+        // Core variables
+        WEBSITE_OBJETIVO: briefing?.siteObjective || project?.siteObjectives || 'Desenvolver um site institucional profissional',
+        COMPANY_NAME: project?.companyName || 'Empresa',
+        BUSINESS_SECTOR: project?.segment || 'Serviços',
+        COMPANY_LOCATION: project?.location || 'Brasil',
+        
+        // Strategic variables from AI analysis  
+        TARGET_AUDIENCE: strategicVars?.TARGET_AUDIENCE || briefing?.targetAudience || 'Público em geral',
+        AUDIENCE_CHALLENGES: strategicVars?.AUDIENCE_CHALLENGES || 'Principais desafios do público',
+        WHAT_I_OFFER: strategicVars?.WHAT_I_OFFER || 'Nossos serviços',
+        COMPETITIVE_DIFFERENTIAL: strategicVars?.COMPETITIVE_DIFFERENTIAL || 'Nosso diferencial',
+        DELIVERY_MODEL: strategicVars?.DELIVERY_MODEL || 'Nossa metodologia',
+        SOCIAL_PROOF: strategicVars?.SOCIAL_PROOF || 'Anos de experiência',
+        BRAND_VOICE: strategicVars?.BRAND_VOICE || 'Profissional',
+        FINAL_PROMISE: strategicVars?.FINAL_PROMISE || 'Compromisso com resultados',
+        
+        // Contact and business info
+        WHATSAPP_NUMBER: project?.whatsapp || '',
+        COMPANY_EMAIL: project?.email || '',
+        
+        // Design colors
+        PRIMARY_COLORS: briefing?.primaryColor || '#3B82F6',
+        SECONDARY_COLORS: briefing?.secondaryColor || '#10B981', 
+        ACCENT_COLOR: briefing?.accentColor || '#F59E0B',
+        VISUAL_STYLE: briefing?.visualStyle || 'Moderno e Profissional',
+        
+        // Content from each section
+        CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
+        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+      };
+
+      // Replace all variables in template
+      Object.entries(templateVariables).forEach(([key, value]) => {
+        const regex = new RegExp(`{${key}}`, 'g');
+        templateStructure = templateStructure.replace(regex, value);
+      });
+
+      return templateStructure;
+    } catch (error) {
+      console.error('Error generating V3.0 Brand template:', error);
+      return `# MetaPrompt Universal V3.0 - Sites de Alta Conversão - Erro na Geração
+
+Ocorreu um erro ao buscar o template do banco de dados.
+
+**Dados do Projeto:**
+- Empresa: ${project?.companyName || 'N/A'}
+- Segmento: ${project?.segment || 'N/A'}
+- Localização: ${project?.location || 'N/A'}
+- WhatsApp: ${project?.whatsapp || 'N/A'}
+
+*Template V3.0 Brand não disponível. Verifique a configuração do banco de dados.*`;
+    }
+  };
+
+  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' | 'v2-brand' | 'v3-brand' = 'v2-brand') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -465,6 +540,9 @@ Ocorreu um erro ao buscar o template do banco de dados.
         break;
       case 'v2-coding':
         generatedPrompt = await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        break;
+      case 'v3-brand':
+        generatedPrompt = await generateV3BrandTemplate(project, briefing, sections as ContentSection[], strategicVars);
         break;
       case 'v2-brand':
       default:
