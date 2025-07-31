@@ -194,6 +194,7 @@ export default function PromptPage() {
         BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
         COMPANY_LOCATION: project?.location || 'Localização',
         SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
+        BUSINESS_DESCRIPTION: (project as any)?.businessDescription || 'Descrição detalhada do negócio',
         
         TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
         AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
@@ -276,6 +277,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
         BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
         COMPANY_LOCATION: project?.location || 'Localização',
         SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
+        BUSINESS_DESCRIPTION: (project as any)?.businessDescription || 'Descrição detalhada do negócio',
         
         TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
         AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
