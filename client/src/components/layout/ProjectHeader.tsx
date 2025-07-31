@@ -38,8 +38,13 @@ export default function ProjectHeader({ project, currentStep }: ProjectHeaderPro
             <p className="text-sm text-gray-500">{project.clientName}</p>
           </div>
           
-          <div className="text-sm text-gray-500 font-medium">
-            Etapa {currentStep}/4
+          <div className="flex items-center space-x-2">
+            <div className="text-sm text-gray-500 font-medium">
+              Etapa {currentStep}/4
+            </div>
+            <div className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium">
+              {Math.round((currentStep / 4) * 100)}%
+            </div>
           </div>
         </div>
         
@@ -51,21 +56,29 @@ export default function ProjectHeader({ project, currentStep }: ProjectHeaderPro
           />
         </div>
         
-        {/* Progress Labels */}
-        <div className="flex justify-between text-xs">
+        {/* Progress Labels with Icons */}
+        <div className="flex justify-between text-xs mt-2">
           {stepLabels.map((label, index) => (
-            <span 
-              key={label}
-              className={`${
+            <div key={label} className="flex items-center space-x-1">
+              <div className={`w-3 h-3 rounded-full flex items-center justify-center text-xs ${
+                index + 1 === currentStep 
+                  ? 'bg-primary text-white' 
+                  : index + 1 < currentStep 
+                    ? 'bg-green-500 text-white'
+                    : 'bg-gray-300 text-gray-500'
+              }`}>
+                {index + 1 < currentStep ? '✓' : index + 1}
+              </div>
+              <span className={`${
                 index + 1 === currentStep 
                   ? 'font-medium text-primary' 
                   : index + 1 < currentStep 
                     ? 'text-green-600 font-medium'
                     : 'text-gray-500'
-              }`}
-            >
-              {label}
-            </span>
+              }`}>
+                {label}
+              </span>
+            </div>
           ))}
         </div>
       </div>

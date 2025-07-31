@@ -60,7 +60,21 @@ export default function Dashboard() {
       <Header onNewProject={() => setCreateModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto p-6">
-        <StatsGrid projects={projects} />
+        {/* Stats grid minimizado */}
+        <div className="mb-6">
+          <div className="bg-white rounded-lg shadow-sm border p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm text-gray-600">
+                Total de projetos: <span className="font-semibold text-gray-900">{projects.length}</span>
+              </div>
+              <div className="text-sm text-gray-600">
+                Concluídos: <span className="font-semibold text-green-600">
+                  {projects.filter(p => p.status === 'concluido').length}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">

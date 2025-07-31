@@ -20,26 +20,26 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
-      'briefing': { label: 'Briefing', variant: 'secondary' as const },
-      'conteudo': { label: 'Conteúdo', variant: 'default' as const },
-      'template': { label: 'Template', variant: 'outline' as const },
-      'prompt': { label: 'Prompt', variant: 'secondary' as const },
-      'concluido': { label: 'Concluído', variant: 'default' as const }
+      'briefing': { label: '📝 Briefing', variant: 'secondary' as const, className: 'bg-yellow-50 text-yellow-700 border-yellow-200' },
+      'conteudo': { label: '✍️ Conteúdo', variant: 'default' as const, className: 'bg-blue-50 text-blue-700 border-blue-200' },
+      'template': { label: '🎨 Template', variant: 'outline' as const, className: 'bg-purple-50 text-purple-700 border-purple-200' },
+      'prompt': { label: '🚀 Prompt', variant: 'secondary' as const, className: 'bg-orange-50 text-orange-700 border-orange-200' },
+      'concluido': { label: '✅ Concluído', variant: 'default' as const, className: 'bg-green-50 text-green-700 border-green-200' }
     };
     
     const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.briefing;
-    return <Badge variant={config.variant} className={status === 'concluido' ? 'bg-green-50 text-green-700' : ''}>{config.label}</Badge>;
+    return <Badge variant={config.variant} className={config.className}>{config.label}</Badge>;
   };
 
   const getSiteTypeBadge = (siteType: string) => {
     const typeConfig = {
-      'corporativo': { label: 'Corporativo', className: 'bg-blue-50 text-blue-700' },
-      'servicos': { label: 'Serviços', className: 'bg-purple-50 text-purple-700' },
-      'curso_online': { label: 'Curso Online', className: 'bg-green-50 text-green-700' }
+      'corporativo': { label: '🏢 Corporativo', className: 'bg-blue-50 text-blue-700 border-blue-200' },
+      'servicos': { label: '⚡ Serviços', className: 'bg-purple-50 text-purple-700 border-purple-200' },
+      'curso_online': { label: '🎓 Curso Online', className: 'bg-green-50 text-green-700 border-green-200' }
     };
     
     const config = typeConfig[siteType as keyof typeof typeConfig] || typeConfig.corporativo;
-    return <Badge variant="secondary" className={config.className}>{config.label}</Badge>;
+    return <Badge variant="outline" className={config.className}>{config.label}</Badge>;
   };
 
   const getProgressPercentage = (step: number) => {

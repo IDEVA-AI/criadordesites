@@ -352,7 +352,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="location">Localização *</Label>
+                  <Label htmlFor="location">Endereço *</Label>
                   <Input
                     id="location"
                     placeholder="Ex: São Paulo, SP"
@@ -401,7 +401,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <>
                         <Sparkles className="w-3 h-3 mr-1" />
-                        Gerar IA
+                        🤖 Ajuda A.I
                       </>
                     )}
                   </Button>
