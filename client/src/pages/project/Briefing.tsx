@@ -29,10 +29,12 @@ export default function BriefingPage() {
   const [hasChanges, setHasChanges] = useState(false);
   const [primaryColor, setPrimaryColor] = useState("#3B82F6"); // Default blue
   const [secondaryColor, setSecondaryColor] = useState("#10B981"); // Default green
+  const [accentColor, setAccentColor] = useState("#F59E0B"); // Default orange
   
   // Refs for color inputs
   const primaryColorRef = useRef<HTMLInputElement>(null);
   const secondaryColorRef = useRef<HTMLInputElement>(null);
+  const accentColorRef = useRef<HTMLInputElement>(null);
 
   // Fetch project data
   const { data: project, isLoading: projectLoading, error: projectError } = useQuery({
@@ -73,8 +75,9 @@ export default function BriefingPage() {
     if (briefing) {
       setBriefingData(briefing);
       // Set colors if available
-      if ((briefing as any).primaryColor) setPrimaryColor((briefing as any).primaryColor);
-      if ((briefing as any).secondaryColor) setSecondaryColor((briefing as any).secondaryColor);
+      if (briefing.primaryColor) setPrimaryColor(briefing.primaryColor);
+      if (briefing.secondaryColor) setSecondaryColor(briefing.secondaryColor);
+      if (briefing.accentColor) setAccentColor(briefing.accentColor);
     } else if (project && !briefingLoading) {
       // Auto-generate strategic variables when briefing is empty
       generateStrategicVariables.mutate();
@@ -169,13 +172,16 @@ export default function BriefingPage() {
     setHasChanges(true);
   };
 
-  const handleColorChange = (colorType: 'primary' | 'secondary', color: string) => {
+  const handleColorChange = (colorType: 'primary' | 'secondary' | 'accent', color: string) => {
     if (colorType === 'primary') {
       setPrimaryColor(color);
       setBriefingData(prev => ({ ...prev, primaryColor: color }));
-    } else {
+    } else if (colorType === 'secondary') {
       setSecondaryColor(color);
       setBriefingData(prev => ({ ...prev, secondaryColor: color }));
+    } else if (colorType === 'accent') {
+      setAccentColor(color);
+      setBriefingData(prev => ({ ...prev, accentColor: color }));
     }
     setHasChanges(true);
   };
@@ -207,7 +213,13 @@ export default function BriefingPage() {
   };
 
   const handleSave = () => {
-    saveBriefing.mutate(briefingData);
+    const briefingDataToSave = {
+      ...briefingData,
+      primaryColor,
+      secondaryColor,
+      accentColor
+    };
+    saveBriefing.mutate(briefingDataToSave);
   };
 
   const handleGenerateCompleteBriefing = async () => {
@@ -234,7 +246,13 @@ export default function BriefingPage() {
 
   const handleContinue = async () => {
     if (hasChanges) {
-      await saveBriefing.mutateAsync(briefingData);
+      const briefingDataToSave = {
+        ...briefingData,
+        primaryColor,
+        secondaryColor,
+        accentColor
+      };
+      await saveBriefing.mutateAsync(briefingDataToSave);
     }
     setLocation(`/projeto/${projectId}/conteudo`);
   };
@@ -309,6 +327,7 @@ export default function BriefingPage() {
       addText("PALETA DE CORES", 14, true);
       addText(`Cor Primária: ${primaryColor}`);
       addText(`Cor Secundária: ${secondaryColor}`);
+      addText(`Cor Accent: ${accentColor}`);
 
       // Contact Info
       yPosition += 10;
@@ -761,9 +780,9 @@ export default function BriefingPage() {
               {/* Color Selection Section */}
               <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Cores do Site</h3>
-                <p className="text-sm text-gray-600 mb-6">Selecione as cores primária e secundária que serão utilizadas no design do seu site.</p>
+                <p className="text-sm text-gray-600 mb-6">Selecione as cores que serão utilizadas no design do seu site. A cor accent é específica para botões de ação e conversões.</p>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
                     <Label className="text-sm font-semibold text-gray-900 mb-3 block">
                       Cor Primária *
@@ -875,6 +894,65 @@ export default function BriefingPage() {
                           value={secondaryColor}
                           onChange={(e) => handleColorChange('secondary', e.target.value)}
                           placeholder="#10B981"
+                          className="font-mono text-sm"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Clique no círculo ou digite o código da cor</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Cor Accent ⭐
+                      <span className="text-gray-500 font-normal ml-1">- Cor para CTAs e conversões</span>
+                    </Label>
+                    <div className="flex items-center space-x-3">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <div 
+                            className="w-12 h-12 rounded-full border-2 border-gray-300 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                            style={{ backgroundColor: accentColor }}
+                          />
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64 p-4" align="start" side="right" sideOffset={8}>
+                          <div className="space-y-3">
+                            <Label className="text-sm font-medium">Escolha uma cor</Label>
+                            <div 
+                              className="w-full h-10 border border-gray-300 rounded cursor-pointer flex items-center justify-center text-sm font-medium hover:opacity-80 transition-opacity"
+                              style={{ 
+                                backgroundColor: accentColor,
+                                color: getTextColor(accentColor)
+                              }}
+                              onClick={() => accentColorRef.current?.click()}
+                            >
+                              Clique para escolher
+                            </div>
+                            <input
+                              ref={accentColorRef}
+                              type="color"
+                              value={accentColor}
+                              onChange={(e) => handleColorChange('accent', e.target.value)}
+                              className="hidden"
+                            />
+                            <div className="grid grid-cols-6 gap-2">
+                              {['#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
+                                <div
+                                  key={color}
+                                  className="w-8 h-8 rounded border border-gray-300 cursor-pointer hover:scale-110 transition-transform"
+                                  style={{ backgroundColor: color }}
+                                  onClick={() => handleColorChange('accent', color)}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                      <div className="flex-1">
+                        <Input
+                          type="text"
+                          value={accentColor}
+                          onChange={(e) => handleColorChange('accent', e.target.value)}
+                          placeholder="#F59E0B"
                           className="font-mono text-sm"
                         />
                         <p className="text-xs text-gray-500 mt-1">Clique no círculo ou digite o código da cor</p>
