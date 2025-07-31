@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, Check, RefreshCw } from 'lucide-react';
+import { Download, Copy, Check, RefreshCw, Monitor, Rocket } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
@@ -489,7 +489,8 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 variant="outline"
                 className="border-purple-300 text-purple-600 hover:bg-purple-50"
               >
-                💻 V2.0 Coding
+                <Monitor className="w-4 h-4 mr-1" />
+                V2.0 Coding
               </Button>
               
               <Button 
@@ -498,7 +499,8 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 variant="outline"
                 className="border-green-300 text-green-600 hover:bg-green-50"
               >
-                🚀 V2.0 Beta
+                <Rocket className="w-4 h-4 mr-1" />
+                V2.0 Beta
               </Button>
             </div>
           </CardContent>
