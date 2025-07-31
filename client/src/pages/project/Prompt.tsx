@@ -399,7 +399,8 @@ Ocorreu um erro ao buscar o template do banco de dados.
     if (generatedPrompt) {
       savePromptMutation.mutate({
         content: generatedPrompt,
-        templateType
+        characterCount: generatedPrompt.length,
+        generated: true
       });
     }
   };
