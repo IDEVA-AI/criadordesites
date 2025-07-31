@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
@@ -472,7 +472,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Button 
                 onClick={() => generatePrompt('v2-coding')}
                 disabled={!summary.allStepsComplete}
@@ -483,7 +483,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
                   <Monitor className="w-6 h-6" />
                   <div className="text-center">
                     <div className="font-semibold">V2.0 Coding</div>
-                    <div className="text-xs text-gray-500">Template completo e detalhado</div>
+                    <div className="text-xs text-gray-500">Template oficial completo</div>
                   </div>
                 </div>
               </Button>
@@ -498,7 +498,22 @@ Ocorreu um erro ao buscar o template do banco de dados.
                   <Rocket className="w-6 h-6" />
                   <div className="text-center">
                     <div className="font-semibold">V2.0 Beta</div>
-                    <div className="text-xs text-gray-500">Template otimizado e compacto</div>
+                    <div className="text-xs text-gray-500">Template otimizado compacto</div>
+                  </div>
+                </div>
+              </Button>
+
+              <Button 
+                onClick={() => generatePrompt('v2-brand')}
+                disabled={!summary.allStepsComplete}
+                variant="outline"
+                className="h-auto p-4 border-blue-300 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <Star className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold">V2.0 Brand</div>
+                    <div className="text-xs text-gray-500">Foco em marca e conversão</div>
                   </div>
                 </div>
               </Button>
