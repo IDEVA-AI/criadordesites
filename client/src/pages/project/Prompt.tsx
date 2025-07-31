@@ -563,29 +563,93 @@ Ocorreu um erro ao buscar o template do banco de dados.
           </Card>
         )}
 
-        {/* Footer Actions - Navegação */}
-        <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
-          <div className="flex items-center space-x-3">
-            <Button 
-              variant="outline" 
-              onClick={() => setLocation(`/projeto/${projectId}/briefing`)}
-              className="border-blue-300 text-blue-600 hover:bg-blue-50"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Briefing
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              onClick={() => setLocation(`/projeto/${projectId}/conteudo`)}
-              className="border-purple-300 text-purple-600 hover:bg-purple-50"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Conteúdo
-            </Button>
-          </div>
+        {/* Visual Progress Navigation */}
+        <div className="mt-8 p-6 bg-white rounded-lg border shadow-sm">
+          <div className="flex items-center justify-center">
+            <div className="flex items-center space-x-8">
+              
+              {/* Step 1: Briefing */}
+              <div className="flex flex-col items-center space-y-3">
+                <button
+                  onClick={() => setLocation(`/projeto/${projectId}/briefing`)}
+                  className={`relative w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all duration-200 hover:scale-105 ${
+                    summary.briefing 
+                      ? 'bg-blue-500 border-blue-500 text-white shadow-lg' 
+                      : 'bg-white border-gray-300 text-gray-400 hover:border-blue-300'
+                  }`}
+                >
+                  {summary.briefing ? (
+                    <Check className="w-6 h-6" />
+                  ) : (
+                    <span className="text-lg font-semibold">1</span>
+                  )}
+                </button>
+                <div className="text-center">
+                  <div className={`text-sm font-medium ${summary.briefing ? 'text-blue-600' : 'text-gray-500'}`}>
+                    Briefing
+                  </div>
+                  <div className="text-xs text-gray-400">Estratégia</div>
+                </div>
+              </div>
 
-          <div className="flex items-center space-x-3">
+              {/* Connector Line */}
+              <div className={`w-16 h-0.5 ${summary.briefing ? 'bg-blue-200' : 'bg-gray-200'}`}></div>
+
+              {/* Step 2: Content */}
+              <div className="flex flex-col items-center space-y-3">
+                <button
+                  onClick={() => setLocation(`/projeto/${projectId}/conteudo`)}
+                  className={`relative w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all duration-200 hover:scale-105 ${
+                    summary.content 
+                      ? 'bg-purple-500 border-purple-500 text-white shadow-lg' 
+                      : 'bg-white border-gray-300 text-gray-400 hover:border-purple-300'
+                  }`}
+                >
+                  {summary.content ? (
+                    <Check className="w-6 h-6" />
+                  ) : (
+                    <span className="text-lg font-semibold">2</span>
+                  )}
+                </button>
+                <div className="text-center">
+                  <div className={`text-sm font-medium ${summary.content ? 'text-purple-600' : 'text-gray-500'}`}>
+                    Conteúdo
+                  </div>
+                  <div className="text-xs text-gray-400">Seções</div>
+                </div>
+              </div>
+
+              {/* Connector Line */}
+              <div className={`w-16 h-0.5 ${summary.content ? 'bg-purple-200' : 'bg-gray-200'}`}></div>
+
+              {/* Step 3: Prompt */}
+              <div className="flex flex-col items-center space-y-3">
+                <div className={`relative w-12 h-12 rounded-full border-2 flex items-center justify-center ${
+                  summary.prompt 
+                    ? 'bg-green-500 border-green-500 text-white shadow-lg' 
+                    : 'bg-orange-500 border-orange-500 text-white shadow-lg ring-2 ring-orange-200'
+                }`}>
+                  {summary.prompt ? (
+                    <Check className="w-6 h-6" />
+                  ) : (
+                    <span className="text-lg font-semibold">3</span>
+                  )}
+                </div>
+                <div className="text-center">
+                  <div className={`text-sm font-medium ${summary.prompt ? 'text-green-600' : 'text-orange-600'}`}>
+                    Prompt
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    {summary.prompt ? 'Concluído' : 'Atual'}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+          
+          {/* Footer Actions */}
+          <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-100">
             <Button 
               variant="outline" 
               onClick={() => setLocation('/')}
@@ -595,11 +659,16 @@ Ocorreu um erro ao buscar o template do banco de dados.
               Dashboard
             </Button>
             
-            {existingPrompt && (
-              <Badge variant="default" className="bg-green-100 text-green-800 border-green-300">
-                ✓ Projeto Concluído
-              </Badge>
-            )}
+            <div className="flex items-center space-x-2">
+              {existingPrompt && (
+                <Badge variant="default" className="bg-green-100 text-green-800 border-green-300">
+                  ✓ Projeto Concluído
+                </Badge>
+              )}
+              <span className="text-sm text-gray-500">
+                {project?.companyName || 'Projeto'}
+              </span>
+            </div>
           </div>
         </div>
       </div>
