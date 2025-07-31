@@ -23,6 +23,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const data = registerSchema.parse(req.body);
       
+      // Validate the registration code
+      const VALID_CODE = "ALUNOTGS@2";
+      if (data.validationCode !== VALID_CODE) {
+        return res.status(400).json({ 
+          message: 'Código de validação inválido. Entre em contato com o administrador para obter o código correto.' 
+        });
+      }
+      
       // Check if user already exists
       const existing = await storage.getAlunoByEmail(data.email);
       if (existing) {

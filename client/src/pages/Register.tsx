@@ -37,6 +37,7 @@ export default function Register() {
       email: "",
       password: "",
       confirmPassword: "",
+      validationCode: "",
     },
   });
 
@@ -194,6 +195,24 @@ export default function Register() {
                             )}
                           </Button>
                         </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="validationCode"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Código de Validação</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="text"
+                          placeholder="Digite o código de validação"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
