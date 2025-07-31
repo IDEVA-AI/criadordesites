@@ -17,6 +17,9 @@ export default function PromptPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [generatedPrompt, setGeneratedPrompt] = useState('');
+  const [generatedPromptLight, setGeneratedPromptLight] = useState('');
+  const [businessContext, setBusinessContext] = useState('');
+  const [promptType, setPromptType] = useState<'complete' | 'light'>('complete');
   const [copied, setCopied] = useState(false);
 
   // Fetch project data
@@ -45,7 +48,13 @@ export default function PromptPage() {
 
   // Save prompt mutation
   const savePromptMutation = useMutation({
-    mutationFn: (promptData: { content: string; templateType: string }) =>
+    mutationFn: (promptData: { 
+      content: string; 
+      promptLight?: string;
+      businessContext?: string;
+      promptType: 'complete' | 'light';
+      templateType: string;
+    }) =>
       apiRequest(`/api/projects/${projectId}/prompt`, {
         method: 'POST',
         body: JSON.stringify(promptData),
@@ -461,33 +470,173 @@ Ocorreu um erro ao buscar o template do banco de dados.
         break;
     }
 
+    // Generate business context (to be used separately with light prompt)
+    const contextData = generateBusinessContext(project, briefing, sections as ContentSection[], strategicVars);
+    
+    // Generate light prompt (references the context)
+    const lightPrompt = generateLightPrompt(templateType);
+    
     setGeneratedPrompt(generatedPrompt);
+    setGeneratedPromptLight(lightPrompt);
+    setBusinessContext(contextData);
   };
 
-  const copyToClipboard = async () => {
+  // Function to generate business context for separate download
+  const generateBusinessContext = (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
+    const contentBySection = sections.reduce((acc: any, section: any) => {
+      acc[section.sectionKey] = section.content;
+      return acc;
+    }, {});
+
+    return `# CONTEXTO DO NEGÓCIO - ${project?.companyName || 'Empresa'}
+
+## DADOS DO PROJETO
+- **Empresa:** ${project?.companyName || 'Nome da Empresa'}
+- **Segmento:** ${strategicVars?.business_sector || project?.segment || 'Setor de Atuação'}
+- **Localização:** ${project?.location || 'Localização'}
+- **WhatsApp:** ${project?.whatsapp || ''}
+- **Email:** ${project?.email || ''}
+
+## IDENTIDADE DA MARCA
+- **Público-alvo:** ${strategicVars?.target_audience || 'Público específico'}
+- **Desafios do público:** ${strategicVars?.audience_challenges || 'Principais desafios'}
+- **Aspirações do público:** ${strategicVars?.audience_aspirations || 'Aspirações do público'}
+- **Diferencial competitivo:** ${strategicVars?.competitive_differential || 'Diferencial único'}
+- **O que oferecemos:** ${strategicVars?.what_i_offer || 'Principais ofertas'}
+- **Modelo de entrega:** ${strategicVars?.delivery_model || 'Como entregamos'}
+- **Tom de voz:** ${strategicVars?.brand_voice || 'Tom profissional'}
+- **Filosofia central:** ${strategicVars?.central_philosophy || 'Valores centrais'}
+- **Promessa final:** ${strategicVars?.final_promise || 'Promessa ao cliente'}
+
+## CORES E VISUAL
+- **Cor primária:** ${(briefing as any)?.primaryColor || '#2563EB'}
+- **Cor secundária:** ${(briefing as any)?.secondaryColor || '#10B981'}
+- **Estilo visual:** ${generateVisualStyle(strategicVars, project, briefing)}
+
+## CONTEÚDO DAS SEÇÕES
+### Home
+${contentBySection.home || 'Conteúdo da página inicial'}
+
+### Sobre
+${contentBySection.sobre || 'Conteúdo da seção sobre'}
+
+### Diferenciais
+${contentBySection.diferenciais || 'Conteúdo dos diferenciais'}
+
+### Serviços
+${contentBySection.servicos || 'Conteúdo dos serviços'}
+
+### Depoimentos
+${contentBySection.depoimentos || 'Conteúdo dos depoimentos'}
+
+### Contato
+${contentBySection.contato || 'Conteúdo da seção contato'}
+
+---
+*Este contexto deve ser usado como base de conhecimento junto com o Prompt Leve para criação do site.*`;
+  };
+
+  // Function to generate light prompt that references the context
+  const generateLightPrompt = (templateType: string) => {
+    return `# 🚀 Prompt Leve - Criação de Site com Base de Conhecimento
+
+Você é um especialista em desenvolvimento web, UI Design, UX Design, e copywriting persuasivo.
+
+**INSTRUÇÃO PRINCIPAL:**
+Gere um site institucional completo, responsivo e otimizado para conversão usando as informações do **CONTEXTO DO NEGÓCIO** fornecido como base de conhecimento.
+
+## 📋 COMO USAR ESTE PROMPT
+
+1. **Base de Conhecimento:** Use o arquivo "contexto-negocio.md" como referência para todos os dados da empresa
+2. **Substituição de Variáveis:** Substitua as informações do contexto nos locais apropriados
+3. **Template:** Siga a estrutura do MetaPrompt Universal V2.0 - Brand Focus
+4. **Personalização:** Adapte o conteúdo baseado no contexto específico do negócio
+
+## 🎯 ESPECIFICAÇÕES TÉCNICAS
+
+### Layout e Estrutura
+- Site responsivo (mobile-first)
+- Header fixo com navegação
+- Seções: Home, Sobre, Diferenciais, Serviços, Depoimentos, Contato
+- Botão WhatsApp flutuante
+- Scroll suave entre seções
+
+### Design System
+- Use as cores definidas no contexto (primária e secundária)
+- Estilo visual conforme especificado no contexto
+- Tipografia legível e hierarquia clara
+- Elementos visuais que transmitam a identidade da marca
+
+### Funcionalidades Obrigatórias
+- Formulário de contato funcional
+- Integração WhatsApp com mensagem pré-definida
+- Loading states e micro-interações
+- Otimização SEO básica
+- Performance otimizada
+
+## 📝 INSTRUÇÕES DE CONTEÚDO
+
+- **Copy:** Use o tom de voz especificado no contexto
+- **CTAs:** Baseie nas informações de contato do contexto
+- **Seções:** Use o conteúdo específico fornecido para cada seção
+- **Personalização:** Adapte tudo conforme o segmento e público-alvo
+
+## ✅ CHECKLIST FINAL
+
+- [ ] Todas as informações do contexto foram aplicadas
+- [ ] Design responsivo implementado
+- [ ] WhatsApp integrado com número correto
+- [ ] Cores da marca aplicadas consistentemente
+- [ ] Conteúdo otimizado para conversão
+- [ ] Performance e SEO verificados
+
+**IMPORTANTE:** Consulte sempre o contexto do negócio para personalizar cada elemento do site de acordo com a empresa específica.`;
+  };
+
+  const copyToClipboard = async (content?: string) => {
     try {
-      await navigator.clipboard.writeText(generatedPrompt);
+      const textToCopy = content || (promptType === 'complete' ? generatedPrompt : generatedPromptLight);
+      await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
       toast({
-        title: "Prompt copiado!",
-        description: "O prompt foi copiado para a área de transferência.",
+        title: "Conteúdo copiado!",
+        description: "O conteúdo foi copiado para a área de transferência.",
       });
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       toast({
         title: "Erro ao copiar",
-        description: "Não foi possível copiar o prompt.",
+        description: "Não foi possível copiar o conteúdo.",
         variant: "destructive",
       });
     }
+  };
+
+  const downloadFile = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Download iniciado!",
+      description: `Arquivo ${filename} baixado com sucesso.`,
+    });
   };
 
   const savePrompt = (templateType: string) => {
     if (generatedPrompt) {
       savePromptMutation.mutate({
         content: generatedPrompt,
-        characterCount: generatedPrompt.length,
-        generated: true
+        promptLight: generatedPromptLight,
+        businessContext: businessContext,
+        promptType: promptType,
+        templateType: templateType
       });
     }
   };
@@ -579,19 +728,55 @@ Ocorreu um erro ao buscar o template do banco de dados.
           </CardContent>
         </Card>
 
-        {/* Generated Prompt Display com melhorias */}
-        {generatedPrompt && (
+        {/* Prompt Type Selection */}
+        {generatedPrompt && generatedPromptLight && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Star className="w-5 h-5 text-amber-600" />
+                <span>Escolher Tipo de Prompt</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex space-x-4 mb-4">
+                <Button
+                  variant={promptType === 'complete' ? 'default' : 'outline'}
+                  onClick={() => setPromptType('complete')}
+                  className="flex-1"
+                >
+                  Prompt Completo
+                </Button>
+                <Button
+                  variant={promptType === 'light' ? 'default' : 'outline'}
+                  onClick={() => setPromptType('light')}
+                  className="flex-1"
+                >
+                  Prompt Leve + Contexto
+                </Button>
+              </div>
+              <div className="text-sm text-gray-600 space-y-2">
+                <p><strong>Prompt Completo:</strong> Contém todas as informações em um único arquivo para usar diretamente.</p>
+                <p><strong>Prompt Leve + Contexto:</strong> Prompt menor com arquivo de contexto separado para usar como base de conhecimento.</p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Generated Prompt Display */}
+        {(generatedPrompt || generatedPromptLight) && (
           <Card className="mb-8">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
-                <span>Prompt Gerado</span>
+                <span>
+                  {promptType === 'complete' ? 'Prompt Completo' : 'Prompt Leve'}
+                </span>
                 <div className="text-sm text-gray-500">
-                  {generatedPrompt.length.toLocaleString()} caracteres
+                  {(promptType === 'complete' ? generatedPrompt : generatedPromptLight).length.toLocaleString()} caracteres
                 </div>
               </CardTitle>
               <div className="flex flex-wrap gap-2">
                 <Button
-                  onClick={copyToClipboard}
+                  onClick={() => copyToClipboard()}
                   variant="outline"
                   size="sm"
                   className="flex items-center gap-2"
@@ -599,19 +784,56 @@ Ocorreu um erro ao buscar o template do banco de dados.
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   {copied ? 'Copiado!' : 'Copiar'}
                 </Button>
+                
+                {promptType === 'complete' && (
+                  <Button 
+                    onClick={() => downloadFile(generatedPrompt, `prompt-completo-${project?.companyName || 'projeto'}.md`)}
+                    variant="outline"
+                    size="sm"
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    Baixar Prompt
+                  </Button>
+                )}
+                
+                {promptType === 'light' && (
+                  <>
+                    <Button 
+                      onClick={() => downloadFile(generatedPromptLight, `prompt-leve-${project?.companyName || 'projeto'}.md`)}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Download className="w-4 h-4" />
+                      Baixar Prompt
+                    </Button>
+                    <Button 
+                      onClick={() => downloadFile(businessContext, `contexto-negocio-${project?.companyName || 'projeto'}.md`)}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Download className="w-4 h-4" />
+                      Baixar Contexto
+                    </Button>
+                  </>
+                )}
+                
                 <Button
-                  onClick={() => savePrompt('v2-coding')}
+                  onClick={() => savePrompt('v2-brand')}
                   disabled={savePromptMutation.isPending}
                   size="sm"
+                  className="bg-green-600 hover:bg-green-700"
                 >
-                  {savePromptMutation.isPending ? 'Salvando...' : 'Salvar Prompt'}
+                  {savePromptMutation.isPending ? 'Salvando...' : 'Finalizar Projeto'}
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               <Textarea
-                value={generatedPrompt}
-                onChange={(e) => setGeneratedPrompt(e.target.value)}
+                value={promptType === 'complete' ? generatedPrompt : generatedPromptLight}
+                onChange={(e) => promptType === 'complete' ? setGeneratedPrompt(e.target.value) : setGeneratedPromptLight(e.target.value)}
                 className="min-h-[500px] font-mono text-sm"
                 placeholder="O prompt gerado aparecerá aqui..."
               />

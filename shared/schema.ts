@@ -80,6 +80,9 @@ export const prompts = pgTable("prompts", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projects.id),
   content: text("content").notNull(),
+  promptLight: text("prompt_light"), // Prompt leve para usar com contexto separado
+  businessContext: text("business_context"), // Contexto do negócio separado
+  promptType: varchar("prompt_type").default("complete"), // 'complete' | 'light'
   characterCount: integer("character_count").notNull(),
   generated: boolean("generated").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
