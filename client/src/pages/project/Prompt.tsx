@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, Check, RefreshCw, Monitor, Rocket } from 'lucide-react';
+import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
@@ -426,13 +426,23 @@ Ocorreu um erro ao buscar o template do banco de dados.
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Geração de Prompt Final
-          </h1>
-          <p className="text-gray-600">
-            Gere o prompt final para criação do site usando um dos templates disponíveis.
-          </p>
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              Geração de Prompt Final
+            </h1>
+            <p className="text-gray-600">
+              Gere o prompt final para criação do site usando um dos templates disponíveis.
+            </p>
+          </div>
+          <Button 
+            variant="outline" 
+            onClick={() => setLocation('/')}
+            className="border-gray-300 hover:bg-gray-100"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Voltar aos Projetos
+          </Button>
         </div>
 
         {/* Progress Summary */}

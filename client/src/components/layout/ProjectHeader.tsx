@@ -13,10 +13,10 @@ export default function ProjectHeader({ project, currentStep }: ProjectHeaderPro
   const [, setLocation] = useLocation();
 
   const getProgressPercentage = (step: number) => {
-    return (step / 4) * 100;
+    return (step / 3) * 100;
   };
 
-  const stepLabels = ['Briefing', 'Conteúdo', 'Prompt', 'Concluído'];
+  const stepLabels = ['Briefing', 'Conteúdo', 'Prompt'];
 
   return (
     <header className="bg-white border-b border-gray-200">
@@ -40,10 +40,10 @@ export default function ProjectHeader({ project, currentStep }: ProjectHeaderPro
           
           <div className="flex items-center space-x-2">
             <div className="text-sm text-gray-500 font-medium">
-              Etapa {currentStep}/4
+              Etapa {currentStep}/3
             </div>
             <div className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full font-medium">
-              {Math.round((currentStep / 4) * 100)}%
+              {Math.round((currentStep / 3) * 100)}%
             </div>
           </div>
         </div>

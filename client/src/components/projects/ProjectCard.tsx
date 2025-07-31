@@ -55,15 +55,14 @@ export default function ProjectCard({ project }: ProjectCardProps) {
   };
 
   const getProgressPercentage = (step: number) => {
-    return (step / 4) * 100;
+    return (step / 3) * 100;
   };
 
   const handleContinue = () => {
     const stepRoutes = {
       1: 'briefing',
       2: 'conteudo', 
-      3: 'prompt',
-      4: 'prompt' // Para projetos concluídos, voltar ao prompt
+      3: 'prompt'  // Prompt é o último passo
     };
     
     const route = stepRoutes[project.currentStep as keyof typeof stepRoutes] || 'briefing';
@@ -126,7 +125,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-700">Progresso</span>
-            <span className="text-sm text-gray-500">{project.currentStep}/4</span>
+            <span className="text-sm text-gray-500">{project.currentStep}/3</span>
           </div>
           <Progress 
             value={getProgressPercentage(project.currentStep)} 
