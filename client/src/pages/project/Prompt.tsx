@@ -209,6 +209,13 @@ export default function PromptPage() {
         BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
         CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
         
+        // Novas variáveis dinâmicas
+        COMMON_OBJECTIONS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
+        DESIRED_EMOTION: strategicVars?.desired_emotion || 'Confiança e segurança',
+        THIRD_SERVICE: strategicVars?.third_service || 'Consultoria especializada',
+        AVERAGE_TICKET: strategicVars?.average_ticket || 'Sob consulta',
+        ACCENT_COLOR: strategicVars?.accent_color || '#28a745',
+        
         WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
         COMPANY_EMAIL: project?.email || 'contato@empresa.com',
         
@@ -291,6 +298,13 @@ Ocorreu um erro ao buscar o template do banco de dados.
         
         BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
         CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
+        
+        // Novas variáveis dinâmicas
+        COMMON_OBJECTIONS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
+        DESIRED_EMOTION: strategicVars?.desired_emotion || 'Confiança e segurança',
+        THIRD_SERVICE: strategicVars?.third_service || 'Consultoria especializada',
+        AVERAGE_TICKET: strategicVars?.average_ticket || 'Sob consulta',
+        ACCENT_COLOR: strategicVars?.accent_color || '#28a745',
         
         WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
         COMPANY_EMAIL: project?.email || 'contato@empresa.com',

@@ -375,7 +375,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Anos de experiência, casos de sucesso em tratamentos, depoimentos de tutores satisfeitos',
             non_negotiable_values: 'Nunca comprometemos a qualidade do atendimento por questões comerciais ou pressa',
             market_context: 'Crescimento do mercado pet e humanização dos animais aumenta demanda por serviços especializados',
-            final_promise: 'Transformar a relação entre tutores e pets através de cuidados veterinários de excelência'
+            final_promise: 'Transformar a relação entre tutores e pets através de cuidados veterinários de excelência',
+            // Novas variáveis dinâmicas
+            common_objections: 'Preocupação com custos de tratamento, receio de procedimentos desnecessários, desconfiança em estabelecimentos novos',
+            desired_emotion: 'Tranquilidade e confiança no cuidado dos pets',
+            third_service: 'Cirurgias especializadas e procedimentos de emergência',
+            average_ticket: 'R$ 150-400 por consulta especializada',
+            accent_color: '#2d8a3e'
           },
           'Tecnologia': {
             what_i_offer: `Soluções tecnológicas e desenvolvimento de software para empresas em ${location}`,
@@ -391,7 +397,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Projetos entregues, economia gerada para clientes, cases de sucesso documentados',
             non_negotiable_values: 'Não entregamos soluções que não agregam valor real ou que não podemos suportar adequadamente',
             market_context: 'Transformação digital acelerada pós-pandemia aumenta demanda por soluções tecnológicas',
-            final_promise: 'Transformar desafios empresariais em oportunidades através da tecnologia'
+            final_promise: 'Transformar desafios empresariais em oportunidades através da tecnologia',
+            // Novas variáveis dinâmicas
+            common_objections: 'Alto investimento inicial, receio de mudanças nos processos, dúvidas sobre retorno do investimento',
+            desired_emotion: 'Confiança na evolução tecnológica do negócio',
+            third_service: 'Consultoria em transformação digital',
+            average_ticket: 'R$ 5.000-50.000 por projeto',
+            accent_color: '#1e40af'
           },
           'Serviços Automotivos': {
             what_i_offer: `Serviços automotivos especializados e peças de qualidade para veículos em ${location}`,
@@ -407,7 +419,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos',
             non_negotiable_values: 'Nunca enganamos clientes ou usamos peças de baixa qualidade',
             market_context: 'Crescimento da frota de veículos aumenta demanda por serviços automotivos confiáveis',
-            final_promise: 'Manter seu veículo sempre funcionando com segurança e economia'
+            final_promise: 'Manter seu veículo sempre funcionando com segurança e economia',
+            // Novas variáveis dinâmicas
+            common_objections: 'Medo de ser enganado, preocupação com custos altos, desconfiança na qualidade das peças',
+            desired_emotion: 'Segurança e tranquilidade com o veículo',
+            third_service: 'Vistoria técnica e laudo especializado',
+            average_ticket: 'R$ 200-800 por serviço',
+            accent_color: '#dc2626'
           },
           'Marketing Digital': {
             what_i_offer: `Estratégias de marketing digital e gestão de campanhas para empresas em ${location}`,
@@ -423,7 +441,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Cases de sucesso, crescimento comprovado de clientes, certificações em plataformas',
             non_negotiable_values: 'Não prometemos resultados irreais ou usamos técnicas antiéticas',
             market_context: 'Digitalização acelerada torna marketing online essencial para qualquer negócio',
-            final_promise: 'Transformar investimento em marketing em crescimento real e sustentável do negócio'
+            final_promise: 'Transformar investimento em marketing em crescimento real e sustentável do negócio',
+            // Novas variáveis dinâmicas
+            common_objections: 'Desconfiança em agências, experiências ruins anteriores, dúvidas sobre ROI',
+            desired_emotion: 'Confiança no crescimento do negócio',
+            third_service: 'Auditoria completa de marketing digital',
+            average_ticket: 'R$ 2.000-15.000 mensais',
+            accent_color: '#7c3aed'
           },
           'Medicina e Saúde': {
             what_i_offer: `Atendimento médico especializado e cuidados de saúde em ${location}`,
@@ -439,7 +463,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Especialização reconhecida, cases de sucesso, depoimentos de pacientes',
             non_negotiable_values: 'Nunca comprometemos o tempo de consulta ou a qualidade do atendimento',
             market_context: 'Crescente busca por atendimento médico humanizado e personalizado',
-            final_promise: 'Proporcionar saúde plena através de cuidados médicos de excelência'
+            final_promise: 'Proporcionar saúde plena através de cuidados médicos de excelência',
+            // Novas variáveis dinâmicas
+            common_objections: 'Dificuldade para marcar consultas, preocupação com custos, receio de diagnósticos',
+            desired_emotion: 'Confiança e bem-estar com a saúde',
+            third_service: 'Medicina preventiva e check-ups completos',
+            average_ticket: 'R$ 200-600 por consulta',
+            accent_color: '#059669'
           },
           'Nutrição': {
             what_i_offer: `Consultas nutricionais personalizadas e planejamento alimentar em ${location}`,
@@ -455,7 +485,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Transformações reais de pacientes, especialização reconhecida, métodos comprovados',
             non_negotiable_values: 'Não prescrevemos dietas milagrosas ou métodos insustentáveis',
             market_context: 'Crescente conscientização sobre importância da alimentação para saúde e bem-estar',
-            final_promise: 'Transformar sua relação com a comida e alcançar seus objetivos de saúde'
+            final_promise: 'Transformar sua relação com a comida e alcançar seus objetivos de saúde',
+            // Novas variáveis dinâmicas
+            common_objections: 'Dietas muito restritivas, medo de não conseguir seguir o plano, preocupação com custos',
+            desired_emotion: 'Confiança na mudança de hábitos alimentares',
+            third_service: 'Consultoria nutricional para empresas',
+            average_ticket: 'R$ 150-400 por consulta',
+            accent_color: '#f59e0b'
           },
           'Personal Trainer': {
             what_i_offer: `Treinamento personalizado e acompanhamento fitness em ${location}`,
@@ -471,7 +507,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Transformações reais de alunos, certificações técnicas, metodologia comprovada',
             non_negotiable_values: 'Nunca colocamos alunos em risco ou prometemos resultados impossíveis',
             market_context: 'Crescente busca por qualidade de vida e saúde física impulsiona mercado fitness',
-            final_promise: 'Transformar seu corpo e mente através do treinamento inteligente e consistente'
+            final_promise: 'Transformar seu corpo e mente através do treinamento inteligente e consistente',
+            // Novas variáveis dinâmicas
+            common_objections: 'Falta de tempo para treinar, receio de não conseguir acompanhar, preocupação com lesões',
+            desired_emotion: 'Motivação e confiança no próprio potencial',
+            third_service: 'Avaliação física completa e bioimpedância',
+            average_ticket: 'R$ 200-600 por mês',
+            accent_color: '#ea580c'
           },
           'Psicologia': {
             what_i_offer: `Atendimento psicológico especializado e suporte emocional em ${location}`,
@@ -487,7 +529,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Especialização reconhecida, casos de sucesso, formação continuada',
             non_negotiable_values: 'Nunca comprometemos sigilo profissional ou julgamos nossos pacientes',
             market_context: 'Crescente consciência sobre importância da saúde mental aumenta procura por terapia',
-            final_promise: 'Desenvolver seu potencial emocional para uma vida mais plena e equilibrada'
+            final_promise: 'Desenvolver seu potencial emocional para uma vida mais plena e equilibrada',
+            // Novas variáveis dinâmicas
+            common_objections: 'Receio de julgamento, dúvidas sobre eficácia da terapia, preocupação com sigilo',
+            desired_emotion: 'Acolhimento e esperança de mudança',
+            third_service: 'Terapia de casal e orientação familiar',
+            average_ticket: 'R$ 150-300 por sessão',
+            accent_color: '#8b5cf6'
           },
           'Restaurante': {
             what_i_offer: `Experiência gastronômica única com pratos especiais em ${location}`,
@@ -503,7 +551,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Avaliações positivas, clientes fiéis, reconhecimento gastronômico local',
             non_negotiable_values: 'Nunca comprometemos qualidade dos ingredientes ou frescor dos pratos',
             market_context: 'Crescente valorização de experiências gastronômicas diferenciadas e artesanais',
-            final_promise: 'Proporcionar experiências gastronômicas inesquecíveis que alimentam corpo e alma'
+            final_promise: 'Proporcionar experiências gastronômicas inesquecíveis que alimentam corpo e alma',
+            // Novas variáveis dinâmicas
+            common_objections: 'Preocupação com preços, receio de não gostar dos pratos, dúvidas sobre qualidade',
+            desired_emotion: 'Prazer e satisfação gastronômica',
+            third_service: 'Eventos gastronômicos e experiências especiais',
+            average_ticket: 'R$ 80-200 por pessoa',
+            accent_color: '#dc2626'
           },
           'Turismo': {
             what_i_offer: `Experiências turísticas personalizadas e roteiros exclusivos em ${location}`,
@@ -519,7 +573,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Clientes que retornam, avaliações excepcionais, parcerias locais estabelecidas',
             non_negotiable_values: 'Nunca oferecemos experiências superficiais ou exploramos comunidades locais',
             market_context: 'Crescente busca por turismo de experiência e conexão autêntica com destinos',
-            final_promise: 'Criar experiências de viagem transformadoras que conectam você aos destinos'
+            final_promise: 'Criar experiências de viagem transformadoras que conectam você aos destinos',
+            // Novas variáveis dinâmicas
+            common_objections: 'Preocupação com custos de viagem, receio de experiências desorganizadas, falta de confiança',
+            desired_emotion: 'Aventura e descoberta autêntica',
+            third_service: 'Turismo corporativo e eventos especiais',
+            average_ticket: 'R$ 500-2.500 por experiência',
+            accent_color: '#0ea5e9'
           },
           'Consultoria': {
             what_i_offer: `Consultoria empresarial especializada e soluções estratégicas para empresas em ${location}`,
@@ -535,7 +595,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Cases de sucesso comprovados, empresas transformadas, expertise reconhecida no mercado',
             non_negotiable_values: 'Nunca oferecemos soluções genéricas ou prometemos resultados sem base sólida',
             market_context: 'Competitividade crescente exige gestão profissional e estratégias bem estruturadas',
-            final_promise: 'Transformar desafios empresariais em oportunidades de crescimento sustentável'
+            final_promise: 'Transformar desafios empresariais em oportunidades de crescimento sustentável',
+            // Novas variáveis dinâmicas
+            common_objections: 'Alto investimento em consultoria, receio de mudanças organizacionais, dúvidas sobre resultados',
+            desired_emotion: 'Confiança no crescimento do negócio',
+            third_service: 'Mentoria executiva personalizada',
+            average_ticket: 'R$ 3.000-20.000 por projeto',
+            accent_color: '#0f766e'
           },
           'Educação': {
             what_i_offer: `Cursos especializados e capacitação profissional em ${location}`,
@@ -551,7 +617,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             social_proof: 'Alunos bem-sucedidos no mercado, cursos reconhecidos, metodologia comprovada',
             non_negotiable_values: 'Nunca oferecemos certificados sem aprendizado real ou conteúdo desatualizado',
             market_context: 'Mercado em constante mudança exige atualização profissional contínua',
-            final_promise: 'Desenvolver competências que realmente fazem diferença na sua carreira'
+            final_promise: 'Desenvolver competências que realmente fazem diferença na sua carreira',
+            // Novas variáveis dinâmicas
+            common_objections: 'Falta de tempo para estudar, dúvidas sobre qualidade do ensino, preocupação com investimento',
+            desired_emotion: 'Confiança no desenvolvimento profissional',
+            third_service: 'Mentoria de carreira individualizada',
+            average_ticket: 'R$ 300-1.500 por curso',
+            accent_color: '#7c2d12'
           }
         };
         
