@@ -678,7 +678,7 @@ export default function BriefingPage() {
                             style={{ backgroundColor: primaryColor }}
                           />
                         </PopoverTrigger>
-                        <PopoverContent className="w-64 p-4" align="center" side="bottom" sideOffset={5}>
+                        <PopoverContent className="w-64 p-4" align="start" side="right" sideOffset={8}>
                           <div className="space-y-3">
                             <Label className="text-sm font-medium">Escolha uma cor</Label>
                             <div 
@@ -737,7 +737,7 @@ export default function BriefingPage() {
                             style={{ backgroundColor: secondaryColor }}
                           />
                         </PopoverTrigger>
-                        <PopoverContent className="w-64 p-4" align="center" side="bottom" sideOffset={5}>
+                        <PopoverContent className="w-64 p-4" align="start" side="right" sideOffset={8}>
                           <div className="space-y-3">
                             <Label className="text-sm font-medium">Escolha uma cor</Label>
                             <div 
