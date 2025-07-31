@@ -1,0 +1,38 @@
+# MetaPrompt Universal V3.1 - Sites de Alta Conversão Pro
+
+**OBJETIVO:** Apresentar a PREMIER AUTO MECÂNICA como referência em Serviços Automotivos e facilitar contato via WhatsApp
+
+## 🚀 TEMPLATE V3.1 PRO - ALTA CONVERSÃO
+
+### DADOS DA EMPRESA
+- **Empresa:** PREMIER AUTO MECÂNICA
+- **Setor:** Serviços Automotivos
+- **Localização:** Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000
+- **WhatsApp:** (61) 98150-8486
+
+### DESIGN SYSTEM
+- **Cor Primária:** #000000
+- **Cor Secundária:** #ddaf5f
+- **Cor Accent:** #e1b260
+
+### CONTEÚDO DAS SEÇÕES
+**Home:** Bem-vindos à PREMIER AUTO MECÂNICA! Diagnóstico preciso, serviços técnicos especializados e peças originais. Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos. Entre em contato via WhatsApp.
+
+**Sobre:** A PREMIER AUTO MECÂNICA é uma empresa consolidada no setor. Nossa história: Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos. Trabalhamos com base em Transparência total e qualidade técnica são fundamentais para a confiança do cliente e Nunca enganamos clientes ou usamos peças de baixa qualidade. Nossa missão é Manter seu veículo sempre funcionando com segurança e economia.
+
+**Diferenciais:** Nossos Diferenciais: Diagnóstico preciso, serviços técnicos especializados e peças originais. Valores: Nunca enganamos clientes ou usamos peças de baixa qualidade. Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos. Nossa missão: Manter seu veículo sempre funcionando com segurança e economia.
+
+**Serviços:** Nossos Serviços: A PREMIER AUTO MECÂNICA é uma empresa líder em Serviços Automotivos, localizada em Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000, dedicada a oferecer soluções de qualidade e atendimento personalizado.. Metodologia: Diagnóstico gratuito, orçamento detalhado, execução com peças de qualidade e garantia com Diagnóstico preciso, serviços técnicos especializados e peças originais. Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos. Entre em contato via WhatsApp.
+
+**Depoimentos:** Conteúdo personalizado da PREMIER AUTO MECÂNICA sobre Serviços Automotivos. Entre em contato via WhatsApp e saiba mais sobre nossos serviços especializados.
+
+**Contato:** Entre em contato com a PREMIER AUTO MECÂNICA! Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos. Clique no WhatsApp e vamos conversar agora mesmo!
+
+### ESPECIFICAÇÕES TÉCNICAS V3.1
+- Design System com variáveis CSS obrigatórias
+- WhatsApp Integration com botão flutuante
+- Responsividade completa (Mobile, Tablet, Desktop)
+- JavaScript avançado (Scroll spy, animações)
+- Checklist de qualidade rigoroso
+
+**Template V3.1 Pro com máxima conversão implementado com sucesso!**
