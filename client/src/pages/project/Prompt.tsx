@@ -346,9 +346,85 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
+  // Function to generate V2.0 Brand Template using database template
+  const generateV2BrandTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
+    try {
+      // Fetch template from database
+      const response = await fetch(`/api/templates/v2-brand`);
+      if (!response.ok) {
+        throw new Error('Template v2-brand não encontrado no banco de dados');
+      }
+      
+      const templateData = await response.json();
+      let templateStructure = templateData.structure;
 
+      const contentBySection = sections.reduce((acc: any, section: any) => {
+        acc[section.sectionKey] = section.content;
+        return acc;
+      }, {});
 
-  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' = 'v2-coding') => {
+      // Template variables specifically for V2.0 Brand template
+      const templateVariables = {
+        WEBSITE_OBJETIVO: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão com foco em branding',
+        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
+        BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
+        COMPANY_LOCATION: project?.location || 'Localização',
+        SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
+        
+        TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
+        AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
+        AUDIENCE_ASPIRATIONS: strategicVars?.audience_aspirations || 'Aspirações do público',
+        MARKET_CONTEXT: strategicVars?.market_context || 'Contexto de mercado',
+        
+        COMPETITIVE_DIFFERENTIAL: strategicVars?.competitive_differential || 'Diferencial competitivo',
+        WHAT_I_OFFER: strategicVars?.what_i_offer || 'Principais ofertas',
+        DELIVERY_MODEL: strategicVars?.delivery_model || 'Modelo de entrega',
+        FINAL_PROMISE: strategicVars?.final_promise || 'Promessa final',
+        
+        BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
+        CENTRAL_PHILOSOPHY: strategicVars?.central_philosophy || 'Filosofia central',
+        
+        WHATSAPP_NUMBER: project?.whatsapp || '(11) 99999-9999',
+        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
+        
+        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#2563EB',
+        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
+        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
+        INSPIRACAO: 'Sites de alta conversão com foco em branding',
+        
+        // Content Sections
+        CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
+        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+      };
+
+      // Replace all variables in template
+      Object.entries(templateVariables).forEach(([key, value]) => {
+        const regex = new RegExp(`{${key}}`, 'g');
+        templateStructure = templateStructure.replace(regex, value);
+      });
+
+      return templateStructure;
+    } catch (error) {
+      console.error('Error generating V2.0 Brand template:', error);
+      return `# MetaPrompt Universal V2.0 - Brand Focus - Erro na Geração
+
+Ocorreu um erro ao buscar o template do banco de dados.
+
+**Dados do Projeto:**
+- Empresa: ${project?.companyName || 'N/A'}
+- Segmento: ${project?.segment || 'N/A'}
+- Localização: ${project?.location || 'N/A'}
+- WhatsApp: ${project?.whatsapp || 'N/A'}
+
+*Template V2.0 Brand não disponível. Verifique a configuração do banco de dados.*`;
+    }
+  };
+
+  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' | 'v2-brand' = 'v2-brand') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -370,9 +446,20 @@ Ocorreu um erro ao buscar o template do banco de dados.
     // Extract strategic variables from briefing
     const strategicVars = (briefing as any)?.strategicVariables || {};
 
-    const generatedPrompt = templateType === 'v2-beta' ?
-    await generateV2BetaTemplate(project, briefing, sections as ContentSection[], strategicVars) :
-    await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars);
+    let generatedPrompt: string;
+    
+    switch (templateType) {
+      case 'v2-beta':
+        generatedPrompt = await generateV2BetaTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        break;
+      case 'v2-coding':
+        generatedPrompt = await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        break;
+      case 'v2-brand':
+      default:
+        generatedPrompt = await generateV2BrandTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        break;
+    }
 
     setGeneratedPrompt(generatedPrompt);
   };
