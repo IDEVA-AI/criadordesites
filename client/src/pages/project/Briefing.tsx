@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { FileText, Zap, ArrowRight, Save } from "lucide-react";
+import { FileText, Zap, ArrowRight, ArrowLeft, Save } from "lucide-react";
 import type { Project, Briefing } from "@/types/project";
 
 export default function BriefingPage() {
@@ -790,12 +790,13 @@ export default function BriefingPage() {
           </CardContent>
         </Card>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between mt-8">
+        {/* Footer Actions - Navegação mais evidente */}
+        <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
           <Button 
             variant="outline" 
             onClick={handleSave}
             disabled={saveBriefing.isPending || !hasChanges}
+            className="flex items-center space-x-2"
           >
             {saveBriefing.isPending ? (
               <>
@@ -810,14 +811,26 @@ export default function BriefingPage() {
             )}
           </Button>
 
-          <Button 
-            onClick={handleContinue}
-            disabled={!isValid || saveBriefing.isPending}
-            className="bg-gradient-to-r from-primary to-primary-600 text-white hover:opacity-90"
-          >
-            Continuar para Conteúdo
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation('/')}
+              className="border-gray-300 hover:bg-gray-100"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Dashboard
+            </Button>
+            
+            <Button 
+              onClick={handleContinue}
+              disabled={!isValid || saveBriefing.isPending}
+              size="lg"
+              className="bg-gradient-to-r from-primary to-blue-600 text-white hover:opacity-90 shadow-lg px-6 py-3 font-semibold"
+            >
+              Próximo: Conteúdo
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+          </div>
         </div>
       </main>
     </div>

@@ -504,11 +504,16 @@ Ocorreu um erro ao buscar o template do banco de dados.
           </CardContent>
         </Card>
 
-        {/* Generated Prompt Display */}
+        {/* Generated Prompt Display com melhorias */}
         {generatedPrompt && (
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle>Prompt Gerado</CardTitle>
+              <CardTitle className="flex items-center justify-between">
+                <span>Prompt Gerado</span>
+                <div className="text-sm text-gray-500">
+                  {generatedPrompt.length.toLocaleString()} caracteres
+                </div>
+              </CardTitle>
               <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={copyToClipboard}

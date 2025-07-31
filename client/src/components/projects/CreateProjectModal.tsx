@@ -366,7 +366,20 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     id="whatsapp"
                     placeholder="(11) 99999-9999"
                     value={projectData.whatsapp || ""}
-                    onChange={(e) => setProjectData(prev => ({ ...prev, whatsapp: e.target.value }))}
+                    onChange={(e) => {
+                      // Auto-formatar WhatsApp
+                      let value = e.target.value.replace(/\D/g, '');
+                      if (value.length <= 11) {
+                        if (value.length > 6) {
+                          value = `(${value.slice(0,2)}) ${value.slice(2,7)}-${value.slice(7)}`;
+                        } else if (value.length > 2) {
+                          value = `(${value.slice(0,2)}) ${value.slice(2)}`;
+                        } else if (value.length > 0) {
+                          value = `(${value}`;
+                        }
+                      }
+                      setProjectData(prev => ({ ...prev, whatsapp: value }));
+                    }}
                   />
                 </div>
               </div>

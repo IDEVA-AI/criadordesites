@@ -381,7 +381,7 @@ export default function ContentPage() {
                       <TabsTrigger
                         key={sectionKey}
                         value={sectionKey}
-                        className="w-full justify-start p-3 data-[state=active]:bg-primary data-[state=active]:text-white"
+                        className="w-full justify-start p-3 data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:border-2 data-[state=active]:border-primary-500 hover:bg-gray-100 transition-all duration-200"
                       >
                         <div className="flex items-center justify-between w-full">
                           <div className="text-left">
@@ -555,20 +555,34 @@ export default function ContentPage() {
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between mt-8">
-          <Button variant="outline" onClick={handleBack}>
+        {/* Footer Actions - Navegação melhorada */}
+        <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
+          <Button 
+            variant="outline" 
+            onClick={handleBack}
+            className="border-gray-300 hover:bg-gray-100"
+          >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar ao Briefing
+            Voltar: Briefing
           </Button>
+
+          <div className="text-center">
+            <div className="text-sm text-gray-600 mb-1">
+              Seções preenchidas: {sectionsWithContent}/6
+            </div>
+            <div className="text-xs text-gray-500">
+              {sectionsWithContent < 4 ? 'Complete pelo menos 4 seções' : 'Pronto para gerar prompt!'}
+            </div>
+          </div>
 
           <Button 
             onClick={handleContinue}
             disabled={sectionsWithContent < 4}
-            className="bg-gradient-to-r from-primary to-primary-600 text-white hover:opacity-90"
+            size="lg"
+            className="bg-gradient-to-r from-primary to-blue-600 text-white hover:opacity-90 shadow-lg px-6 py-3 font-semibold"
           >
-            Gerar Prompt Final
-            <ArrowRight className="w-4 h-4 ml-2" />
+            Próximo: Prompt Final
+            <ArrowRight className="w-5 h-5 ml-2" />
           </Button>
         </div>
       </main>
