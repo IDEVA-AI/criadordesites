@@ -1,0 +1,111 @@
+Tela 1:
+- Adicionar ações rápidas no card do projeto arquivar.
+    
+- Adicionar um tour guiado ou tooltips para novos usuários explicando cada seção
+    
+- Retirar dashboard ou deixar ele de uma forma que seja apenas uma informação sem tanta exposição.
+    
+- Ajustar o tamanho das fontes para melhor legibilidade
+    
+- Implementar indicadores visuais de status mais claros (cores, badges).
+
+Tela 2:
+- Adicionar indicador de progresso mais claro entre as etapas (1/3, 2/3, 3/3)
+    
+- Incluir botões "Voltar" e "Próximo" mais evidentes
+    
+- Permitir navegação livre entre etapas já preenchidas
+    
+- Adicionar validação em tempo real
+    
+- Implementar estado selecionado mais claro (border colorido, background)
+
+Tela 3:
+- Melhorar o botão "Gerar IA" para "Ajuda A.I"
+    
+- Implementar máscara para WhatsApp (formatação automática)
+    
+- Implementar feedback visual quando IA está processando
+    
+- Botão "Salvar rascunho" para não perder dados
+    
+- Mudar "Localização" para "Endereço".
+
+Tela 4:
+- Permitir edição inline do conteúdo gerado
+    
+- Destacar mais o botão principal "Criar Projeto"
+    
+- Mostrar loading states quando IA está processando
+    
+- Adicionar contador de palavras/caracteres
+    
+- Permitir expandir/colapsar seções para melhor foco
+    
+- Suporte a screen readers para conteúdo gerado dinamicamente
+
+Tela 5:
+- Mostrar progresso específico por etapa com barra de carregamento ("Analisando setor... 2/13")
+    
+- Adicionar animações mais envolventes (barra de progresso, typing effect)
+    
+- Adicionar ícones identificadores para cada categoria
+    
+- Modo de edição inline mais intuitivo
+    
+- Opção "Gerar paleta automática" baseada na marca (subir uma imagem para analisar as cores e puxar automaticamente).
+    
+- Adicionar a cor complementar/de apoio.
+    
+- Opção de baixar o Briefing completo da marca "Baixar Briefing"
+
+Tela 6:
+
+- Animação de "typing" em tempo real mostrando o texto sendo escrito
+    
+- Barra de progresso mais detalhada ("Gerando seção Home... 2/6")
+    
+- Indicador de tempo estimado para cada seção
+    
+- Ícone de loading mais dinâmico (spinner com marca da IA)
+    
+- Modo de edição inline com formatação rica
+    
+- Sugestão de Call-to-Action apropriados
+
+Tela 7:
+
+- Syntax highlighting para melhor legibilidade do código/prompt
+    
+- Seções colapsáveis para navegar mais facilmente pelo prompt extenso
+    
+- Índice/sumário lateral para pular para seções específicas
+    
+- Numeração de linhas e caracteres para referência fácil
+    
+- Editor inline para ajustar partes do prompt antes de copiar
+    
+- Prompt "leve" vs "completo" baseado na complexidade desejada
+    
+- Opção de baixar o contexto do negócio e o prompt mais leve separado para enviar para o codificador IA como base de conhecimento e o prompt menor referenciando a base de conhecimento (contexto).
+
+- PROMPT_LEVE: 
+  - ~500 tokens
+  - Referencia contexto externo
+  - Foco na execução
+
+PROMPT_COMPLETO:
+  - ~3000 tokens  
+  - Self-contained
+  - Todas informações incluídas
+
+PROMPT_TECNICO:
+  - ~1500 tokens
+  - Foco em especificações técnicas
+  - Para desenvolvedores experientes
+
+  
+Possiveis melhorias:
+- Índice fixo/sticky na lateral é perfeito para navegação
+- Adicione "Expandir/Colapsar Tudo" no topo
+- Breadcrumb mostrando seção atual
