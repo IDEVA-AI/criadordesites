@@ -468,52 +468,23 @@ Ocorreu um erro ao buscar o template do banco de dados.
               )}
             </CardTitle>
             <p className="text-sm text-gray-600 mt-2">
-              Selecione um dos templates para gerar o prompt final personalizado do seu projeto.
+              Template especializado em Brand de Marca com briefing estratégico completo e copy persuasivo.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Button 
-                onClick={() => generatePrompt('v2-coding')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="h-auto p-4 border-purple-300 text-purple-600 hover:bg-purple-50 disabled:opacity-50"
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  <Monitor className="w-6 h-6" />
-                  <div className="text-center">
-                    <div className="font-semibold">V2.0 Coding</div>
-                    <div className="text-xs text-gray-500">Template oficial completo</div>
-                  </div>
-                </div>
-              </Button>
-              
-              <Button 
-                onClick={() => generatePrompt('v2-beta')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="h-auto p-4 border-green-300 text-green-600 hover:bg-green-50 disabled:opacity-50"
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  <Rocket className="w-6 h-6" />
-                  <div className="text-center">
-                    <div className="font-semibold">V2.0 Beta</div>
-                    <div className="text-xs text-gray-500">Template otimizado compacto</div>
-                  </div>
-                </div>
-              </Button>
-
+            <div className="flex justify-center">
               <Button 
                 onClick={() => generatePrompt('v2-brand')}
                 disabled={!summary.allStepsComplete}
                 variant="outline"
-                className="h-auto p-4 border-blue-300 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+                className="h-auto p-6 border-blue-300 text-blue-600 hover:bg-blue-50 disabled:opacity-50 min-w-64"
               >
-                <div className="flex flex-col items-center space-y-2">
-                  <Star className="w-6 h-6" />
+                <div className="flex flex-col items-center space-y-3">
+                  <Star className="w-8 h-8" />
                   <div className="text-center">
-                    <div className="font-semibold">V2.0 Brand</div>
-                    <div className="text-xs text-gray-500">Foco em marca e conversão</div>
+                    <div className="font-semibold text-lg">MetaPrompt Universal V2.0</div>
+                    <div className="text-sm text-gray-600 mt-1">Template com foco em Brand de Marca</div>
+                    <div className="text-xs text-gray-500 mt-2">Briefing estratégico • Copy persuasivo • UX otimizada</div>
                   </div>
                 </div>
               </Button>
