@@ -674,11 +674,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const strategicVariables = generateStrategicVariables(project);
       
-      // Update briefing with strategic variables
+      // Update briefing with strategic variables and auto-generated basic fields
       const briefing = await storage.getBriefing(projectId);
+      
+      // Generate basic briefing fields from strategic variables
+      const siteObjective = `Criar um site de alta conversão para ${project.companyName}, focado em ${strategicVariables.strategic_objective || 'gerar leads qualificados e aumentar vendas'}.`;
+      const targetAudience = strategicVariables.target_audience || `Clientes que buscam serviços de ${project.segment} de qualidade`;
+      const differentials = strategicVariables.competitive_differential || 'Atendimento personalizado e qualidade superior';
+      
       const briefingData = {
         projectId,
         ...briefing,
+        siteObjective,
+        targetAudience,
+        differentials,
         strategicVariables
       };
       
