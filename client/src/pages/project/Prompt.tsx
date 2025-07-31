@@ -513,8 +513,9 @@ Ocorreu um erro ao buscar o template do banco de dados.
   // Generate V3.1 Conversion Template
   const generateV31ConversionTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
     try {
-      // Load template from file
-      let templateContent = await fetch('/templates/v31-conversion-template.txt').then(r => r.text());
+      // Fetch template from database
+      const templateResponse = await apiRequest('/api/templates/v31-conversion');
+      let templateContent = templateResponse.structure;
       
       // Strategic variables
       const vars = strategicVars || {};
@@ -525,26 +526,49 @@ Ocorreu um erro ao buscar o template do banco de dados.
         return acc;
       }, {} as Record<string, string>);
 
-      // Template variables mapping for V3.1
+      // Template variables mapping for V3.1 (todas as 18 variáveis estratégicas)
       const templateVariables = {
-        WEBSITE_OBJETIVO: vars.strategic_objective || `Apresentar a ${project?.companyName || 'empresa'} como referência em ${project?.segment || 'seu segmento'} e facilitar contato via WhatsApp`,
+        // Objetivo principal
+        WEBSITE_OBJETIVO: vars.strategic_objective || briefing?.siteObjective || `Apresentar a ${project?.companyName || 'empresa'} como referência em ${project?.segment || 'seu segmento'} e facilitar contato via WhatsApp`,
+        
+        // Identidade da empresa (4 variáveis)
         COMPANY_NAME: project?.companyName || 'Nome da Empresa',
         BUSINESS_SECTOR: vars.business_sector || project?.segment || 'Setor de Atuação',
-        COMPANY_LOCATION: project?.location || vars.company_location || 'Localização',
+        COMPANY_LOCATION: project?.location || 'Localização',
         SOCIAL_PROOF: vars.social_proof || 'Experiência consolidada no mercado',
+        
+        // Público-alvo e contexto (4 variáveis)
         TARGET_AUDIENCE: vars.target_audience || 'Clientes que buscam qualidade',
         AUDIENCE_CHALLENGES: vars.audience_challenges || 'Necessidades específicas do mercado',
-        WHAT_I_OFFER: vars.what_i_offer || 'Soluções personalizadas',
+        AUDIENCE_ASPIRATIONS: vars.audience_aspirations || 'Objetivos e desejos do público',
+        MARKET_CONTEXT: vars.market_context || 'Contexto atual do mercado',
+        
+        // Proposta de valor (5 variáveis)
         COMPETITIVE_DIFFERENTIAL: vars.competitive_differential || 'Atendimento personalizado e qualidade excepcional',
-        BRAND_VOICE: vars.brand_voice || 'Profissional e acolhedor',
+        WHAT_I_OFFER: vars.what_i_offer || 'Soluções personalizadas',
         DELIVERY_MODEL: vars.delivery_model || 'Atendimento personalizado',
         FINAL_PROMISE: vars.final_promise || 'Resultados que superam expectativas',
+        NON_NEGOTIABLE_VALUES: vars.non_negotiable_values || 'Compromisso com a qualidade',
+        
+        // Comunicação (3 variáveis)
+        BRAND_VOICE: vars.brand_voice || 'Profissional e acolhedor',
+        CORE_PHILOSOPHY: vars.core_philosophy || 'Filosofia central da empresa',
+        STRATEGIC_OBJECTIVE: vars.strategic_objective || 'Objetivo estratégico principal',
+        
+        // Novas variáveis dinâmicas V3.1 (2 variáveis)
+        COMMON_OBJECTIONS: vars.common_objections || 'Principais objeções dos clientes',
+        DESIRED_EMOTION: vars.desired_emotion || 'Confiança e segurança',
+        
+        // Contato
         WHATSAPP_NUMBER: project?.whatsapp || '5511999999999',
-        COMPANY_EMAIL: vars.company_email || project?.email || 'contato@empresa.com',
+        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
+        
+        // Design System (cores + estilo visual)
         PRIMARY_COLORS: (briefing as any)?.primaryColor || '#2563EB',
         SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
         ACCENT_COLOR: (briefing as any)?.accentColor || '#F59E0B',
         VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
+        
         // Content sections
         CONTENT_HOME: contentBySection.home || 'Conteúdo da página inicial',
         CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
