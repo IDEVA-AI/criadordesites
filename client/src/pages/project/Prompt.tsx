@@ -857,26 +857,60 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
               )}
             </CardTitle>
             <p className="text-sm text-gray-600 mt-2">
-              Template especializado em Brand de Marca com briefing estratégico completo e copy persuasivo.
+              Escolha entre os templates disponíveis, cada um otimizado para diferentes necessidades de conversão.
             </p>
           </CardHeader>
           <CardContent>
-            <div className="flex justify-center">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Button 
                 onClick={() => generatePrompt('v2-brand')}
                 disabled={!summary.allStepsComplete}
                 variant="outline"
-                className="h-auto p-6 border-blue-300 text-blue-600 hover:bg-blue-50 disabled:opacity-50 min-w-64"
+                className="h-auto p-4 border-blue-300 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
               >
-                <div className="flex flex-col items-center space-y-3">
-                  <Star className="w-8 h-8" />
+                <div className="flex flex-col items-center space-y-2">
+                  <Star className="w-6 h-6" />
                   <div className="text-center">
-                    <div className="font-semibold text-lg">MetaPrompt Universal V2.0</div>
-                    <div className="text-sm text-gray-600 mt-1">Template com foco em Brand de Marca</div>
-                    <div className="text-xs text-gray-500 mt-2">Briefing estratégico • Copy persuasivo • UX otimizada</div>
+                    <div className="font-semibold text-sm">V2.0 Brand</div>
+                    <div className="text-xs text-gray-600">Foco em marca</div>
                   </div>
                 </div>
               </Button>
+              
+              <Button 
+                onClick={() => generatePrompt('v3-brand')}
+                disabled={!summary.allStepsComplete}
+                variant="outline"
+                className="h-auto p-4 border-green-300 text-green-600 hover:bg-green-50 disabled:opacity-50"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <Monitor className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold text-sm">V3.0 Conversão</div>
+                    <div className="text-xs text-gray-600">Sites otimizados</div>
+                  </div>
+                </div>
+              </Button>
+              
+              <Button 
+                onClick={() => generatePrompt('v31-conversion')}
+                disabled={!summary.allStepsComplete}
+                variant="outline"
+                className="h-auto p-4 border-purple-300 text-purple-600 hover:bg-purple-50 disabled:opacity-50 ring-2 ring-purple-200"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <Rocket className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold text-sm">V3.1 Pro ⭐</div>
+                    <div className="text-xs text-gray-600">Máxima conversão</div>
+                  </div>
+                </div>
+              </Button>
+            </div>
+            <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+              <p className="text-sm text-purple-800">
+                <strong>🚀 Novo V3.1 Pro:</strong> Template avançado com design system completo, 18 variáveis estratégicas e otimizações para máxima conversão via WhatsApp.
+              </p>
             </div>
           </CardContent>
         </Card>
