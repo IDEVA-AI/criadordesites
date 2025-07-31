@@ -53,6 +53,8 @@ export default function PromptPage() {
       promptLight?: string;
       businessContext?: string;
       promptType: 'complete' | 'light';
+      characterCount: number;
+      generated: boolean;
       templateType: string;
     }) =>
       apiRequest(`/api/projects/${projectId}/prompt`, {
@@ -636,6 +638,8 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
         promptLight: generatedPromptLight,
         businessContext: businessContext,
         promptType: promptType,
+        characterCount: generatedPrompt.length,
+        generated: true,
         templateType: templateType
       });
     }
@@ -787,7 +791,7 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
                 
                 {promptType === 'complete' && (
                   <Button 
-                    onClick={() => downloadFile(generatedPrompt, `prompt-completo-${project?.companyName || 'projeto'}.md`)}
+                    onClick={() => downloadFile(generatedPrompt, `prompt-completo-${(project as any)?.companyName || 'projeto'}.md`)}
                     variant="outline"
                     size="sm"
                     className="flex items-center gap-2"
@@ -800,7 +804,7 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
                 {promptType === 'light' && (
                   <>
                     <Button 
-                      onClick={() => downloadFile(generatedPromptLight, `prompt-leve-${project?.companyName || 'projeto'}.md`)}
+                      onClick={() => downloadFile(generatedPromptLight, `prompt-leve-${(project as any)?.companyName || 'projeto'}.md`)}
                       variant="outline"
                       size="sm"
                       className="flex items-center gap-2"
@@ -809,7 +813,7 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
                       Baixar Prompt
                     </Button>
                     <Button 
-                      onClick={() => downloadFile(businessContext, `contexto-negocio-${project?.companyName || 'projeto'}.md`)}
+                      onClick={() => downloadFile(businessContext, `contexto-negocio-${(project as any)?.companyName || 'projeto'}.md`)}
                       variant="outline"
                       size="sm"
                       className="flex items-center gap-2"

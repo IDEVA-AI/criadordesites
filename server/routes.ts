@@ -321,7 +321,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
-      const promptData = insertPromptSchema.parse({ ...req.body, projectId });
+      // Calculate character count automatically
+      const { content, promptLight, businessContext, promptType } = req.body;
+      const promptData = {
+        projectId,
+        content,
+        promptLight: promptLight || null,
+        businessContext: businessContext || null,
+        promptType: promptType || 'complete',
+        characterCount: content ? content.length : 0,
+        generated: true
+      };
+      
       const prompt = await storage.upsertPrompt(promptData);
       
       // Update project to completed with step 3 (final step)

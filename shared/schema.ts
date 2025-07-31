@@ -146,6 +146,8 @@ export const insertPromptSchema = createInsertSchema(prompts).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  characterCount: z.number().optional(),
 });
 
 export const insertTemplateStructureSchema = createInsertSchema(templateStructures).omit({
