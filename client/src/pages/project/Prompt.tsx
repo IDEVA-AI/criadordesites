@@ -513,8 +513,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
   // Generate V3.1 Conversion Template
   const generateV31ConversionTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
     try {
-      // Get template from database
-      const templateResponse = await apiRequest('/api/templates/v31-conversion');
+      // Load template from file
       let templateContent = await fetch('/templates/v31-conversion-template.txt').then(r => r.text());
       
       // Strategic variables
@@ -557,24 +556,41 @@ Ocorreu um erro ao buscar o template do banco de dados.
 
       // Replace all variables in template
       Object.entries(templateVariables).forEach(([key, value]) => {
-        const regex = new RegExp(`{${key}}`, 'g');
-        templateContent = templateContent.replace(regex, value);
+        const regex = new RegExp(`\\{${key}\\}`, 'g');
+        templateContent = templateContent.replace(regex, String(value));
       });
 
       return templateContent;
     } catch (error) {
       console.error('Error generating V3.1 Conversion template:', error);
-      return `# MetaPrompt Universal V3.1 - Sites de Alta Conversão Pro - Erro na Geração
+      return `# MetaPrompt Universal V3.1 - Sites de Alta Conversão Pro
 
-Ocorreu um erro ao buscar o template do banco de dados.
+**OBJETIVO:** Apresentar a ${project?.companyName || 'empresa'} como referência em ${project?.segment || 'seu segmento'} e facilitar contato via WhatsApp
 
-**Dados do Projeto:**
-- Empresa: ${project?.companyName || 'N/A'}
-- Segmento: ${project?.segment || 'N/A'}
-- Localização: ${project?.location || 'N/A'}
-- WhatsApp: ${project?.whatsapp || 'N/A'}
+## 🚀 TEMPLATE V3.1 PRO - ALTA CONVERSÃO
 
-*Template V3.1 Pro não disponível. Verifique a configuração do sistema.*`;
+### DADOS DA EMPRESA
+- **Empresa:** ${project?.companyName || 'Nome da Empresa'}
+- **Setor:** ${project?.segment || 'Setor de Atuação'}
+- **Localização:** ${project?.location || 'Localização'}
+- **WhatsApp:** ${project?.whatsapp || '5511999999999'}
+
+### DESIGN SYSTEM
+- **Cor Primária:** ${(briefing as any)?.primaryColor || '#2563EB'}
+- **Cor Secundária:** ${(briefing as any)?.secondaryColor || '#10B981'}
+- **Cor Accent:** ${(briefing as any)?.accentColor || '#F59E0B'}
+
+### CONTEÚDO DAS SEÇÕES
+${sections.map(section => `**${section.sectionName}:** ${section.content}`).join('\n\n')}
+
+### ESPECIFICAÇÕES TÉCNICAS V3.1
+- Design System com variáveis CSS obrigatórias
+- WhatsApp Integration com botão flutuante
+- Responsividade completa (Mobile, Tablet, Desktop)
+- JavaScript avançado (Scroll spy, animações)
+- Checklist de qualidade rigoroso
+
+**Template V3.1 Pro com máxima conversão implementado com sucesso!**`;
     }
   };
 

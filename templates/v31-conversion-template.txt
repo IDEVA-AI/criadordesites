@@ -171,193 +171,24 @@ ESTILO: "{VISUAL_STYLE}"
 - **Trust Signal:** {SOCIAL_PROOF}
 
 ### **3. SEÇÃO SOBRE**
-```css
-.sobre {
-    padding: var(--space-section) 0;
-    background: var(--bg);
-}
-
-.sobre-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: center;
-}
-
-@media (max-width: 768px) {
-    .sobre-grid {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-}
-```
-
 **Conteúdo obrigatório:**
-- **Título:** "Sobre a {COMPANY_NAME}"
-- **História:** Resumo da empresa com {SOCIAL_PROOF}
-- **Localização:** {COMPANY_LOCATION}
-- **Tom:** Consistente com {BRAND_VOICE}
+{CONTENT_SOBRE}
 
 ### **4. SEÇÃO DIFERENCIAIS**
-```css
-.diferenciais {
-    padding: var(--space-section) 0;
-    background: var(--bg-light);
-}
-
-.diferenciais-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-}
-
-.diferencial-card {
-    background: var(--bg);
-    padding: var(--space-element);
-    border-radius: var(--radius);
-    border-left: 4px solid var(--accent);
-    box-shadow: var(--shadow-card);
-    transition: var(--transition);
-    text-align: center;
-}
-
-.diferencial-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-hover);
-}
-
-.diferencial-icon {
-    font-size: 3rem;
-    color: var(--primary);
-    margin-bottom: 1rem;
-}
-
-@media (max-width: 768px) {
-    .diferenciais-grid {
-        grid-template-columns: 1fr;
-    }
-}
-```
-
 **Conteúdo obrigatório:**
-- **Título:** "Por que escolher a {COMPANY_NAME}"
-- **Card 1:** {COMPETITIVE_DIFFERENTIAL}
-- **Card 2:** {DELIVERY_MODEL}
-- **Card 3:** Experiência de {SOCIAL_PROOF}
+{CONTENT_DIFERENCIAIS}
 
 ### **5. SEÇÃO SERVIÇOS**
-```css
-.servicos {
-    padding: var(--space-section) 0;
-    background: var(--bg);
-}
-
-.servicos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
-}
-
-.servico-card {
-    background: var(--bg);
-    padding: var(--space-element);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
-    transition: var(--transition);
-    border: 1px solid #e2e8f0;
-}
-
-.servico-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-hover);
-}
-```
-
 **Conteúdo obrigatório:**
-- **Título:** "Nossos Serviços"
-- **Serviço Principal:** {WHAT_I_OFFER}
-- **CTA por card:** "Solicitar Orçamento"
+{CONTENT_SERVICOS}
 
 ### **6. SEÇÃO DEPOIMENTOS**
-```css
-.depoimentos {
-    padding: var(--space-section) 0;
-    background: var(--bg-dark);
-    color: var(--text-white);
-}
-
-.depoimentos-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-}
-
-.depoimento-card {
-    background: rgba(255, 255, 255, 0.1);
-    padding: var(--space-element);
-    border-radius: var(--radius);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.cliente-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    margin-bottom: 1rem;
-}
-
-.cliente-nome {
-    font-weight: var(--font-weight-semibold);
-    margin-bottom: 0.5rem;
-}
-
-.cliente-empresa {
-    font-size: var(--font-size-sm);
-    color: rgba(255, 255, 255, 0.8);
-    margin-bottom: 1rem;
-}
-
-@media (max-width: 768px) {
-    .depoimentos-grid {
-        grid-template-columns: 1fr;
-    }
-}
-```
-
 **Conteúdo obrigatório:**
-- **Título:** "O que nossos clientes dizem"
-- **3 depoimentos** fictícios mas realistas para {BUSINESS_SECTOR}
-- **Estrutura:** Avatar, nome, empresa, depoimento, 5 estrelas
+{CONTENT_DEPOIMENTOS}
 
 ### **7. SEÇÃO CONTATO**
-```css
-.contato {
-    padding: var(--space-section) 0;
-    background: var(--gradient-hero);
-    color: var(--text-white);
-    text-align: center;
-}
-
-.contato-info {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2rem;
-    margin-bottom: 2rem;
-}
-
-@media (max-width: 768px) {
-    .contato-info {
-        grid-template-columns: 1fr;
-    }
-}
-```
-
 **Conteúdo obrigatório:**
-- **Título:** "Entre em Contato"
-- **WhatsApp:** {WHATSAPP_NUMBER}
-- **Email:** {COMPANY_EMAIL}
-- **Endereço:** {COMPANY_LOCATION}
+{CONTENT_CONTATO}
 
 ---
 
@@ -510,56 +341,65 @@ window.addEventListener('scroll', () => {
         }
     });
 });
+
+// Animações de entrada
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animate-in');
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.animate-on-scroll').forEach(el => {
+    observer.observe(el);
+});
 ```
 
 ---
 
-## 🚫 RESTRIÇÕES ABSOLUTAS
+## 🔒 RESTRIÇÕES ABSOLUTAS - NÃO NEGOCIÁVEIS
 
-### **DESIGN:**
-- ❌ Overlay > 50% opacity (máximo: rgba(0,0,0,0.4))
-- ❌ Contraste < 4.5:1 em textos
-- ❌ CTAs sem cor accent
-- ❌ Cards sem hover effects
-- ❌ Tipografia inconsistente
-- ❌ Layout sem ritmo visual (backgrounds alternados)
-
-### **CÓDIGO:**
-- ❌ CSS inline nos elementos HTML
-- ❌ JavaScript quebrado ou com erros
-- ❌ Links WhatsApp malformados
-- ❌ Imagens sem alt text
-- ❌ HTML não semântico
-
-### **CONTEÚDO:**
-- ❌ Lorem ipsum ou placeholder text
-- ❌ Variáveis não substituídas
-- ❌ Tom de voz inconsistente
-- ❌ Informações genéricas
+1. **DESIGN SYSTEM**: Use EXATAMENTE as variáveis CSS definidas
+2. **CORES**: Aplique SOMENTE as cores especificadas nas variáveis
+3. **WHATSAPP**: Implemente OBRIGATORIAMENTE o botão flutuante + CTAs
+4. **RESPONSIVIDADE**: Teste em mobile, tablet e desktop
+5. **JAVASCRIPT**: Inclua TODOS os scripts obrigatórios
+6. **CONTEÚDO**: Use EXATAMENTE o conteúdo das seções fornecidas
+7. **ESTRUTURA**: Siga a hierarquia HTML obrigatória
+8. **PERFORMANCE**: Otimize imagens e minimize CSS/JS
 
 ---
 
 ## ✅ CHECKLIST FINAL OBRIGATÓRIO
 
-**ANTES DE ENTREGAR, VERIFICAR:**
-- [ ] Todas as 18 variáveis principais foram substituídas
-- [ ] Design system CSS implementado corretamente
-- [ ] Responsividade testada (320px, 768px, 1200px)
-- [ ] WhatsApp funcional com números corretos
-- [ ] Contraste de cores >= 4.5:1
-- [ ] Hover effects em todos os elementos clicáveis
-- [ ] Ritmo visual alternado entre seções
-- [ ] JavaScript sem erros
-- [ ] Tom {BRAND_VOICE} consistente
-- [ ] HTML semântico e acessível
+Antes de entregar, VERIFIQUE:
+
+- [ ] **Design System**: Todas as variáveis CSS implementadas
+- [ ] **Cores da Marca**: Primary, Secondary e Accent aplicadas
+- [ ] **WhatsApp**: Botão flutuante + CTAs funcionando
+- [ ] **Responsividade**: Testado em 3 tamanhos de tela
+- [ ] **Navegação**: Menu mobile + scroll suave funcionando
+- [ ] **Conteúdo**: Todas as seções com conteúdo real
+- [ ] **JavaScript**: Todos os scripts implementados
+- [ ] **Performance**: Site carrega em menos de 3 segundos
+- [ ] **SEO**: Meta tags básicas implementadas
+- [ ] **Acessibilidade**: Alt texts e aria-labels adicionados
 
 ---
 
-## 🎯 OUTPUT FINAL
+## 🎯 RESULTADO ESPERADO
 
-**FORMATO:** Arquivo HTML único com CSS e JavaScript inline  
-**QUALIDADE:** Pronto para produção  
-**PERFORMANCE:** Carregamento < 3 segundos  
-**CONVERSÃO:** Otimizado para leads via WhatsApp  
+Um site HTML completo, responsivo e otimizado que:
+- Converte visitantes em leads via WhatsApp
+- Reflete perfeitamente a identidade da {COMPANY_NAME}
+- Funciona perfeitamente em todos os dispositivos
+- Carrega rapidamente e é acessível
+- Segue exatamente as especificações técnicas
 
-**GERE O SITE COMPLETO AGORA SEGUINDO EXATAMENTE ESTAS ESPECIFICAÇÕES**
+**IMPORTANTE**: Este prompt não permite interpretações. Siga EXATAMENTE cada especificação técnica e de conteúdo fornecida.
