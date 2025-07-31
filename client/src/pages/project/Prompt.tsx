@@ -4,8 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft, ArrowRight, Star } from 'lucide-react';
+import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft, ArrowRight, Star, Sparkles, Zap, Crown, FileText, Code, Palette } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
@@ -510,12 +512,21 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
-  // Generate V3.1 Conversion Template
+  // Generate V3.1 Conversion Template from Database
   const generateV31ConversionTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
     try {
-      // Fetch template from database
-      const templateResponse = await apiRequest('/api/templates/v31-conversion');
-      let templateContent = templateResponse.structure;
+      // Fetch template structure from database - ensure we get the largest one
+      const response = await fetch('/api/templates/v31-conversion');
+      if (!response.ok) {
+        throw new Error('Template V3.1 não encontrado no banco de dados');
+      }
+      const templateData = await response.json();
+      let templateContent = templateData.structure;
+      
+      // Validate template content
+      if (!templateContent || templateContent.length < 1000) {
+        throw new Error('Template V3.1 estrutura incompleta no banco de dados');
+      }
       
       // Strategic variables
       const vars = strategicVars || {};
@@ -587,34 +598,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
       return templateContent;
     } catch (error) {
       console.error('Error generating V3.1 Conversion template:', error);
-      return `# MetaPrompt Universal V3.1 - Sites de Alta Conversão Pro
-
-**OBJETIVO:** Apresentar a ${project?.companyName || 'empresa'} como referência em ${project?.segment || 'seu segmento'} e facilitar contato via WhatsApp
-
-## 🚀 TEMPLATE V3.1 PRO - ALTA CONVERSÃO
-
-### DADOS DA EMPRESA
-- **Empresa:** ${project?.companyName || 'Nome da Empresa'}
-- **Setor:** ${project?.segment || 'Setor de Atuação'}
-- **Localização:** ${project?.location || 'Localização'}
-- **WhatsApp:** ${project?.whatsapp || '5511999999999'}
-
-### DESIGN SYSTEM
-- **Cor Primária:** ${(briefing as any)?.primaryColor || '#2563EB'}
-- **Cor Secundária:** ${(briefing as any)?.secondaryColor || '#10B981'}
-- **Cor Accent:** ${(briefing as any)?.accentColor || '#F59E0B'}
-
-### CONTEÚDO DAS SEÇÕES
-${sections.map(section => `**${section.sectionName}:** ${section.content}`).join('\n\n')}
-
-### ESPECIFICAÇÕES TÉCNICAS V3.1
-- Design System com variáveis CSS obrigatórias
-- WhatsApp Integration com botão flutuante
-- Responsividade completa (Mobile, Tablet, Desktop)
-- JavaScript avançado (Scroll spy, animações)
-- Checklist de qualidade rigoroso
-
-**Template V3.1 Pro com máxima conversão implementado com sucesso!**`;
+      throw new Error(`Erro ao carregar template V3.1: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
     }
   };
 
