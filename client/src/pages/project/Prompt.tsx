@@ -210,11 +210,11 @@ export default function PromptPage() {
         CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
         
         // Novas variáveis dinâmicas
-        COMMON_OBJECTIONS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
-        DESIRED_EMOTION: strategicVars?.desired_emotion || 'Confiança e segurança',
-        THIRD_SERVICE: strategicVars?.third_service || 'Consultoria especializada',
-        AVERAGE_TICKET: strategicVars?.average_ticket || 'Sob consulta',
-        ACCENT_COLOR: strategicVars?.accent_color || '#28a745',
+        OBJECOES_COMUNS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
+        EMOCAO_DESEJADA: strategicVars?.desired_emotion || 'Confiança e segurança',
+        TERCEIRO_SERVICO: strategicVars?.third_service || 'Consultoria especializada',
+        TICKET_MEDIO: strategicVars?.average_ticket || 'Sob consulta',
+        COR_DESTAQUE: strategicVars?.accent_color || '#28a745',
         
         WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
         COMPANY_EMAIL: project?.email || 'contato@empresa.com',
@@ -300,11 +300,11 @@ Ocorreu um erro ao buscar o template do banco de dados.
         CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
         
         // Novas variáveis dinâmicas
-        COMMON_OBJECTIONS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
-        DESIRED_EMOTION: strategicVars?.desired_emotion || 'Confiança e segurança',
-        THIRD_SERVICE: strategicVars?.third_service || 'Consultoria especializada',
-        AVERAGE_TICKET: strategicVars?.average_ticket || 'Sob consulta',
-        ACCENT_COLOR: strategicVars?.accent_color || '#28a745',
+        OBJECOES_COMUNS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
+        EMOCAO_DESEJADA: strategicVars?.desired_emotion || 'Confiança e segurança',
+        TERCEIRO_SERVICO: strategicVars?.third_service || 'Consultoria especializada',
+        TICKET_MEDIO: strategicVars?.average_ticket || 'Sob consulta',
+        COR_DESTAQUE: strategicVars?.accent_color || '#28a745',
         
         WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
         COMPANY_EMAIL: project?.email || 'contato@empresa.com',
@@ -401,7 +401,6 @@ Ocorreu um erro ao buscar o template do banco de dados.
     if (generatedPrompt) {
       savePromptMutation.mutate({
         content: generatedPrompt,
-        characterCount: generatedPrompt.length,
         templateType
       });
     }
@@ -492,8 +491,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 variant="outline"
                 className="border-purple-300 text-purple-600 hover:bg-purple-50"
               >
-                💻
-                <span className="ml-2">V2.0 Coding</span>
+                <span>💻 V2.0 Coding</span>
               </Button>
               
               <Button 
@@ -502,8 +500,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 variant="outline"
                 className="border-green-300 text-green-600 hover:bg-green-50"
               >
-                🚀
-                <span className="ml-2">V2.0 Beta</span>
+                <span>🚀 V2.0 Beta</span>
               </Button>
             </div>
           </CardContent>
