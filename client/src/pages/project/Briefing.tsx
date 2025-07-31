@@ -12,7 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { FileText, Zap, ArrowRight, ArrowLeft, Save } from "lucide-react";
+import { FileText, Zap, ArrowRight, ArrowLeft, Save, Download } from "lucide-react";
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import type { Project, Briefing } from "@/types/project";
 
 export default function BriefingPage() {
@@ -235,6 +237,103 @@ export default function BriefingPage() {
       await saveBriefing.mutateAsync(briefingData);
     }
     setLocation(`/projeto/${projectId}/conteudo`);
+  };
+
+  // PDF Download function
+  const downloadPDF = async () => {
+    if (!project || !briefingData.strategicVariables) {
+      toast({
+        title: "Dados incompletos",
+        description: "Complete o briefing antes de baixar o PDF.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const pdf = new jsPDF();
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const margin = 20;
+      let yPosition = 20;
+
+      // Helper function to add text with word wrap
+      const addText = (text: string, fontSize: number = 12, isBold: boolean = false) => {
+        pdf.setFontSize(fontSize);
+        if (isBold) pdf.setFont(undefined, 'bold');
+        else pdf.setFont(undefined, 'normal');
+        
+        const lines = pdf.splitTextToSize(text, pageWidth - 2 * margin);
+        pdf.text(lines, margin, yPosition);
+        yPosition += lines.length * (fontSize * 0.4) + 5;
+        
+        // Check if we need a new page
+        if (yPosition > pdf.internal.pageSize.getHeight() - 30) {
+          pdf.addPage();
+          yPosition = 20;
+        }
+      };
+
+      // Title
+      addText(`BRIEFING ESTRATÉGICO - ${project.companyName?.toUpperCase()}`, 18, true);
+      yPosition += 10;
+
+      // Project Info
+      addText("INFORMAÇÕES DO PROJETO", 14, true);
+      addText(`Empresa: ${project.companyName}`);
+      addText(`Segmento: ${project.segment}`);
+      addText(`Tipo de Site: ${project.siteType}`);
+      addText(`Descrição: ${project.description || 'Não informada'}`);
+      yPosition += 10;
+
+      // Strategic Variables
+      const vars = briefingData.strategicVariables;
+      addText("VARIÁVEIS ESTRATÉGICAS", 14, true);
+      
+      if (vars.what_i_offer) addText(`O que ofereço: ${vars.what_i_offer}`);
+      if (vars.business_sector) addText(`Setor do negócio: ${vars.business_sector}`);
+      if (vars.competitive_differential) addText(`Diferencial competitivo: ${vars.competitive_differential}`);
+      if (vars.target_audience) addText(`Público-alvo: ${vars.target_audience}`);
+      if (vars.audience_challenges) addText(`Desafios do público: ${vars.audience_challenges}`);
+      if (vars.audience_aspirations) addText(`Aspirações do público: ${vars.audience_aspirations}`);
+      if (vars.common_objections) addText(`Objeções comuns: ${vars.common_objections}`);
+      if (vars.market_context) addText(`Contexto de mercado: ${vars.market_context}`);
+      if (vars.delivery_model) addText(`Modelo de entrega: ${vars.delivery_model}`);
+      if (vars.social_proof) addText(`Prova social: ${vars.social_proof}`);
+      if (vars.final_promise) addText(`Promessa final: ${vars.final_promise}`);
+      if (vars.voice_tone) addText(`Tom de voz: ${vars.voice_tone}`);
+      if (vars.central_philosophy) addText(`Filosofia central: ${vars.central_philosophy}`);
+
+      yPosition += 10;
+
+      // Colors
+      addText("PALETA DE CORES", 14, true);
+      addText(`Cor Primária: ${primaryColor}`);
+      addText(`Cor Secundária: ${secondaryColor}`);
+
+      // Contact Info
+      yPosition += 10;
+      addText("INFORMAÇÕES DE CONTATO", 14, true);
+      if (briefingData.whatsappNumber) addText(`WhatsApp: ${briefingData.whatsappNumber}`);
+      if (briefingData.emailAddress) addText(`Email: ${briefingData.emailAddress}`);
+      if (briefingData.companyLocation) addText(`Localização: ${briefingData.companyLocation}`);
+
+      // Save the PDF
+      const fileName = `briefing-estrategico-${project.companyName?.toLowerCase().replace(/\s+/g, '-') || 'projeto'}.pdf`;
+      pdf.save(fileName);
+
+      toast({
+        title: "PDF baixado!",
+        description: "O briefing estratégico foi baixado com sucesso.",
+      });
+
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Erro ao gerar PDF",
+        description: "Não foi possível gerar o arquivo PDF.",
+        variant: "destructive",
+      });
+    }
   };
 
   const isValid = briefingData.strategicVariables?.what_i_offer && 
@@ -792,24 +891,36 @@ export default function BriefingPage() {
 
         {/* Footer Actions - Navegação mais evidente */}
         <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
-          <Button 
-            variant="outline" 
-            onClick={handleSave}
-            disabled={saveBriefing.isPending || !hasChanges}
-            className="flex items-center space-x-2"
-          >
-            {saveBriefing.isPending ? (
-              <>
-                <Spinner size="sm" className="mr-2" />
-                Salvando...
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4 mr-2" />
-                {hasChanges ? 'Salvar Rascunho' : 'Salvo'}
-              </>
-            )}
-          </Button>
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="outline" 
+              onClick={handleSave}
+              disabled={saveBriefing.isPending || !hasChanges}
+              className="flex items-center space-x-2"
+            >
+              {saveBriefing.isPending ? (
+                <>
+                  <Spinner size="sm" className="mr-2" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  {hasChanges ? 'Salvar Rascunho' : 'Salvo'}
+                </>
+              )}
+            </Button>
+
+            <Button 
+              variant="outline" 
+              onClick={downloadPDF}
+              disabled={!project || !briefingData.strategicVariables}
+              className="flex items-center space-x-2 border-green-300 text-green-700 hover:bg-green-50"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Baixar PDF
+            </Button>
+          </div>
 
           <div className="flex items-center space-x-3">
             <Button 
