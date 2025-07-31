@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft } from 'lucide-react';
+import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft, ArrowRight } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
@@ -435,14 +435,59 @@ Ocorreu um erro ao buscar o template do banco de dados.
               Gere o prompt final para criação do site usando um dos templates disponíveis.
             </p>
           </div>
-          <Button 
-            variant="outline" 
-            onClick={() => setLocation('/')}
-            className="border-gray-300 hover:bg-gray-100"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Voltar aos Projetos
-          </Button>
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation('/')}
+              className="border-gray-300 hover:bg-gray-100"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Dashboard
+            </Button>
+          </div>
+        </div>
+
+        {/* Navigation Between Steps */}
+        <div className="flex items-center justify-between mb-8 p-4 bg-gray-50 rounded-lg border">
+          <div className="flex items-center space-x-4">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation(`/projeto/${projectId}/briefing`)}
+              className="border-blue-300 text-blue-600 hover:bg-blue-50"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Briefing
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation(`/projeto/${projectId}/conteudo`)}
+              className="border-purple-300 text-purple-600 hover:bg-purple-50"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Conteúdo
+            </Button>
+          </div>
+
+          <div className="text-center">
+            <div className="flex items-center space-x-2 text-sm text-gray-600">
+              <span className={`w-3 h-3 rounded-full ${summary.project ? 'bg-green-500' : 'bg-gray-300'}`}></span>
+              <span>Projeto</span>
+              <ArrowRight className="w-4 h-4" />
+              <span className={`w-3 h-3 rounded-full ${summary.briefing ? 'bg-green-500' : 'bg-gray-300'}`}></span>
+              <span>Briefing</span>
+              <ArrowRight className="w-4 h-4" />
+              <span className={`w-3 h-3 rounded-full ${summary.content ? 'bg-green-500' : 'bg-gray-300'}`}></span>
+              <span>Conteúdo</span>
+              <ArrowRight className="w-4 h-4" />
+              <span className={`w-3 h-3 rounded-full ${summary.prompt ? 'bg-green-500' : 'bg-blue-500'}`}></span>
+              <span className="font-semibold text-blue-600">Prompt</span>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <span className="text-sm text-gray-500">Etapa 3 de 3</span>
+          </div>
         </div>
 
         {/* Progress Summary */}
@@ -573,6 +618,46 @@ Ocorreu um erro ao buscar o template do banco de dados.
             </CardContent>
           </Card>
         )}
+
+        {/* Footer Navigation */}
+        <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation(`/projeto/${projectId}/briefing`)}
+              className="border-blue-300 text-blue-600 hover:bg-blue-50"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Voltar ao Briefing
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation(`/projeto/${projectId}/conteudo`)}
+              className="border-purple-300 text-purple-600 hover:bg-purple-50"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Voltar ao Conteúdo
+            </Button>
+          </div>
+
+          <div className="text-center">
+            <p className="text-sm text-gray-600">
+              Última etapa do projeto • {project?.companyName || 'Projeto'}
+            </p>
+          </div>
+
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation('/')}
+              className="border-gray-300 hover:bg-gray-100"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Projetos
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );
