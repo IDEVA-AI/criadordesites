@@ -510,7 +510,75 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
-  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' | 'v2-brand' | 'v3-brand' = 'v2-brand') => {
+  // Generate V3.1 Conversion Template
+  const generateV31ConversionTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
+    try {
+      // Get template from database
+      const templateResponse = await apiRequest('/api/templates/v31-conversion');
+      let templateContent = await fetch('/templates/v31-conversion-template.txt').then(r => r.text());
+      
+      // Strategic variables
+      const vars = strategicVars || {};
+      
+      // Content by section
+      const contentBySection = sections.reduce((acc, section) => {
+        acc[section.sectionKey] = section.content;
+        return acc;
+      }, {} as Record<string, string>);
+
+      // Template variables mapping for V3.1
+      const templateVariables = {
+        WEBSITE_OBJETIVO: vars.strategic_objective || `Apresentar a ${project?.companyName || 'empresa'} como referência em ${project?.segment || 'seu segmento'} e facilitar contato via WhatsApp`,
+        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
+        BUSINESS_SECTOR: vars.business_sector || project?.segment || 'Setor de Atuação',
+        COMPANY_LOCATION: project?.location || vars.company_location || 'Localização',
+        SOCIAL_PROOF: vars.social_proof || 'Experiência consolidada no mercado',
+        TARGET_AUDIENCE: vars.target_audience || 'Clientes que buscam qualidade',
+        AUDIENCE_CHALLENGES: vars.audience_challenges || 'Necessidades específicas do mercado',
+        WHAT_I_OFFER: vars.what_i_offer || 'Soluções personalizadas',
+        COMPETITIVE_DIFFERENTIAL: vars.competitive_differential || 'Atendimento personalizado e qualidade excepcional',
+        BRAND_VOICE: vars.brand_voice || 'Profissional e acolhedor',
+        DELIVERY_MODEL: vars.delivery_model || 'Atendimento personalizado',
+        FINAL_PROMISE: vars.final_promise || 'Resultados que superam expectativas',
+        WHATSAPP_NUMBER: project?.whatsapp || '5511999999999',
+        COMPANY_EMAIL: vars.company_email || project?.email || 'contato@empresa.com',
+        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#2563EB',
+        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
+        ACCENT_COLOR: (briefing as any)?.accentColor || '#F59E0B',
+        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
+        // Content sections
+        CONTENT_HOME: contentBySection.home || 'Conteúdo da página inicial',
+        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+      };
+
+      // Replace all variables in template
+      Object.entries(templateVariables).forEach(([key, value]) => {
+        const regex = new RegExp(`{${key}}`, 'g');
+        templateContent = templateContent.replace(regex, value);
+      });
+
+      return templateContent;
+    } catch (error) {
+      console.error('Error generating V3.1 Conversion template:', error);
+      return `# MetaPrompt Universal V3.1 - Sites de Alta Conversão Pro - Erro na Geração
+
+Ocorreu um erro ao buscar o template do banco de dados.
+
+**Dados do Projeto:**
+- Empresa: ${project?.companyName || 'N/A'}
+- Segmento: ${project?.segment || 'N/A'}
+- Localização: ${project?.location || 'N/A'}
+- WhatsApp: ${project?.whatsapp || 'N/A'}
+
+*Template V3.1 Pro não disponível. Verifique a configuração do sistema.*`;
+    }
+  };
+
+  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' | 'v2-brand' | 'v3-brand' | 'v31-conversion' = 'v31-conversion') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -543,6 +611,9 @@ Ocorreu um erro ao buscar o template do banco de dados.
         break;
       case 'v3-brand':
         generatedPrompt = await generateV3BrandTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        break;
+      case 'v31-conversion':
+        generatedPrompt = await generateV31ConversionTemplate(project, briefing, sections as ContentSection[], strategicVars);
         break;
       case 'v2-brand':
       default:
