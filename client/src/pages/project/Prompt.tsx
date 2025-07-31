@@ -189,25 +189,25 @@ export default function PromptPage() {
 
       // Replace all template variables
       const templateVariables = {
-        WEBSITE_OBJETIVO: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
-        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
-        BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
-        COMPANY_LOCATION: project?.location || 'Localização',
-        SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
-        BUSINESS_DESCRIPTION: (project as any)?.businessDescription || 'Descrição detalhada do negócio',
+        OBJETIVO_SITE: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
+        NOME_EMPRESA: project?.companyName || 'Nome da Empresa',
+        SETOR_NEGOCIO: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
+        LOCALIZACAO_EMPRESA: project?.location || 'Localização',
+        PROVA_SOCIAL: strategicVars?.social_proof || '3+ anos de experiência',
+        DESCRICAO_NEGOCIO: (project as any)?.businessDescription || 'Descrição detalhada do negócio',
         
-        TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
-        AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
-        AUDIENCE_ASPIRATIONS: strategicVars?.audience_aspirations || 'Aspirações do público',
-        MARKET_CONTEXT: strategicVars?.market_context || 'Contexto de mercado',
+        PUBLICO_ALVO: strategicVars?.target_audience || 'Público-alvo específico',
+        DESAFIOS_PUBLICO: strategicVars?.audience_challenges || 'Principais desafios do público',
+        ASPIRACOES_PUBLICO: strategicVars?.audience_aspirations || 'Aspirações do público',
+        CONTEXTO_MERCADO: strategicVars?.market_context || 'Contexto de mercado',
         
-        COMPETITIVE_DIFFERENTIAL: strategicVars?.competitive_differential || 'Diferencial competitivo',
-        WHAT_I_OFFER: strategicVars?.what_i_offer || 'Principais ofertas',
-        DELIVERY_MODEL: strategicVars?.delivery_model || 'Modelo de entrega',
-        FINAL_PROMISE: strategicVars?.final_promise || 'Promessa final',
+        DIFERENCIAL_COMPETITIVO: strategicVars?.competitive_differential || 'Diferencial competitivo',
+        O_QUE_OFERECO: strategicVars?.what_i_offer || 'Principais ofertas',
+        MODELO_ENTREGA: strategicVars?.delivery_model || 'Modelo de entrega',
+        PROMESSA_FINAL: strategicVars?.final_promise || 'Promessa final',
         
-        BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
-        CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
+        TOM_VOZ: strategicVars?.brand_voice || 'Profissional e confiável',
+        FILOSOFIA_CENTRAL: strategicVars?.core_philosophy || 'Filosofia central',
         
         // Novas variáveis dinâmicas
         OBJECOES_COMUNS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
@@ -216,24 +216,23 @@ export default function PromptPage() {
         TICKET_MEDIO: strategicVars?.average_ticket || 'Sob consulta',
         COR_DESTAQUE: strategicVars?.accent_color || '#28a745',
         
-        WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
-        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
+        NUMERO_WHATSAPP: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
+        EMAIL_EMPRESA: project?.email || 'contato@empresa.com',
         
-        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#3B82F6',
+        CORES_PRIMARIAS: (briefing as any)?.primaryColor || '#3B82F6',
         COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
-        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
+        CORES_SECUNDARIAS: (briefing as any)?.secondaryColor || '#10B981',
 
         ESTILO_VISUAL: generateVisualStyle(strategicVars, project, briefing),
-        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
         INSPIRACAO: 'Sites de alta conversão',
         
         // Content Sections
-        CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
-        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
-        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
-        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
-        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
-        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+        CONTEUDO_HOME: contentBySection.home || 'Conteúdo da seção Home',
+        CONTEUDO_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTEUDO_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTEUDO_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTEUDO_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTEUDO_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
       };
 
       // Replace all variables in template
@@ -279,25 +278,25 @@ Ocorreu um erro ao buscar o template do banco de dados.
 
       // Replace all template variables
       const templateVariables = {
-        WEBSITE_OBJETIVO: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
-        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
-        BUSINESS_SECTOR: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
-        COMPANY_LOCATION: project?.location || 'Localização',
-        SOCIAL_PROOF: strategicVars?.social_proof || '3+ anos de experiência',
-        BUSINESS_DESCRIPTION: (project as any)?.businessDescription || 'Descrição detalhada do negócio',
+        OBJETIVO_SITE: (briefing as any)?.siteObjective || (project as any)?.siteObjectives || 'Criar um site de alta conversão',
+        NOME_EMPRESA: project?.companyName || 'Nome da Empresa',
+        SETOR_NEGOCIO: strategicVars?.business_sector || project?.segment || 'Setor de Atuação',
+        LOCALIZACAO_EMPRESA: project?.location || 'Localização',
+        PROVA_SOCIAL: strategicVars?.social_proof || '3+ anos de experiência',
+        DESCRICAO_NEGOCIO: (project as any)?.businessDescription || 'Descrição detalhada do negócio',
         
-        TARGET_AUDIENCE: strategicVars?.target_audience || 'Público-alvo específico',
-        AUDIENCE_CHALLENGES: strategicVars?.audience_challenges || 'Principais desafios do público',
-        AUDIENCE_ASPIRATIONS: strategicVars?.audience_aspirations || 'Aspirações do público',
-        MARKET_CONTEXT: strategicVars?.market_context || 'Contexto de mercado',
+        PUBLICO_ALVO: strategicVars?.target_audience || 'Público-alvo específico',
+        DESAFIOS_PUBLICO: strategicVars?.audience_challenges || 'Principais desafios do público',
+        ASPIRACOES_PUBLICO: strategicVars?.audience_aspirations || 'Aspirações do público',
+        CONTEXTO_MERCADO: strategicVars?.market_context || 'Contexto de mercado',
         
-        COMPETITIVE_DIFFERENTIAL: strategicVars?.competitive_differential || 'Diferencial competitivo',
-        WHAT_I_OFFER: strategicVars?.what_i_offer || 'Principais ofertas',
-        DELIVERY_MODEL: strategicVars?.delivery_model || 'Modelo de entrega',
-        FINAL_PROMISE: strategicVars?.final_promise || 'Promessa final',
+        DIFERENCIAL_COMPETITIVO: strategicVars?.competitive_differential || 'Diferencial competitivo',
+        O_QUE_OFERECO: strategicVars?.what_i_offer || 'Principais ofertas',
+        MODELO_ENTREGA: strategicVars?.delivery_model || 'Modelo de entrega',
+        PROMESSA_FINAL: strategicVars?.final_promise || 'Promessa final',
         
-        BRAND_VOICE: strategicVars?.brand_voice || 'Profissional e confiável',
-        CENTRAL_PHILOSOPHY: strategicVars?.core_philosophy || 'Filosofia central',
+        TOM_VOZ: strategicVars?.brand_voice || 'Profissional e confiável',
+        FILOSOFIA_CENTRAL: strategicVars?.core_philosophy || 'Filosofia central',
         
         // Novas variáveis dinâmicas
         OBJECOES_COMUNS: strategicVars?.common_objections || 'Desconfiança em novos fornecedores, preocupação com qualidade, receio de investimento',
@@ -306,24 +305,23 @@ Ocorreu um erro ao buscar o template do banco de dados.
         TICKET_MEDIO: strategicVars?.average_ticket || 'Sob consulta',
         COR_DESTAQUE: strategicVars?.accent_color || '#28a745',
         
-        WHATSAPP_NUMBER: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
-        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
+        NUMERO_WHATSAPP: (briefing as any)?.whatsappNumber || project?.whatsapp || '(11) 99999-9999',
+        EMAIL_EMPRESA: project?.email || 'contato@empresa.com',
         
-        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#3B82F6',
+        CORES_PRIMARIAS: (briefing as any)?.primaryColor || '#3B82F6',
         COR_SECUNDARIA: (briefing as any)?.secondaryColor || '#10B981',
-        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
+        CORES_SECUNDARIAS: (briefing as any)?.secondaryColor || '#10B981',
 
         ESTILO_VISUAL: generateVisualStyle(strategicVars, project, briefing),
-        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
         INSPIRACAO: 'Sites de alta conversão',
         
         // Content Sections
-        CONTENT_HOME: contentBySection.home || 'Conteúdo da seção Home',
-        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
-        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
-        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
-        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
-        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+        CONTEUDO_HOME: contentBySection.home || 'Conteúdo da seção Home',
+        CONTEUDO_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTEUDO_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTEUDO_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTEUDO_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTEUDO_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
       };
 
       // Replace all variables in template
@@ -491,7 +489,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 variant="outline"
                 className="border-purple-300 text-purple-600 hover:bg-purple-50"
               >
-                <span>💻 V2.0 Coding</span>
+                💻 V2.0 Coding
               </Button>
               
               <Button 
@@ -500,7 +498,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 variant="outline"
                 className="border-green-300 text-green-600 hover:bg-green-50"
               >
-                <span>🚀 V2.0 Beta</span>
+                🚀 V2.0 Beta
               </Button>
             </div>
           </CardContent>
