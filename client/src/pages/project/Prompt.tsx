@@ -447,95 +447,29 @@ Ocorreu um erro ao buscar o template do banco de dados.
           </div>
         </div>
 
-        {/* Navigation Between Steps */}
-        <div className="flex items-center justify-between mb-8 p-4 bg-gray-50 rounded-lg border">
-          <div className="flex items-center space-x-4">
-            <Button 
-              variant="outline" 
-              onClick={() => setLocation(`/projeto/${projectId}/briefing`)}
-              className="border-blue-300 text-blue-600 hover:bg-blue-50"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Briefing
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              onClick={() => setLocation(`/projeto/${projectId}/conteudo`)}
-              className="border-purple-300 text-purple-600 hover:bg-purple-50"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Conteúdo
-            </Button>
+        {/* Status Message */}
+        {!summary.allStepsComplete && (
+          <div className="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg mb-8">
+            <p className="text-amber-800 text-sm">
+              <strong>Atenção:</strong> Complete todas as etapas anteriores (Briefing e Conteúdo) para gerar o prompt final.
+            </p>
           </div>
-
-          <div className="text-center">
-            <div className="flex items-center space-x-2 text-sm text-gray-600">
-              <span className={`w-3 h-3 rounded-full ${summary.project ? 'bg-green-500' : 'bg-gray-300'}`}></span>
-              <span>Projeto</span>
-              <ArrowRight className="w-4 h-4" />
-              <span className={`w-3 h-3 rounded-full ${summary.briefing ? 'bg-green-500' : 'bg-gray-300'}`}></span>
-              <span>Briefing</span>
-              <ArrowRight className="w-4 h-4" />
-              <span className={`w-3 h-3 rounded-full ${summary.content ? 'bg-green-500' : 'bg-gray-300'}`}></span>
-              <span>Conteúdo</span>
-              <ArrowRight className="w-4 h-4" />
-              <span className={`w-3 h-3 rounded-full ${summary.prompt ? 'bg-green-500' : 'bg-blue-500'}`}></span>
-              <span className="font-semibold text-blue-600">Prompt</span>
-            </div>
-          </div>
-
-          <div className="text-right">
-            <span className="text-sm text-gray-500">Etapa 3 de 3</span>
-          </div>
-        </div>
-
-        {/* Progress Summary */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <span>Resumo do Progresso</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="flex items-center gap-2">
-                <Badge variant={summary.project ? "default" : "secondary"}>
-                  {summary.project ? "✓" : "○"}
-                </Badge>
-                <span className="text-sm">Projeto</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={summary.briefing ? "default" : "secondary"}>
-                  {summary.briefing ? "✓" : "○"}
-                </Badge>
-                <span className="text-sm">Briefing</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={summary.content ? "default" : "secondary"}>
-                  {summary.content ? "✓" : "○"}
-                </Badge>
-                <span className="text-sm">Conteúdo</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={summary.prompt ? "default" : "secondary"}>
-                  {summary.prompt ? "✓" : "○"}
-                </Badge>
-                <span className="text-sm">Prompt</span>
-              </div>
-            </div>
-            {!summary.allStepsComplete && (
-              <p className="text-amber-600 text-sm mt-4">
-                Complete todas as etapas anteriores para gerar o prompt final.
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        )}
 
         {/* Template Selection */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Escolha o Template</CardTitle>
+            <CardTitle className="flex items-center space-x-3">
+              <span>Escolha o Template</span>
+              {summary.allStepsComplete && (
+                <Badge variant="default" className="bg-green-100 text-green-800 border-green-300">
+                  ✓ Pronto para gerar
+                </Badge>
+              )}
+            </CardTitle>
+            <p className="text-sm text-gray-600 mt-2">
+              Selecione um dos templates para gerar o prompt final personalizado do seu projeto.
+            </p>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -543,20 +477,30 @@ Ocorreu um erro ao buscar o template do banco de dados.
                 onClick={() => generatePrompt('v2-coding')}
                 disabled={!summary.allStepsComplete}
                 variant="outline"
-                className="border-purple-300 text-purple-600 hover:bg-purple-50"
+                className="h-auto p-4 border-purple-300 text-purple-600 hover:bg-purple-50 disabled:opacity-50"
               >
-                <Monitor className="w-4 h-4 mr-1" />
-                V2.0 Coding
+                <div className="flex flex-col items-center space-y-2">
+                  <Monitor className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold">V2.0 Coding</div>
+                    <div className="text-xs text-gray-500">Template completo e detalhado</div>
+                  </div>
+                </div>
               </Button>
               
               <Button 
                 onClick={() => generatePrompt('v2-beta')}
                 disabled={!summary.allStepsComplete}
                 variant="outline"
-                className="border-green-300 text-green-600 hover:bg-green-50"
+                className="h-auto p-4 border-green-300 text-green-600 hover:bg-green-50 disabled:opacity-50"
               >
-                <Rocket className="w-4 h-4 mr-1" />
-                V2.0 Beta
+                <div className="flex flex-col items-center space-y-2">
+                  <Rocket className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold">V2.0 Beta</div>
+                    <div className="text-xs text-gray-500">Template otimizado e compacto</div>
+                  </div>
+                </div>
               </Button>
             </div>
           </CardContent>
@@ -619,7 +563,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
           </Card>
         )}
 
-        {/* Footer Navigation */}
+        {/* Footer Actions - Navegação */}
         <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
           <div className="flex items-center space-x-3">
             <Button 
@@ -628,7 +572,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
               className="border-blue-300 text-blue-600 hover:bg-blue-50"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Voltar ao Briefing
+              Briefing
             </Button>
             
             <Button 
@@ -637,14 +581,8 @@ Ocorreu um erro ao buscar o template do banco de dados.
               className="border-purple-300 text-purple-600 hover:bg-purple-50"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Voltar ao Conteúdo
+              Conteúdo
             </Button>
-          </div>
-
-          <div className="text-center">
-            <p className="text-sm text-gray-600">
-              Última etapa do projeto • {project?.companyName || 'Projeto'}
-            </p>
           </div>
 
           <div className="flex items-center space-x-3">
@@ -654,8 +592,14 @@ Ocorreu um erro ao buscar o template do banco de dados.
               className="border-gray-300 hover:bg-gray-100"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
-              Projetos
+              Dashboard
             </Button>
+            
+            {existingPrompt && (
+              <Badge variant="default" className="bg-green-100 text-green-800 border-green-300">
+                ✓ Projeto Concluído
+              </Badge>
+            )}
           </div>
         </div>
       </div>
