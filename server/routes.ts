@@ -718,7 +718,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.upsertBriefing(briefingData);
       
-      res.json({ strategicVariables });
+      res.json({ 
+        strategicVariables,
+        siteObjective,
+        targetAudience,
+        differentials
+      });
     } catch (error) {
       console.error("Error generating strategic variables:", error);
       res.status(500).json({ message: "Falha ao gerar variáveis estratégicas" });

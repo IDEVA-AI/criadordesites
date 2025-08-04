@@ -81,12 +81,17 @@ export default function BriefingNewPage() {
     onSuccess: (data: any) => {
       setBriefingData(prev => ({
         ...prev,
-        strategicVariables: data.strategicVariables
+        strategicVariables: data.strategicVariables,
+        siteObjective: data.siteObjective,
+        targetAudience: data.targetAudience,
+        differentials: data.differentials
       }));
       setHasChanges(true);
+      // Invalidate briefing cache to refresh data from server
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "briefing"] });
       toast({
-        title: "Variáveis estratégicas geradas!",
-        description: "As 18 variáveis foram criadas com base no perfil da empresa.",
+        title: "Briefing estratégico completo!",
+        description: "Variáveis estratégicas e campos básicos foram preenchidos automaticamente.",
       });
     },
     onError: (error) => {
