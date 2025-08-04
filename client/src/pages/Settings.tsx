@@ -8,9 +8,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useToast } from "@/hooks/use-toast";
-import { Settings as SettingsIcon, Shield, Bell, Palette, Key, AlertTriangle } from "lucide-react";
+import { Settings as SettingsIcon, Shield, Bell, Key } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
 
@@ -29,7 +29,6 @@ export default function Settings() {
   const { toast } = useToast();
   const [notifications, setNotifications] = useState(true);
   const [emailUpdates, setEmailUpdates] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
 
   // Fetch current user data
   const { data: currentUser, isLoading } = useQuery({
@@ -106,9 +105,6 @@ export default function Settings() {
         break;
       case 'emailUpdates':
         setEmailUpdates(value);
-        break;
-      case 'darkMode':
-        setDarkMode(value);
         break;
     }
   };
@@ -262,39 +258,7 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        {/* Appearance Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Palette className="h-5 w-5" />
-              Aparência
-            </CardTitle>
-            <CardDescription>
-              Personalize a aparência da plataforma.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <label className="text-sm font-medium">Modo Escuro</label>
-                <p className="text-sm text-muted-foreground">
-                  Ative o tema escuro para reduzir o cansaço visual
-                </p>
-              </div>
-              <Switch
-                checked={darkMode}
-                onCheckedChange={(value) => handlePreferenceChange('darkMode', value)}
-                disabled
-              />
-            </div>
-            <Alert className="mt-4">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                O modo escuro estará disponível em breve. Aguarde futuras atualizações.
-              </AlertDescription>
-            </Alert>
-          </CardContent>
-        </Card>
+
 
         {/* Account Information */}
         <Card>
