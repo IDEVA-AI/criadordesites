@@ -184,6 +184,8 @@ export default function PromptPage() {
   };
 
   // Function to generate V2.0 Coding Template using database template
+  // Remove V2.0 templates - keeping only V3.1 and V3.2
+  
   const generateV2CodingTemplate = async (project: any, briefing: any, sections: ContentSection[], strategicVars: any) => {
     try {
       // Fetch template from database
@@ -512,7 +514,97 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
-  // Generate V3.1 Conversion Template from Database
+  // Generate V3.2 Generator Template from Database (Default)
+  const generateV32GeneratorTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
+    try {
+      // Fetch template structure from database
+      const response = await fetch('/api/templates/v32-generator');
+      if (!response.ok) {
+        throw new Error('Template V3.2 não encontrado no banco de dados');
+      }
+      const templateData = await response.json();
+      let templateContent = templateData.structure;
+      
+      // Validate template content
+      if (!templateContent || templateContent.length < 1000) {
+        throw new Error('Template V3.2 estrutura incompleta no banco de dados');
+      }
+      
+      // Strategic variables
+      const vars = strategicVars || {};
+      
+      // Content by section
+      const contentBySection = sections.reduce((acc, section) => {
+        acc[section.sectionKey] = section.content;
+        return acc;
+      }, {} as Record<string, string>);
+
+      // Template variables mapping for V3.2 (todas as 18 variáveis estratégicas)
+      const templateVariables = {
+        // Objetivo principal
+        WEBSITE_OBJETIVO: vars.strategic_objective || briefing?.siteObjective || `Apresentar a ${project?.companyName || 'empresa'} como referência em ${project?.segment || 'seu segmento'} e facilitar contato via WhatsApp`,
+        
+        // Identidade da empresa (4 variáveis)
+        COMPANY_NAME: project?.companyName || 'Nome da Empresa',
+        BUSINESS_SECTOR: vars.business_sector || project?.segment || 'Setor de Atuação',
+        COMPANY_LOCATION: project?.location || 'Localização',
+        SOCIAL_PROOF: vars.social_proof || 'Experiência consolidada no mercado',
+        
+        // Público-alvo e contexto (4 variáveis)
+        TARGET_AUDIENCE: vars.target_audience || 'Clientes que buscam qualidade',
+        AUDIENCE_CHALLENGES: vars.audience_challenges || 'Necessidades específicas do mercado',
+        AUDIENCE_ASPIRATIONS: vars.audience_aspirations || 'Objetivos e desejos do público',
+        MARKET_CONTEXT: vars.market_context || 'Contexto atual do mercado',
+        
+        // Proposta de valor (5 variáveis)
+        COMPETITIVE_DIFFERENTIAL: vars.competitive_differential || 'Atendimento personalizado e qualidade excepcional',
+        WHAT_I_OFFER: vars.what_i_offer || 'Soluções personalizadas',
+        DELIVERY_MODEL: vars.delivery_model || 'Atendimento personalizado',
+        FINAL_PROMISE: vars.final_promise || 'Resultados que superam expectativas',
+        NON_NEGOTIABLE_VALUES: vars.non_negotiable_values || 'Compromisso com a qualidade',
+        
+        // Comunicação (3 variáveis)
+        BRAND_VOICE: vars.brand_voice || 'Profissional e acolhedor',
+        CORE_PHILOSOPHY: vars.core_philosophy || 'Filosofia central da empresa',
+        STRATEGIC_OBJECTIVE: vars.strategic_objective || 'Objetivo estratégico principal',
+        
+        // Novas variáveis dinâmicas V3.2 (2 variáveis)
+        COMMON_OBJECTIONS: vars.common_objections || 'Principais objeções dos clientes',
+        DESIRED_EMOTION: vars.desired_emotion || 'Confiança e segurança',
+        
+        // Contato
+        WHATSAPP_NUMBER: project?.whatsapp || '5511999999999',
+        COMPANY_EMAIL: project?.email || 'contato@empresa.com',
+        
+        // Design System (cores + estilo visual)
+        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#2563EB',
+        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
+        ACCENT_COLOR: (briefing as any)?.accentColor || '#F59E0B',
+        VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
+        
+        // Content sections
+        CONTENT_HOME: contentBySection.home || 'Conteúdo da página inicial',
+        CONTENT_SOBRE: contentBySection.sobre || 'Conteúdo da seção Sobre',
+        CONTENT_DIFERENCIAIS: contentBySection.diferenciais || 'Conteúdo da seção Diferenciais',
+        CONTENT_SERVICOS: contentBySection.servicos || 'Conteúdo da seção Serviços',
+        CONTENT_DEPOIMENTOS: contentBySection.depoimentos || 'Conteúdo da seção Depoimentos',
+        CONTENT_CONTATO: contentBySection.contato || 'Conteúdo da seção Contato'
+      };
+
+      // Replace all variables in template
+      Object.entries(templateVariables).forEach(([key, value]) => {
+        const regex = new RegExp(`\\{${key}\\}`, 'g');
+        templateContent = templateContent.replace(regex, String(value));
+      });
+
+      return templateContent;
+    } catch (error) {
+      console.error('Error generating V3.2 Generator template:', error);
+      throw new Error(`Erro ao carregar template V3.2: ${error instanceof Error ? error.message : 'Erro desconhecido'}`);
+    }
+  };
+
+  // Generate V3.1 Conversion Template from Database (Legacy)
   const generateV31ConversionTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
     try {
       // Fetch template structure from database - ensure we get the largest one
@@ -602,7 +694,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }
   };
 
-  const generatePrompt = async (templateType: 'v2-coding' | 'v2-beta' | 'v2-brand' | 'v3-brand' | 'v31-conversion' = 'v31-conversion') => {
+  const generatePrompt = async (templateType: 'v31-conversion' | 'v32-generator' = 'v32-generator') => {
     if (!project || !briefing || !sections) {
       toast({
         title: "Dados incompletos",
@@ -627,21 +719,12 @@ Ocorreu um erro ao buscar o template do banco de dados.
     let generatedPrompt: string;
     
     switch (templateType) {
-      case 'v2-beta':
-        generatedPrompt = await generateV2BetaTemplate(project, briefing, sections as ContentSection[], strategicVars);
-        break;
-      case 'v2-coding':
-        generatedPrompt = await generateV2CodingTemplate(project, briefing, sections as ContentSection[], strategicVars);
-        break;
-      case 'v3-brand':
-        generatedPrompt = await generateV3BrandTemplate(project, briefing, sections as ContentSection[], strategicVars);
-        break;
       case 'v31-conversion':
         generatedPrompt = await generateV31ConversionTemplate(project as any, briefing, sections as ContentSection[], strategicVars);
         break;
-      case 'v2-brand':
+      case 'v32-generator':
       default:
-        generatedPrompt = await generateV2BrandTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        generatedPrompt = await generateV32GeneratorTemplate(project as any, briefing, sections as ContentSection[], strategicVars);
         break;
     }
 
@@ -1045,53 +1128,41 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
             </p>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Button 
-                onClick={() => generatePrompt('v2-brand')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="h-auto p-4 border-blue-300 text-blue-600 hover:bg-blue-50 disabled:opacity-50"
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  <Star className="w-6 h-6" />
-                  <div className="text-center">
-                    <div className="font-semibold text-sm">V2.0 Brand</div>
-                    <div className="text-xs text-gray-600">Foco em marca</div>
-                  </div>
-                </div>
-              </Button>
-              
-              <Button 
-                onClick={() => generatePrompt('v3-brand')}
-                disabled={!summary.allStepsComplete}
-                variant="outline"
-                className="h-auto p-4 border-green-300 text-green-600 hover:bg-green-50 disabled:opacity-50"
-              >
-                <div className="flex flex-col items-center space-y-2">
-                  <Monitor className="w-6 h-6" />
-                  <div className="text-center">
-                    <div className="font-semibold text-sm">V3.0 Conversão</div>
-                    <div className="text-xs text-gray-600">Sites otimizados</div>
-                  </div>
-                </div>
-              </Button>
-              
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Button 
                 onClick={() => generatePrompt('v31-conversion')}
                 disabled={!summary.allStepsComplete}
                 variant="outline"
-                className="h-auto p-4 border-purple-300 text-purple-600 hover:bg-purple-50 disabled:opacity-50 ring-2 ring-purple-200"
+                className="h-auto p-4 border-purple-300 text-purple-600 hover:bg-purple-50 disabled:opacity-50"
               >
                 <div className="flex flex-col items-center space-y-2">
                   <Rocket className="w-6 h-6" />
                   <div className="text-center">
-                    <div className="font-semibold text-sm">V3.1 Pro ⭐</div>
-                    <div className="text-xs text-gray-600">Máxima conversão</div>
+                    <div className="font-semibold text-sm">V3.1 Pro</div>
+                    <div className="text-xs text-gray-600">Alta conversão</div>
+                  </div>
+                </div>
+              </Button>
+              
+              <Button 
+                onClick={() => generatePrompt('v32-generator')}
+                disabled={!summary.allStepsComplete}
+                variant="outline"
+                className="h-auto p-4 border-green-300 text-green-600 hover:bg-green-50 disabled:opacity-50 ring-2 ring-green-200"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <Monitor className="w-6 h-6" />
+                  <div className="text-center">
+                    <div className="font-semibold text-sm">V3.2 Generator ⭐</div>
+                    <div className="text-xs text-gray-600">Regras inquebráveis</div>
                   </div>
                 </div>
               </Button>
             </div>
-            <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+            <div className="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+              <p className="text-sm text-green-700">
+                <strong>✨ Novo:</strong> V3.2 Generator inclui regras inquebráveis para garantir qualidade máxima dos sites gerados.
+              </p>
               <p className="text-sm text-purple-800">
                 <strong>🚀 Novo V3.1 Pro:</strong> Template avançado com design system completo, 18 variáveis estratégicas e otimizações para máxima conversão via WhatsApp.
               </p>
