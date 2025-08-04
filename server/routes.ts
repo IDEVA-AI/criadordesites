@@ -405,7 +405,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             common_objections: 'Preocupação com custos de tratamento, receio de procedimentos desnecessários, desconfiança em estabelecimentos novos',
             desired_emotion: 'Tranquilidade e confiança no cuidado dos pets',
             third_service: 'Cirurgias especializadas e procedimentos de emergência',
-            average_ticket: 'R$ 150-400 por consulta especializada',
+            average_ticket: 'Sob consulta',
             accent_color: '#2d8a3e'
           },
           'Tecnologia': {

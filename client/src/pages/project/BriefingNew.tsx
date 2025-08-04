@@ -206,15 +206,79 @@ export default function BriefingNewPage() {
         }
       });
 
+      // Basic Briefing Information
+      if (yPosition > 250) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+      
+      yPosition += 10;
+      pdf.setFontSize(14);
+      pdf.text("INFORMAÇÕES BÁSICAS DO BRIEFING", 20, yPosition);
+      yPosition += 15;
+      
+      pdf.setFontSize(10);
+      if (briefingData.siteObjective) {
+        pdf.text("OBJETIVO DO SITE:", 20, yPosition);
+        yPosition += 8;
+        const objLines = pdf.splitTextToSize(briefingData.siteObjective, 170);
+        pdf.text(objLines, 20, yPosition);
+        yPosition += objLines.length * 5 + 10;
+      }
+      
+      if (briefingData.targetAudience) {
+        pdf.text("PÚBLICO-ALVO:", 20, yPosition);
+        yPosition += 8;
+        const audienceLines = pdf.splitTextToSize(briefingData.targetAudience, 170);
+        pdf.text(audienceLines, 20, yPosition);
+        yPosition += audienceLines.length * 5 + 10;
+      }
+      
+      if (briefingData.differentials) {
+        pdf.text("DIFERENCIAIS:", 20, yPosition);
+        yPosition += 8;
+        const diffLines = pdf.splitTextToSize(briefingData.differentials, 170);
+        pdf.text(diffLines, 20, yPosition);
+        yPosition += diffLines.length * 5 + 10;
+      }
+
+      // Contact Information
+      if (yPosition > 250) {
+        pdf.addPage();
+        yPosition = 20;
+      }
+      
+      pdf.setFontSize(14);
+      pdf.text("INFORMAÇÕES DE CONTATO", 20, yPosition);
+      yPosition += 15;
+      pdf.setFontSize(10);
+      
+      if (briefingData.whatsappNumber) pdf.text(`WhatsApp: ${briefingData.whatsappNumber}`, 20, yPosition), yPosition += 8;
+      if (briefingData.emailAddress) pdf.text(`Email: ${briefingData.emailAddress}`, 20, yPosition), yPosition += 8;
+      if (briefingData.companyLocation) pdf.text(`Localização: ${briefingData.companyLocation}`, 20, yPosition), yPosition += 8;
+      if (briefingData.instagram) pdf.text(`Instagram: ${briefingData.instagram}`, 20, yPosition), yPosition += 8;
+      if (briefingData.businessHours) pdf.text(`Horário: ${briefingData.businessHours}`, 20, yPosition), yPosition += 8;
+      
+      // CTAs
+      yPosition += 10;
+      pdf.setFontSize(14);
+      pdf.text("CHAMADAS PARA AÇÃO (CTAs)", 20, yPosition);
+      yPosition += 15;
+      pdf.setFontSize(10);
+      
+      if (briefingData.cta1) pdf.text(`CTA Principal: ${briefingData.cta1}`, 20, yPosition), yPosition += 8;
+      if (briefingData.cta2) pdf.text(`CTA Secundário: ${briefingData.cta2}`, 20, yPosition), yPosition += 8;
+      if (briefingData.cta3) pdf.text(`CTA Alternativo: ${briefingData.cta3}`, 20, yPosition), yPosition += 8;
+
       // Colors
       yPosition += 10;
       pdf.setFontSize(14);
       pdf.text("PALETA DE CORES", 20, yPosition);
-      yPosition += 10;
+      yPosition += 15;
       pdf.setFontSize(10);
       pdf.text(`Cor Primária: ${primaryColor}`, 20, yPosition);
-      pdf.text(`Cor Secundária: ${secondaryColor}`, 20, yPosition + 10);
-      pdf.text(`Cor Accent: ${accentColor}`, 20, yPosition + 20);
+      pdf.text(`Cor Secundária: ${secondaryColor}`, 20, yPosition + 8);
+      pdf.text(`Cor Accent: ${accentColor}`, 20, yPosition + 16);
 
       const fileName = `briefing-estrategico-${(project as any)?.companyName?.toLowerCase().replace(/\s+/g, '-') || 'projeto'}.pdf`;
       pdf.save(fileName);
