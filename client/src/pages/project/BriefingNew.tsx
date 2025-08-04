@@ -587,23 +587,52 @@ export default function BriefingNewPage() {
                               style={{ backgroundColor: value }}
                             />
                           </PopoverTrigger>
-                          <PopoverContent className="w-auto p-4">
-                            <div className="space-y-3">
-                              <Input
-                                type="color"
-                                value={value}
-                                onChange={(e) => handleColorChange(key as any, e.target.value)}
-                                className="hidden"
-                              />
-                              <div className="grid grid-cols-6 gap-2">
-                                {['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
-                                  <div
-                                    key={color}
-                                    className="w-8 h-8 rounded border border-gray-300 cursor-pointer hover:scale-110 transition-transform"
-                                    style={{ backgroundColor: color }}
-                                    onClick={() => handleColorChange(key as any, color)}
+                          <PopoverContent className="w-72 p-4">
+                            <div className="space-y-4">
+                              <h4 className="font-medium text-sm">Escolha uma cor</h4>
+                              
+                              {/* Native Color Picker */}
+                              <div className="space-y-2">
+                                <label className="text-xs text-gray-600 font-medium">Seletor de Cor Personalizado</label>
+                                <div className="flex items-center gap-3">
+                                  <input
+                                    type="color"
+                                    value={value}
+                                    onChange={(e) => handleColorChange(key as any, e.target.value)}
+                                    className="w-12 h-12 rounded-lg border-2 border-gray-300 cursor-pointer"
                                   />
-                                ))}
+                                  <Input
+                                    type="text"
+                                    value={value}
+                                    onChange={(e) => handleColorChange(key as any, e.target.value)}
+                                    placeholder="#3B82F6"
+                                    className="font-mono text-sm flex-1"
+                                  />
+                                </div>
+                                <p className="text-xs text-gray-500">Clique no quadrado colorido para abrir o seletor</p>
+                              </div>
+
+                              {/* Preset Colors */}
+                              <div className="space-y-2">
+                                <label className="text-xs text-gray-600 font-medium">Cores Pré-definidas</label>
+                                <div className="grid grid-cols-8 gap-2">
+                                  {[
+                                    '#3B82F6', '#EF4444', '#10B981', '#F59E0B', 
+                                    '#8B5CF6', '#EC4899', '#6B7280', '#000000',
+                                    '#1D4ED8', '#DC2626', '#059669', '#D97706',
+                                    '#7C3AED', '#BE185D', '#374151', '#FFFFFF'
+                                  ].map(color => (
+                                    <div
+                                      key={color}
+                                      className="w-8 h-8 rounded border border-gray-300 cursor-pointer hover:scale-110 transition-transform"
+                                      style={{ 
+                                        backgroundColor: color,
+                                        border: color === '#FFFFFF' ? '2px solid #e5e7eb' : '1px solid #d1d5db'
+                                      }}
+                                      onClick={() => handleColorChange(key as any, color)}
+                                    />
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           </PopoverContent>
