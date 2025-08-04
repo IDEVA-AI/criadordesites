@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { FileText, Zap, ArrowRight, Save, Download } from "lucide-react";
+import { FileText, Zap, ArrowRight, Save, Download, Target, Building2, TrendingUp, Palette, User, MapPin, Phone, Mail, Instagram, Globe, Sparkles } from "lucide-react";
 import jsPDF from 'jspdf';
 import type { Project, Briefing } from "@/types/project";
 import { ALL_STRATEGIC_VARIABLES, STRATEGIC_VARIABLES_ORDER } from "@shared/strategic-variables";
@@ -61,15 +61,23 @@ export default function BriefingNewPage() {
     }
   }, [projectError, briefingError, toast]);
 
-  // Initialize briefing data when loaded
+  // Initialize briefing data when loaded and auto-generate if empty
   useEffect(() => {
     if (briefing) {
       setBriefingData(briefing);
       if ((briefing as any).primaryColor) setPrimaryColor((briefing as any).primaryColor);
       if ((briefing as any).secondaryColor) setSecondaryColor((briefing as any).secondaryColor);
       if ((briefing as any).accentColor) setAccentColor((briefing as any).accentColor);
+    } else if (project && !briefingLoading && !generateStrategicVariables.isPending) {
+      // Auto-generate strategic variables when briefing is empty
+      const hasEmptyStrategicVariables = !(briefing as any)?.strategicVariables || 
+        Object.keys((briefing as any).strategicVariables || {}).length === 0;
+      
+      if (hasEmptyStrategicVariables) {
+        generateStrategicVariables.mutate();
+      }
     }
-  }, [briefing]);
+  }, [briefing, project, briefingLoading]);
 
   // Generate strategic variables with AI
   const generateStrategicVariables = useMutation({
@@ -90,8 +98,8 @@ export default function BriefingNewPage() {
       // Invalidate briefing cache to refresh data from server
       queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "briefing"] });
       toast({
-        title: "Briefing estratégico completo!",
-        description: "Variáveis estratégicas e campos básicos foram preenchidos automaticamente.",
+        title: "IA concluída com sucesso!",
+        description: "Todas as 18 variáveis estratégicas foram geradas e os campos básicos preenchidos automaticamente.",
       });
     },
     onError: (error) => {
@@ -310,7 +318,8 @@ export default function BriefingNewPage() {
               {/* CORE BUSINESS (1-6) */}
               <div className="bg-blue-50 rounded-lg p-6">
                 <h4 className="font-semibold text-blue-900 mb-4 flex items-center">
-                  🎯 CORE BUSINESS (Variáveis 1-6)
+                  <Target className="w-5 h-5 mr-2" />
+                  CORE BUSINESS (Variáveis 1-6)
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(0, 6).map((variableKey) => {
@@ -367,7 +376,8 @@ export default function BriefingNewPage() {
               {/* BRAND IDENTITY (7-12) */}
               <div className="bg-purple-50 rounded-lg p-6">
                 <h4 className="font-semibold text-purple-900 mb-4 flex items-center">
-                  🏢 BRAND IDENTITY (Variáveis 7-12)
+                  <Building2 className="w-5 h-5 mr-2" />
+                  BRAND IDENTITY (Variáveis 7-12)
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(6, 12).map((variableKey) => {
@@ -424,7 +434,8 @@ export default function BriefingNewPage() {
               {/* MARKET POSITIONING (13-18) */}
               <div className="bg-green-50 rounded-lg p-6">
                 <h4 className="font-semibold text-green-900 mb-4 flex items-center">
-                  📈 MARKET POSITIONING (Variáveis 13-18)
+                  <TrendingUp className="w-5 h-5 mr-2" />
+                  MARKET POSITIONING (Variáveis 13-18)
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(12, 18).map((variableKey) => {
@@ -481,7 +492,8 @@ export default function BriefingNewPage() {
               {/* Color Palette Section */}
               <div className="bg-gray-50 rounded-lg p-6">
                 <h4 className="font-semibold text-gray-900 mb-4 flex items-center">
-                  🎨 Paleta de Cores
+                  <Palette className="w-5 h-5 mr-2" />
+                  Paleta de Cores
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {[
@@ -538,7 +550,10 @@ export default function BriefingNewPage() {
 
               {/* Contact Information */}
               <div className="bg-gray-50 rounded-lg p-6">
-                <h4 className="font-semibold text-gray-900 mb-4">📞 Informações de Contato</h4>
+                <h4 className="font-semibold text-gray-900 mb-4 flex items-center">
+                  <Phone className="w-5 h-5 mr-2" />
+                  Informações de Contato
+                </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
                     <Label htmlFor="whatsappNumber" className="text-sm font-semibold text-gray-900 mb-3 block">
@@ -616,7 +631,10 @@ export default function BriefingNewPage() {
 
               {/* Call-to-Actions */}
               <div className="bg-orange-50 rounded-lg p-6">
-                <h4 className="font-semibold text-orange-900 mb-4">🎯 Chamadas para Ação (CTAs)</h4>
+                <h4 className="font-semibold text-orange-900 mb-4 flex items-center">
+                  <Target className="w-5 h-5 mr-2" />
+                  Chamadas para Ação (CTAs)
+                </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
                     <Label htmlFor="cta1" className="text-sm font-semibold text-gray-900 mb-3 block">
@@ -705,9 +723,9 @@ export default function BriefingNewPage() {
           <div className="flex items-center space-x-3">
             <div className="text-sm text-gray-600">
               {isValid ? (
-                <span className="text-green-600 font-medium">✓ Campos obrigatórios preenchidos</span>
+                <span className="text-green-600 font-medium">Campos obrigatórios preenchidos</span>
               ) : (
-                <span className="text-orange-600">⚠ Complete os campos obrigatórios</span>
+                <span className="text-orange-600">Complete os campos obrigatórios</span>
               )}
             </div>
             
