@@ -1710,6 +1710,23 @@ INSTRUÇÕES:
     }
   });
 
+  // New route to get template by template_type field (more precise)
+  app.get('/api/templates/by-type/:templateType', async (req, res) => {
+    try {
+      const { templateType } = req.params;
+      
+      const template = await storage.getTemplateByTemplateType(templateType);
+      if (!template) {
+        return res.status(404).json({ message: "Template não encontrado" });
+      }
+      
+      res.json(template);
+    } catch (error) {
+      console.error("Error fetching template by type:", error);
+      res.status(500).json({ message: "Falha ao buscar template" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

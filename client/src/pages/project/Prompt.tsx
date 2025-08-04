@@ -538,8 +538,8 @@ Ocorreu um erro ao buscar o template do banco de dados.
         briefingKeys: Object.keys(briefing || {})
       });
       
-      // Fetch template structure from database
-      const response = await fetch('/api/templates/v32-generator');
+      // Fetch template structure from database using template_type
+      const response = await fetch('/api/templates/by-type/v32-generator');
       if (!response.ok) {
         throw new Error('Template V3.2 não encontrado no banco de dados');
       }

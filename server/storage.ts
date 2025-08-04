@@ -263,6 +263,21 @@ export class DatabaseStorage implements IStorage {
     return template;
   }
 
+  async getTemplateByTemplateType(templateType: string): Promise<TemplateStructure | undefined> {
+    const [template] = await db
+      .select()
+      .from(templateStructures)
+      .where(
+        and(
+          eq(templateStructures.templateType, templateType),
+          eq(templateStructures.isActive, true)
+        )
+      )
+      .orderBy(desc(templateStructures.updatedAt))
+      .limit(1);
+    return template;
+  }
+
   async getActiveTemplates(): Promise<TemplateStructure[]> {
     return await db
       .select()
