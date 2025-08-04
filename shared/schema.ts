@@ -18,6 +18,7 @@ export const alunos = pgTable("alunos", {
   email: varchar("email").unique().notNull(),
   password: varchar("password").notNull(),
   name: varchar("name").notNull(),
+  profilePhotoUrl: varchar("profile_photo_url", { length: 500 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -287,14 +287,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Profile management methods
-  async updateAlunoProfile(alunoId: number, data: { name: string; email: string }): Promise<Aluno> {
+  async updateAlunoProfile(alunoId: number, data: { name: string; email: string; profilePhotoUrl?: string }): Promise<Aluno> {
+    const updateData: any = {
+      name: data.name, 
+      email: data.email,
+      updatedAt: new Date()
+    };
+    
+    if (data.profilePhotoUrl !== undefined) {
+      updateData.profilePhotoUrl = data.profilePhotoUrl;
+    }
+
     const [updatedAluno] = await db
       .update(alunos)
-      .set({ 
-        name: data.name, 
-        email: data.email,
-        updatedAt: new Date()
-      })
+      .set(updateData)
       .where(eq(alunos.id, alunoId))
       .returning();
     

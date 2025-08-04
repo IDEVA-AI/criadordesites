@@ -1730,14 +1730,14 @@ INSTRUÇÕES:
   // Profile and Settings Routes
   app.put('/api/aluno/profile', authMiddleware, async (req, res) => {
     try {
-      const { name, email } = req.body;
+      const { name, email, profilePhotoUrl } = req.body;
       const alunoId = req.aluno!.id;
 
       if (!name || !email) {
         return res.status(400).json({ message: "Nome e email são obrigatórios" });
       }
 
-      const updatedAluno = await storage.updateAlunoProfile(alunoId, { name, email });
+      const updatedAluno = await storage.updateAlunoProfile(alunoId, { name, email, profilePhotoUrl });
       res.json(updatedAluno);
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -1777,6 +1777,81 @@ INSTRUÇÕES:
     } catch (error) {
       console.error("Error updating preferences:", error);
       res.status(500).json({ message: "Erro ao atualizar preferências" });
+    }
+  });
+
+  // Object Storage Routes for Profile Photos
+  app.get('/objects/:objectPath(*)', authMiddleware, async (req, res) => {
+    const { ObjectStorageService, ObjectNotFoundError } = await import('./objectStorage');
+    const objectStorageService = new ObjectStorageService();
+    
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: req.aluno!.id.toString(),
+      });
+      
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.post('/api/objects/upload', authMiddleware, async (req, res) => {
+    const { ObjectStorageService } = await import('./objectStorage');
+    const objectStorageService = new ObjectStorageService();
+    
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  app.put('/api/profile-photo', authMiddleware, async (req, res) => {
+    const { ObjectStorageService } = await import('./objectStorage');
+    
+    if (!req.body.photoURL) {
+      return res.status(400).json({ error: "photoURL is required" });
+    }
+
+    const userId = req.aluno!.id.toString();
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.photoURL,
+        {
+          owner: userId,
+          visibility: "public", // Profile photos are public
+        },
+      );
+
+      // Update user's profile photo URL in database
+      const updatedAluno = await storage.updateAlunoProfile(req.aluno!.id, { 
+        name: req.aluno!.name, 
+        email: req.aluno!.email,
+        profilePhotoUrl: objectPath 
+      });
+
+      res.status(200).json({
+        objectPath: objectPath,
+        aluno: updatedAluno
+      });
+    } catch (error) {
+      console.error("Error setting profile photo:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

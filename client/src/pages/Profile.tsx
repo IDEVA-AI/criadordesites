@@ -10,8 +10,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { User, Mail, Calendar, Shield } from "lucide-react";
+import { User, Mail, Calendar, Shield, Camera } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from '@uppy/core';
 
 const profileSchema = z.object({
   name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
@@ -68,6 +70,45 @@ export default function Profile() {
     },
   });
 
+  const photoUploadMutation = useMutation({
+    mutationFn: (photoURL: string) =>
+      apiRequest('/api/profile-photo', {
+        method: 'PUT',
+        body: JSON.stringify({ photoURL }),
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Foto atualizada",
+        description: "Sua foto de perfil foi atualizada com sucesso.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/aluno'] });
+    },
+    onError: () => {
+      toast({
+        title: "Erro ao atualizar foto",
+        description: "Não foi possível atualizar a foto de perfil.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest('/api/objects/upload', {
+      method: 'POST',
+    });
+    return {
+      method: 'PUT' as const,
+      url: response.uploadURL,
+    };
+  };
+
+  const handlePhotoUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    const uploadedFile = result.successful[0];
+    if (uploadedFile?.uploadURL) {
+      photoUploadMutation.mutate(uploadedFile.uploadURL);
+    }
+  };
+
   const onSubmit = (data: ProfileFormData) => {
     updateProfileMutation.mutate(data);
   };
@@ -118,14 +159,26 @@ export default function Profile() {
             </CardHeader>
             <CardContent className="flex flex-col items-center space-y-4">
               <Avatar className="h-24 w-24">
-                <AvatarImage src={currentUser?.profileImageUrl} alt={currentUser?.name} />
+                <AvatarImage 
+                  src={currentUser?.profilePhotoUrl ? `${currentUser.profilePhotoUrl}` : undefined} 
+                  alt={currentUser?.name} 
+                />
                 <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xl">
                   {getInitials(currentUser?.name || currentUser?.email || "U")}
                 </AvatarFallback>
               </Avatar>
-              <Button variant="outline" size="sm" disabled>
-                Alterar Foto
-              </Button>
+              <ObjectUploader
+                maxNumberOfFiles={1}
+                maxFileSize={2097152} // 2MB
+                onGetUploadParameters={handleGetUploadParameters}
+                onComplete={handlePhotoUploadComplete}
+                buttonClassName="w-full"
+              >
+                <div className="flex items-center gap-2">
+                  <Camera className="h-4 w-4" />
+                  <span>Alterar Foto</span>
+                </div>
+              </ObjectUploader>
               <p className="text-xs text-muted-foreground text-center">
                 JPG, PNG ou GIF. Máximo 2MB.
               </p>

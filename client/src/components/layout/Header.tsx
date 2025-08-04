@@ -61,7 +61,7 @@ export default function Header({ onNewProject }: HeaderProps) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                 <Avatar className="h-10 w-10">
-                  <AvatarImage src={currentUser?.profileImageUrl} alt={currentUser?.name || currentUser?.firstName || "User"} />
+                  <AvatarImage src={currentUser?.profilePhotoUrl} alt={currentUser?.name || currentUser?.firstName || "User"} />
                   <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white">
                     {getInitials(currentUser?.name || `${currentUser?.firstName} ${currentUser?.lastName}` || currentUser?.email)}
                   </AvatarFallback>
