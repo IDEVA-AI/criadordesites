@@ -13,6 +13,12 @@ import {
   insertPromptSchema 
 } from "@shared/schema";
 import { z } from "zod";
+import OpenAI from "openai";
+
+// Initialize OpenAI client
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Add cookie parser
@@ -719,16 +725,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Generation endpoint (mock for now)
+  // AI-Enhanced Content Generation endpoint
   app.post('/api/ai/generate', authMiddleware, async (req, res) => {
     try {
       const { type, context } = req.body;
       
-      // Simulate AI processing time
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
       let generatedContent = '';
       
+      // Enhanced AI generation for content sections
+      if (type === 'content_section' && openai) {
+        try {
+          const { 
+            sectionKey = 'home', 
+            companyName, 
+            segment, 
+            siteType, 
+            businessDescription,
+            strategicVariables 
+          } = context || {};
+          
+          const sectionPrompts = {
+            home: `Crie um texto de boas-vindas atraente para a seção Home de um site ${siteType} da empresa ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. O texto deve ser direto, envolvente e incluir call-to-action para WhatsApp. Máximo 100 palavras.`,
+            sobre: `Crie um texto "Sobre nós" profissional para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. Inclua história, valores e diferencial. Máximo 150 palavras.`,
+            servicos: `Liste e descreva os principais serviços de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. Use formato de lista com descrições breves. Máximo 120 palavras.`,
+            contato: `Crie um texto convidativo para a seção de contato de ${companyName || 'empresa'}. Incentive o contato via WhatsApp. Máximo 80 palavras.`,
+            diferenciais: `Liste 3-4 principais diferenciais competitivos de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. Use formato de lista com explicações breves.`
+          };
+          
+          const prompt = sectionPrompts[sectionKey as keyof typeof sectionPrompts] || sectionPrompts.home;
+          
+          const completion = await openai.chat.completions.create({
+            model: "gpt-3.5-turbo",
+            messages: [
+              {
+                role: "system",
+                content: "Você é um especialista em copywriting para sites corporativos brasileiros. Crie textos profissionais, persuasivos e otimizados para conversão. Use linguagem brasileira natural e inclua calls-to-action quando apropriado."
+              },
+              {
+                role: "user",
+                content: prompt
+              }
+            ],
+            max_tokens: 300,
+            temperature: 0.7,
+          });
+          
+          generatedContent = completion.choices[0]?.message?.content || '';
+          
+          // If AI generation succeeded, return the result
+          if (generatedContent.trim()) {
+            return res.json({ content: generatedContent.trim() });
+          }
+        } catch (aiError) {
+          console.log("OpenAI generation failed, falling back to rule-based generation:", aiError);
+        }
+      }
+      
+      // Fallback to rule-based generation for all content types
       switch (type) {
         case 'business_proposal':
           const { companyName: propCompany, segment: propSegment, location: propLocation, siteType: propSiteType, businessSummary: propSummary } = context || {};
