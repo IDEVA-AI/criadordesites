@@ -744,29 +744,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
             strategicVariables 
           } = context || {};
           
+          const contextInfo = businessDescription ? `\nInformações da empresa: ${businessDescription}` : '';
+          const variablesInfo = strategicVariables ? `\nVariáveis estratégicas: ${JSON.stringify(strategicVariables, null, 2)}` : '';
+          
           const sectionPrompts = {
-            home: `Crie um texto de boas-vindas atraente para a seção Home de um site ${siteType} da empresa ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. O texto deve ser direto, envolvente e incluir call-to-action para WhatsApp. Máximo 100 palavras.`,
-            sobre: `Crie um texto "Sobre nós" profissional para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. Inclua história, valores e diferencial. Máximo 150 palavras.`,
-            servicos: `Liste e descreva os principais serviços de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. Use formato de lista com descrições breves. Máximo 120 palavras.`,
-            contato: `Crie um texto convidativo para a seção de contato de ${companyName || 'empresa'}. Incentive o contato via WhatsApp. Máximo 80 palavras.`,
-            diferenciais: `Liste 3-4 principais diferenciais competitivos de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. Use formato de lista com explicações breves.`
+            home: `Crie um texto de boas-vindas impactante para a seção Home de um site ${siteType} da empresa ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. 
+
+INSTRUÇÕES:
+- Texto deve ser envolvente e transmitir confiança
+- Inclua uma proposta de valor clara
+- Termine com call-to-action forte para WhatsApp
+- Use linguagem persuasiva mas natural
+- Máximo 120 palavras${contextInfo}${variablesInfo}`,
+
+            sobre: `Crie um texto "Sobre nós" convincente para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+
+INSTRUÇÕES:
+- Conte a história da empresa de forma envolvente
+- Destaque valores e missão
+- Inclua principais diferenciais
+- Transmita credibilidade e expertise
+- Máximo 180 palavras${contextInfo}${variablesInfo}`,
+
+            servicos: `Descreva os principais serviços de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+
+INSTRUÇÕES:
+- Liste os serviços principais em formato organizado
+- Para cada serviço, inclua benefício específico
+- Use linguagem clara e orientada ao cliente
+- Foque no valor entregue
+- Máximo 150 palavras${contextInfo}${variablesInfo}`,
+
+            contato: `Crie um texto convidativo e persuasivo para a seção de contato de ${companyName || 'empresa'}.
+
+INSTRUÇÕES:
+- Remova barreiras para o contato
+- Crie urgência positiva
+- Enfatize facilidade e rapidez via WhatsApp
+- Inclua promessa de resposta rápida
+- Máximo 100 palavras${contextInfo}${variablesInfo}`,
+
+            diferenciais: `Liste os principais diferenciais competitivos de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+
+INSTRUÇÕES:
+- 3-4 diferenciais únicos e relevantes
+- Cada diferencial deve ser específico e mensurável
+- Explique o benefício para o cliente
+- Use formato de lista organizada
+- Máximo 140 palavras${contextInfo}${variablesInfo}`
           };
           
           const prompt = sectionPrompts[sectionKey as keyof typeof sectionPrompts] || sectionPrompts.home;
           
           const completion = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",
+            model: "gpt-4o-mini",
             messages: [
               {
                 role: "system",
-                content: "Você é um especialista em copywriting para sites corporativos brasileiros. Crie textos profissionais, persuasivos e otimizados para conversão. Use linguagem brasileira natural e inclua calls-to-action quando apropriado."
+                content: "Você é um especialista em copywriting e marketing digital para sites corporativos brasileiros. Sua especialidade é criar textos que convertem visitantes em clientes.\n\nSEU PERFIL:\n- Especialista em psicologia do consumidor\n- Conhece profundamente o mercado brasileiro\n- Cria textos que geram resultados mensuráveis\n- Usa técnicas de persuasão éticas e eficazes\n\nSEU ESTILO:\n- Linguagem natural e brasileira\n- Foco em benefícios, não apenas características\n- Calls-to-action irresistíveis\n- Textos que transmitem credibilidade e urgência\n- Orientado por conversão e resultados"
               },
               {
                 role: "user",
                 content: prompt
               }
             ],
-            max_tokens: 300,
+            max_tokens: 400,
             temperature: 0.7,
           });
           

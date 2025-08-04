@@ -56,7 +56,7 @@ The backend is built with Node.js and Express:
 
 ### Content Generation Pipeline
 1. **Briefing Collection**: Strategic variables, business information, and user-selected colors
-2. **Content Generation**: AI-powered section content creation
+2. **AI-Enhanced Content Generation**: GPT-4o Mini integration for high-quality section content creation with intelligent fallback to rule-based generation
 3. **Visual Style Analysis**: Intelligent branding analysis based on segment, brand voice, and user colors
 4. **Prompt Assembly**: Final prompt generation with personalized visual guidelines for website builders
 
@@ -105,6 +105,7 @@ The backend is built with Node.js and Express:
 - **jsonwebtoken**: JWT token generation and verification
 - **bcrypt**: Password hashing and verification
 - **cookie-parser**: HTTP cookie parsing middleware
+- **openai**: GPT-4o Mini integration for AI-powered content generation
 
 ### Development Dependencies
 - **vite**: Fast build tool with HMR
@@ -127,6 +128,7 @@ The backend is built with Node.js and Express:
 ### Environment Configuration
 - **DATABASE_URL**: Required for database connections
 - **JWT_SECRET**: Required for token signing (defaults for development)
+- **OPENAI_API_KEY**: Required for AI-powered content generation with GPT-4o Mini
 - **NODE_ENV**: Environment detection for production optimizations
 
 ### Replit Integration
