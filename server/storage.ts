@@ -235,9 +235,15 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return updated;
     } else {
+      // Ensure characterCount is always a number
+      const promptData = {
+        ...prompt,
+        characterCount: prompt.characterCount || 0
+      };
+      
       const [created] = await db
         .insert(prompts)
-        .values(prompt)
+        .values(promptData)
         .returning();
       return created;
     }
