@@ -637,7 +637,7 @@ Ocorreu um erro ao buscar o template do banco de dados.
         generatedPrompt = await generateV3BrandTemplate(project, briefing, sections as ContentSection[], strategicVars);
         break;
       case 'v31-conversion':
-        generatedPrompt = await generateV31ConversionTemplate(project, briefing, sections as ContentSection[], strategicVars);
+        generatedPrompt = await generateV31ConversionTemplate(project as any, briefing, sections as ContentSection[], strategicVars);
         break;
       case 'v2-brand':
       default:
@@ -664,55 +664,215 @@ Ocorreu um erro ao buscar o template do banco de dados.
     }, {});
 
     return `# CONTEXTO DO NEGÓCIO - ${project?.companyName || 'Empresa'}
+*Base de conhecimento para MetaPrompt Universal V3.1 Pro*
 
-## DADOS DO PROJETO
+## 📊 DADOS FUNDAMENTAIS
 - **Empresa:** ${project?.companyName || 'Nome da Empresa'}
 - **Segmento:** ${strategicVars?.business_sector || project?.segment || 'Setor de Atuação'}
 - **Localização:** ${project?.location || 'Localização'}
-- **WhatsApp:** ${project?.whatsapp || ''}
-- **Email:** ${project?.email || ''}
+- **WhatsApp:** ${project?.whatsapp || 'Não informado'}
+- **Email:** ${project?.email || 'Não informado'}
+- **Tipo de Site:** ${project?.siteType === 'corporativo' ? 'Site Institucional' : project?.siteType === 'servicos' ? 'Site de Serviços' : project?.siteType === 'curso_online' ? 'Landing Page de Curso' : 'Site Corporativo'}
 
-## IDENTIDADE DA MARCA
-- **Público-alvo:** ${strategicVars?.target_audience || 'Público específico'}
-- **Desafios do público:** ${strategicVars?.audience_challenges || 'Principais desafios'}
-- **Aspirações do público:** ${strategicVars?.audience_aspirations || 'Aspirações do público'}
-- **Diferencial competitivo:** ${strategicVars?.competitive_differential || 'Diferencial único'}
-- **O que oferecemos:** ${strategicVars?.what_i_offer || 'Principais ofertas'}
-- **Modelo de entrega:** ${strategicVars?.delivery_model || 'Como entregamos'}
-- **Tom de voz:** ${strategicVars?.brand_voice || 'Tom profissional'}
-- **Filosofia central:** ${strategicVars?.central_philosophy || 'Valores centrais'}
-- **Promessa final:** ${strategicVars?.final_promise || 'Promessa ao cliente'}
+## 🎯 18 VARIÁVEIS ESTRATÉGICAS V3.1 PRO
 
-## CORES E VISUAL
-- **Cor primária:** ${(briefing as any)?.primaryColor || '#2563EB'}
-- **Cor secundária:** ${(briefing as any)?.secondaryColor || '#10B981'}
-- **Estilo visual:** ${generateVisualStyle(strategicVars, project, briefing)}
+### CORE BUSINESS (Variáveis 1-6)
+1. **what_i_offer:** ${strategicVars?.what_i_offer || 'Principais ofertas e serviços'}
+2. **business_sector:** ${strategicVars?.business_sector || 'Setor de atuação'}
+3. **competitive_differential:** ${strategicVars?.competitive_differential || 'Diferencial competitivo único'}
+4. **target_audience:** ${strategicVars?.target_audience || 'Público-alvo específico'}
+5. **audience_challenges:** ${strategicVars?.audience_challenges || 'Principais desafios do público'}
+6. **audience_aspirations:** ${strategicVars?.audience_aspirations || 'Aspirações e objetivos do público'}
 
-## CONTEÚDO DAS SEÇÕES
-### Home
-${contentBySection.home || 'Conteúdo da página inicial'}
+### BRAND IDENTITY (Variáveis 7-12)
+7. **brand_voice:** ${strategicVars?.brand_voice || 'Tom de voz da marca'}
+8. **strategic_objective:** ${strategicVars?.strategic_objective || 'Objetivo estratégico principal'}
+9. **core_philosophy:** ${strategicVars?.core_philosophy || 'Filosofia e valores centrais'}
+10. **delivery_model:** ${strategicVars?.delivery_model || 'Modelo de entrega/atendimento'}
+11. **social_proof:** ${strategicVars?.social_proof || 'Provas sociais e credibilidade'}
+12. **non_negotiable_values:** ${strategicVars?.non_negotiable_values || 'Valores inegociáveis'}
 
-### Sobre
-${contentBySection.sobre || 'Conteúdo da seção sobre'}
+### MARKET POSITIONING (Variáveis 13-18)
+13. **market_context:** ${strategicVars?.market_context || 'Contexto e situação do mercado'}
+14. **final_promise:** ${strategicVars?.final_promise || 'Promessa final ao cliente'}
+15. **common_objections:** ${strategicVars?.common_objections || 'Objeções mais comuns dos clientes'}
+16. **desired_emotion:** ${strategicVars?.desired_emotion || 'Emoção que queremos despertar'}
+17. **third_service:** ${strategicVars?.third_service || 'Terceiro serviço/diferencial'}
+18. **average_ticket:** ${strategicVars?.average_ticket || 'Ticket médio/faixa de preços'}
 
-### Diferenciais
-${contentBySection.diferenciais || 'Conteúdo dos diferenciais'}
+## 🎨 IDENTIDADE VISUAL
+- **Cor Primária:** ${(briefing as any)?.primaryColor || '#2563EB'} (Para CTAs e elementos principais)
+- **Cor Secundária:** ${(briefing as any)?.secondaryColor || '#10B981'} (Para apoio e destaques)
+- **Cor de Destaque:** ${strategicVars?.accent_color || '#F59E0B'} (Para urgência e ação)
+- **Estilo Visual:** ${generateVisualStyle(strategicVars, project, briefing)}
 
-### Serviços
-${contentBySection.servicos || 'Conteúdo dos serviços'}
+## 💬 ESTRATÉGIA DE CONVERSÃO
 
-### Depoimentos
-${contentBySection.depoimentos || 'Conteúdo dos depoimentos'}
+### FÓRMULA DA PROPOSTA DE VALOR:
+"Eu ajudo **${strategicVars?.target_audience || 'público-alvo'}** que sofrem com **${strategicVars?.audience_challenges || 'principais desafios'}** a **${strategicVars?.what_i_offer || 'solução oferecida'}**, para que possam **${strategicVars?.audience_aspirations || 'alcançar objetivos'}**, sem que **${strategicVars?.common_objections || 'enfrentem objeções comuns'}**."
 
-### Contato
-${contentBySection.contato || 'Conteúdo da seção contato'}
+### DIFERENCIAL PRINCIPAL:
+${strategicVars?.competitive_differential || 'Diferencial competitivo que nos destaca no mercado'}
+
+### PROMESSA FINAL:
+${strategicVars?.final_promise || 'Transformação ou resultado final entregue'}
+
+## 📝 CONTEÚDO DAS SEÇÕES
+
+### 🏠 HOME/HERO
+${contentBySection.home || 'Conteúdo impactante da página inicial com proposta de valor clara'}
+
+### 👥 SOBRE NÓS
+${contentBySection.sobre || 'História, credibilidade e valores da empresa'}
+
+### ⭐ DIFERENCIAIS
+${contentBySection.diferenciais || 'Principais diferenciais competitivos únicos'}
+
+### 🛠️ SERVIÇOS
+${contentBySection.servicos || 'Descrição dos serviços com benefícios específicos'}
+
+### 💬 DEPOIMENTOS
+${contentBySection.depoimentos || 'Prova social e cases de sucesso'}
+
+### 📞 CONTATO
+${contentBySection.contato || 'Convite persuasivo para contato com remoção de barreiras'}
+
+## 🚨 INSTRUÇÕES CRÍTICAS DE USO
+
+### APLICAÇÃO DAS VARIÁVEIS:
+- **TODAS as 18 variáveis** devem ser aplicadas estrategicamente no site
+- Use **${strategicVars?.brand_voice || 'tom profissional'}** consistentemente em todo conteúdo
+- Destaque **${strategicVars?.competitive_differential || 'diferencial principal'}** em múltiplas seções
+- Neutralize **${strategicVars?.common_objections || 'objeções comuns'}** proativamente
+
+### CONVERSÃO PRIORITÁRIA:
+- CTAs principais devem gerar **${strategicVars?.desired_emotion || 'emoção desejada'}**
+- Ticket médio **${strategicVars?.average_ticket || 'faixa de preços'}** deve influenciar posicionamento
+- **${strategicVars?.social_proof || 'Provas sociais'}** devem aparecer estrategicamente
+
+### CONTATO PREFERENCIAL:
+- **WhatsApp:** ${project?.whatsapp || 'Configurar número'}
+- **Mensagem pré-definida:** "Olá! Vi o site de vocês e gostaria de saber mais sobre [inserir serviço específico]."
 
 ---
-*Este contexto deve ser usado como base de conhecimento junto com o Prompt Leve para criação do site.*`;
+**IMPORTANTE:** Este contexto contém todas as informações necessárias para criar um site de alta conversão. Use cada variável estrategicamente para maximizar resultados.`;
   };
 
   // Function to generate light prompt that references the context
   const generateLightPrompt = (templateType: string) => {
+    // V3.1 Pro specific light prompt with enhanced conversion focus
+    if (templateType === 'v31-conversion') {
+      return `# 🚀 MetaPrompt Universal V3.1 Pro - Prompt Leve + Contexto
+
+Você é um **desenvolvedor web especialista** que **DOMINA completamente** a criação de sites de alta conversão.
+
+## 📋 SISTEMA DUAL - COMO USAR
+
+### MÉTODO DE TRABALHO:
+1. **LEIA PRIMEIRO** o arquivo "contexto-negocio.md" fornecido
+2. **APLIQUE** todas as 18 variáveis estratégicas do contexto
+3. **CRIE** um site focado em conversão máxima
+4. **TESTE** mentalmente cada elemento de conversão
+
+## 🎯 ESTRUTURA V3.1 PRO
+
+### SEÇÕES OBRIGATÓRIAS:
+- **Hero/Home:** Proposta de valor + CTA principal
+- **Sobre:** Credibilidade + Prova social
+- **Diferenciais:** 3-4 únicos e mensuráveis
+- **Serviços:** Benefícios específicos + Preços/Valores
+- **Depoimentos:** Social proof autêntica
+- **Contato:** Remoção de barreiras + Urgência
+
+### CONVERSÃO - ELEMENTOS CRÍTICOS:
+- **CTAs Primários:** Baseados no contexto (WhatsApp/Formulário)
+- **Objeções:** Antecipe e neutralize conforme contexto
+- **Urgência:** Crie escassez ou limitação temporal
+- **Prova Social:** Números, cases, depoimentos
+- **Benefícios:** Focados em resultados, não características
+
+## 🎨 DESIGN DE CONVERSÃO
+
+### CORES ESTRATÉGICAS:
+- **Primária:** Para CTAs e elementos de conversão
+- **Secundária:** Para apoio e hierarquia visual
+- **Accent:** Conforme contexto da marca
+
+### PSICOLOGIA APLICADA:
+- **Hierarquia Visual:** Guie o olhar para conversão
+- **Contraste:** CTAs devem "saltar" da página
+- **Espaçamento:** Respiro visual que facilita leitura
+- **Tipografia:** Legibilidade máxima em mobile
+
+## 📱 TÉCNICO ESSENCIAL
+
+### RESPONSIVIDADE:
+- Mobile-first (80% dos acessos)
+- Breakpoints: 320px, 768px, 1024px, 1440px
+- Touch targets mínimos: 44px
+
+### PERFORMANCE:
+- Loading < 3 segundos
+- Core Web Vitals otimizados
+- Lazy loading para imagens
+
+### FUNCIONAL:
+- WhatsApp com mensagem pré-definida
+- Formulários com validação
+- Analytics/tracking configurados
+
+## 🔥 FÓRMULAS DE CONVERSÃO
+
+### HEADLINES:
+- **Problema + Solução + Benefício**
+- **Resultado + Tempo + Garantia**
+- **Antes vs Depois + Prova**
+
+### CTAs:
+- **Ação + Benefício + Urgência**
+- "Solicite Orçamento Gratuito Agora"
+- "Agende Consulta e Transforme Resultados"
+
+### FLUXO DE CONVERSÃO:
+1. **Atenção:** Headline impactante
+2. **Interesse:** Problema + Solução
+3. **Desejo:** Benefícios + Prova
+4. **Ação:** CTA irresistível
+
+## ✅ CHECKLIST V3.1 PRO
+
+**CONVERSÃO:**
+- [ ] CTA principal visível sem scroll
+- [ ] Objeções principais neutralizadas
+- [ ] Prova social estrategicamente posicionada
+- [ ] Benefícios focados em resultados
+- [ ] Urgência ou escassez aplicada
+
+**TÉCNICO:**
+- [ ] Mobile perfeito (teste real)
+- [ ] Loading otimizado
+- [ ] WhatsApp funcionando
+- [ ] Formulários validados
+- [ ] Analytics configurados
+
+**CONTEXTO:**
+- [ ] Todas 18 variáveis aplicadas
+- [ ] Tom de voz consistente
+- [ ] Público-alvo específico
+- [ ] Diferencial competitivo destacado
+- [ ] Promessa final clara
+
+## 🚨 CRÍTICO - LEMBRE-SE:
+
+1. **CONTEXTO É TUDO:** Cada palavra deve refletir o arquivo de contexto
+2. **CONVERSÃO FIRST:** Cada elemento deve contribuir para conversão
+3. **MOBILE PRIORITY:** 80% dos usuários estão no mobile
+4. **TESTE MENTAL:** "Eu compraria/contrataria baseado neste site?"
+
+**OBJETIVO FINAL:** Site que converte visitantes em clientes reais usando as informações precisas do contexto fornecido.`;
+    }
+
+    // Default light prompt for other templates
     return `# 🚀 Prompt Leve - Criação de Site com Base de Conhecimento
 
 Você é um especialista em desenvolvimento web, UI Design, UX Design, e copywriting persuasivo.
@@ -724,7 +884,7 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
 
 1. **Base de Conhecimento:** Use o arquivo "contexto-negocio.md" como referência para todos os dados da empresa
 2. **Substituição de Variáveis:** Substitua as informações do contexto nos locais apropriados
-3. **Template:** Siga a estrutura do MetaPrompt Universal V2.0 - Brand Focus
+3. **Template:** Siga a estrutura do template ${templateType.toUpperCase()}
 4. **Personalização:** Adapte o conteúdo baseado no contexto específico do negócio
 
 ## 🎯 ESPECIFICAÇÕES TÉCNICAS
