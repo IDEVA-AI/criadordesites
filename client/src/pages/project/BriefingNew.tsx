@@ -65,9 +65,9 @@ export default function BriefingNewPage() {
   useEffect(() => {
     if (briefing) {
       setBriefingData(briefing);
-      if (briefing.primaryColor) setPrimaryColor(briefing.primaryColor);
-      if (briefing.secondaryColor) setSecondaryColor(briefing.secondaryColor);
-      if (briefing.accentColor) setAccentColor(briefing.accentColor);
+      if ((briefing as any).primaryColor) setPrimaryColor((briefing as any).primaryColor);
+      if ((briefing as any).secondaryColor) setSecondaryColor((briefing as any).secondaryColor);
+      if ((briefing as any).accentColor) setAccentColor((briefing as any).accentColor);
     }
   }, [briefing]);
 
@@ -78,7 +78,7 @@ export default function BriefingNewPage() {
         method: "POST",
       });
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setBriefingData(prev => ({
         ...prev,
         strategicVariables: data.strategicVariables
@@ -151,7 +151,7 @@ export default function BriefingNewPage() {
       
       // Company info
       pdf.setFontSize(16);
-      pdf.text(project?.companyName || "Empresa", 20, 50);
+      pdf.text((project as any)?.companyName || "Empresa", 20, 50);
       
       let yPosition = 70;
       
@@ -191,7 +191,7 @@ export default function BriefingNewPage() {
       pdf.text(`Cor Secundária: ${secondaryColor}`, 20, yPosition + 10);
       pdf.text(`Cor Accent: ${accentColor}`, 20, yPosition + 20);
 
-      const fileName = `briefing-estrategico-${project?.companyName?.toLowerCase().replace(/\s+/g, '-') || 'projeto'}.pdf`;
+      const fileName = `briefing-estrategico-${(project as any)?.companyName?.toLowerCase().replace(/\s+/g, '-') || 'projeto'}.pdf`;
       pdf.save(fileName);
 
       toast({
