@@ -324,7 +324,7 @@ export default function BriefingNewPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(0, 6).map((variableKey) => {
                     const variable = ALL_STRATEGIC_VARIABLES[variableKey];
-                    const isTextarea = ['what_i_offer', 'competitive_differential', 'audience_challenges', 'audience_aspirations'].includes(variableKey);
+                    const isTextarea = ['what_i_offer', 'competitive_differential', 'target_audience', 'audience_challenges', 'audience_aspirations'].includes(variableKey);
                     
                     return (
                       <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
@@ -382,7 +382,7 @@ export default function BriefingNewPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(6, 12).map((variableKey) => {
                     const variable = ALL_STRATEGIC_VARIABLES[variableKey];
-                    const isTextarea = ['core_philosophy', 'delivery_model', 'social_proof', 'non_negotiable_values'].includes(variableKey);
+                    const isTextarea = ['brand_voice', 'strategic_objective', 'core_philosophy', 'delivery_model', 'social_proof', 'non_negotiable_values'].includes(variableKey);
                     
                     return (
                       <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
@@ -440,7 +440,7 @@ export default function BriefingNewPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(12, 18).map((variableKey) => {
                     const variable = ALL_STRATEGIC_VARIABLES[variableKey];
-                    const isTextarea = ['market_context', 'final_promise', 'common_objections'].includes(variableKey);
+                    const isTextarea = ['market_context', 'final_promise', 'common_objections', 'desired_emotion'].includes(variableKey);
                     
                     return (
                       <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
