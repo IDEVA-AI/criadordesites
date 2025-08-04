@@ -766,51 +766,249 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const contextInfo = businessDescription ? `\nInformações da empresa: ${businessDescription}` : '';
           const variablesInfo = strategicVariables ? `\nVariáveis estratégicas: ${JSON.stringify(strategicVariables, null, 2)}` : '';
           
+          // Get strategic variables for better content generation
+          const {
+            what_i_offer = '',
+            target_audience = '',
+            competitive_differential = '',
+            brand_voice = '',
+            strategic_objective = '',
+            core_philosophy = '',
+            delivery_model = '',
+            final_promise = '',
+            common_objections = '',
+            desired_emotion = ''
+          } = strategicVariables || {};
+
           const sectionPrompts = {
-            home: `Crie um texto de boas-vindas impactante para a seção Home de um site ${siteType} da empresa ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. 
+            home: `Crie um texto de boas-vindas impactante para a seção Home da ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. 
+
+CONTEXTO ESTRATÉGICO:
+- O que oferecemos: ${what_i_offer}
+- Público-alvo: ${target_audience}
+- Diferencial competitivo: ${competitive_differential}
+- Tom de voz da marca: ${brand_voice}
+- Promessa final: ${final_promise}
+- Emoção desejada: ${desired_emotion}
 
 INSTRUÇÕES:
-- Texto deve ser envolvente e transmitir confiança
-- Inclua uma proposta de valor clara
+- Use o tom de voz definido: ${brand_voice}
+- Dirija-se especificamente ao público: ${target_audience}
+- Destaque nosso diferencial: ${competitive_differential}
+- Inclua nossa promessa principal: ${final_promise}
+- Evoque a emoção: ${desired_emotion}
 - Termine com call-to-action forte para WhatsApp
-- Use linguagem persuasiva mas natural
-- Máximo 120 palavras${contextInfo}${variablesInfo}`,
+- Máximo 120 palavras${contextInfo}`,
 
             sobre: `Crie um texto "Sobre nós" convincente para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
 
+CONTEXTO ESTRATÉGICO:
+- Filosofia central: ${core_philosophy}
+- Objetivo estratégico: ${strategic_objective}
+- Modelo de entrega: ${delivery_model}
+- Diferencial competitivo: ${competitive_differential}
+- Tom de voz: ${brand_voice}
+
 INSTRUÇÕES:
-- Conte a história da empresa de forma envolvente
-- Destaque valores e missão
-- Inclua principais diferenciais
+- Conte nossa história baseada na filosofia: ${core_philosophy}
+- Mostre como alcançamos nosso objetivo: ${strategic_objective}
+- Explique nosso modelo único: ${delivery_model}
+- Use o tom de voz: ${brand_voice}
+- Destaque nosso diferencial: ${competitive_differential}
 - Transmita credibilidade e expertise
-- Máximo 180 palavras${contextInfo}${variablesInfo}`,
+- Máximo 180 palavras${contextInfo}`,
 
             servicos: `Descreva os principais serviços de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
 
+CONTEXTO ESTRATÉGICO:
+- O que oferecemos: ${what_i_offer}
+- Público-alvo: ${target_audience}
+- Modelo de entrega: ${delivery_model}
+- Tom de voz: ${brand_voice}
+
 INSTRUÇÕES:
-- Liste os serviços principais em formato organizado
+- Base-se no que oferecemos: ${what_i_offer}
+- Direcione para nosso público: ${target_audience}
+- Explique nosso modelo de entrega: ${delivery_model}
+- Use o tom de voz: ${brand_voice}
+- Liste serviços em formato organizado
 - Para cada serviço, inclua benefício específico
-- Use linguagem clara e orientada ao cliente
-- Foque no valor entregue
-- Máximo 150 palavras${contextInfo}${variablesInfo}`,
+- Máximo 150 palavras${contextInfo}`,
 
-            contato: `Crie um texto convidativo e persuasivo para a seção de contato de ${companyName || 'empresa'}.
+            contato: `Crie um texto convidativo para a seção de contato de ${companyName || 'empresa'}.
+
+CONTEXTO ESTRATÉGICO:
+- Objeções comuns: ${common_objections}
+- Promessa final: ${final_promise}
+- Emoção desejada: ${desired_emotion}
+- Tom de voz: ${brand_voice}
 
 INSTRUÇÕES:
-- Remova barreiras para o contato
-- Crie urgência positiva
+- Remova estas objeções: ${common_objections}
+- Reforce nossa promessa: ${final_promise}
+- Evoque a emoção: ${desired_emotion}
+- Use o tom de voz: ${brand_voice}
 - Enfatize facilidade e rapidez via WhatsApp
 - Inclua promessa de resposta rápida
-- Máximo 100 palavras${contextInfo}${variablesInfo}`,
+- Máximo 100 palavras${contextInfo}`,
 
             diferenciais: `Liste os principais diferenciais competitivos de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
 
+CONTEXTO ESTRATÉGICO:
+- Diferencial principal: ${competitive_differential}
+- Filosofia central: ${core_philosophy}
+- Modelo de entrega: ${delivery_model}
+- Tom de voz: ${brand_voice}
+
 INSTRUÇÕES:
-- 3-4 diferenciais únicos e relevantes
-- Cada diferencial deve ser específico e mensurável
+- Inicie com o diferencial principal: ${competitive_differential}
+- Base outros diferenciais na filosofia: ${core_philosophy}
+- Inclua aspectos do modelo de entrega: ${delivery_model}
+- Use o tom de voz: ${brand_voice}
+- 3-4 diferenciais únicos e específicos
 - Explique o benefício para o cliente
 - Use formato de lista organizada
-- Máximo 140 palavras${contextInfo}${variablesInfo}`
+- Máximo 140 palavras${contextInfo}`,
+
+            // Seções específicas para diferentes tipos de site
+            'sobre-mim': `Crie um texto "Sobre mim" pessoal e convincente para o profissional ${companyName || 'nome'} do segmento ${segment || 'diversos'}.
+
+CONTEXTO ESTRATÉGICO:
+- Filosofia pessoal: ${core_philosophy}
+- Objetivo estratégico: ${strategic_objective}
+- Diferencial competitivo: ${competitive_differential}
+- Tom de voz: ${brand_voice}
+
+INSTRUÇÕES:
+- Use primeira pessoa (eu/minha)
+- Conte história pessoal baseada na filosofia: ${core_philosophy}
+- Mostre como o profissional alcança: ${strategic_objective}
+- Destaque diferencial pessoal: ${competitive_differential}
+- Use tom pessoal mas profissional: ${brand_voice}
+- Máximo 160 palavras${contextInfo}`,
+
+            portfolio: `Descreva trabalhos e projetos realizados por ${companyName || 'profissional'} do segmento ${segment || 'diversos'}.
+
+CONTEXTO ESTRATÉGICO:
+- O que oferecemos: ${what_i_offer}
+- Diferencial competitivo: ${competitive_differential}
+- Modelo de entrega: ${delivery_model}
+
+INSTRUÇÕES:
+- Mostre exemplos do que oferecemos: ${what_i_offer}
+- Destaque nosso diferencial: ${competitive_differential}
+- Explique nosso processo: ${delivery_model}
+- Use casos de sucesso genéricos mas específicos do segmento
+- Inclua resultados mensuráveis
+- Máximo 130 palavras${contextInfo}`,
+
+            depoimentos: `Crie depoimentos realistas para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+
+CONTEXTO ESTRATÉGICO:
+- Público-alvo: ${target_audience}
+- Promessa final: ${final_promise}
+- Emoção desejada: ${desired_emotion}
+- Objeções comuns: ${common_objections}
+
+INSTRUÇÕES:
+- Crie 2-3 depoimentos do público-alvo: ${target_audience}
+- Mostrar como cumprimos a promessa: ${final_promise}
+- Evidenciar a emoção alcançada: ${desired_emotion}
+- Respondam às objeções: ${common_objections}
+- Incluir nomes realistas e resultados específicos
+- Máximo 120 palavras${contextInfo}`,
+
+            // Seções específicas para cursos online
+            problema: `Identifique o problema central que ${companyName || 'o curso'} resolve para ${target_audience}.
+
+CONTEXTO ESTRATÉGICO:
+- Público-alvo: ${target_audience}
+- Objeções comuns: ${common_objections}
+- Emoção desejada: ${desired_emotion}
+
+INSTRUÇÕES:
+- Descreva claramente o problema do público: ${target_audience}
+- Conecte com as objeções comuns: ${common_objections}
+- Evoque a necessidade de mudança: ${desired_emotion}
+- Use storytelling para conectar emocionalmente
+- Máximo 100 palavras${contextInfo}`,
+
+            solucao: `Apresente ${companyName || 'o curso'} como a solução ideal para o problema identificado.
+
+CONTEXTO ESTRATÉGICO:
+- O que oferecemos: ${what_i_offer}
+- Diferencial competitivo: ${competitive_differential}
+- Promessa final: ${final_promise}
+
+INSTRUÇÕES:
+- Base-se no que oferecemos: ${what_i_offer}
+- Destaque nosso diferencial: ${competitive_differential}
+- Reforce nossa promessa principal: ${final_promise}
+- Conecte diretamente com o problema apresentado
+- Máximo 120 palavras${contextInfo}`,
+
+            beneficios: `Liste os principais benefícios de ${companyName || 'o curso'} para ${target_audience}.
+
+CONTEXTO ESTRATÉGICO:
+- Público-alvo: ${target_audience}
+- Promessa final: ${final_promise}
+- Objetivo estratégico: ${strategic_objective}
+
+INSTRUÇÕES:
+- Foque no público específico: ${target_audience}
+- Baseie-se na promessa: ${final_promise}
+- Conecte com o objetivo: ${strategic_objective}
+- Liste 4-5 benefícios específicos e mensuráveis
+- Use formato de lista organizada
+- Máximo 130 palavras${contextInfo}`,
+
+            conteudo: `Descreva o conteúdo programático de ${companyName || 'o curso'} do segmento ${segment || 'diversos'}.
+
+CONTEXTO ESTRATÉGICO:
+- O que oferecemos: ${what_i_offer}
+- Modelo de entrega: ${delivery_model}
+- Objetivo estratégico: ${strategic_objective}
+
+INSTRUÇÕES:
+- Base-se no que oferecemos: ${what_i_offer}
+- Explique o modelo de entrega: ${delivery_model}
+- Mostre como alcança o objetivo: ${strategic_objective}
+- Organize em módulos ou etapas claras
+- Inclua duração e formato das aulas
+- Máximo 140 palavras${contextInfo}`,
+
+            instrutor: `Apresente o instrutor/criador de ${companyName || 'o curso'} do segmento ${segment || 'diversos'}.
+
+CONTEXTO ESTRATÉGICO:
+- Filosofia central: ${core_philosophy}
+- Diferencial competitivo: ${competitive_differential}
+- Tom de voz: ${brand_voice}
+
+INSTRUÇÕES:
+- Use primeira pessoa (eu/minha experiência)
+- Base-se na filosofia: ${core_philosophy}
+- Destaque o diferencial pessoal: ${competitive_differential}
+- Use o tom de voz: ${brand_voice}
+- Inclua credenciais e experiência relevante
+- Transmita autoridade e proximidade
+- Máximo 150 palavras${contextInfo}`,
+
+            oferta: `Crie uma oferta irresistível para ${companyName || 'o curso'} direcionada a ${target_audience}.
+
+CONTEXTO ESTRATÉGICO:
+- Público-alvo: ${target_audience}
+- Objeções comuns: ${common_objections}
+- Promessa final: ${final_promise}
+- Emoção desejada: ${desired_emotion}
+
+INSTRUÇÕES:
+- Direcione especificamente para: ${target_audience}
+- Remova estas objeções: ${common_objections}
+- Reforce a promessa: ${final_promise}
+- Evoque urgência e a emoção: ${desired_emotion}
+- Inclua garantia e bônus específicos do segmento
+- Termine com call-to-action forte
+- Máximo 140 palavras${contextInfo}`
           };
           
           const prompt = sectionPrompts[sectionKey as keyof typeof sectionPrompts] || sectionPrompts.home;
