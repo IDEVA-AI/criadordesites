@@ -57,10 +57,13 @@ export const briefings = pgTable("briefings", {
   visualStyle: varchar("visual_style"),
   features: text("features"),
   references: text("references"),
-  strategicVariables: jsonb("strategic_variables"), // 13 variáveis estratégicas preenchidas pela IA
+  strategicVariables: jsonb("strategic_variables"), // 18 variáveis estratégicas preenchidas pela IA
   primaryColor: varchar("primary_color").default("#3B82F6"), // Cor primária do site  
   secondaryColor: varchar("secondary_color").default("#10B981"), // Cor secundária do site
   accentColor: varchar("accent_color").default("#F59E0B"), // Cor de destaque/ação
+  whatsappNumber: varchar("whatsapp_number"), // Número do WhatsApp
+  emailAddress: varchar("email_address"), // Email de contato
+  companyLocation: varchar("company_location"), // Localização da empresa
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -177,22 +180,31 @@ export type Prompt = typeof prompts.$inferSelect;
 export type InsertTemplateStructure = z.infer<typeof insertTemplateStructureSchema>;
 export type TemplateStructure = typeof templateStructures.$inferSelect;
 
-// Strategic Variables Schema (13 variáveis estratégicas)
+// Strategic Variables Schema (18 variáveis estratégicas universais)
 export const strategicVariablesSchema = z.object({
+  // CORE BUSINESS (1-6)
   what_i_offer: z.string().describe("O que eu ofereço - Descrição clara dos serviços/produtos"),
   business_sector: z.string().describe("Setor de atuação - Área específica de mercado"),
   competitive_differential: z.string().describe("Diferencial competitivo principal"),
   target_audience: z.string().describe("Público-alvo (perfis, segmentos)"),
   audience_challenges: z.string().describe("Desafios/dores do público"),
   audience_aspirations: z.string().describe("Desejos/aspirações do público"),
+  
+  // BRAND IDENTITY (7-12)
   brand_voice: z.string().describe("Tom de voz/personalidade de marca"),
   strategic_objective: z.string().describe("Objetivo estratégico da marca (posicionamento)"),
   core_philosophy: z.string().describe("Filosofia ou crença central da marca"),
   delivery_model: z.string().describe("Modelo de entrega/abordagem metodológica"),
   social_proof: z.string().describe("Prova social/validação"),
   non_negotiable_values: z.string().describe("Valores inegociáveis/o que não fazemos"),
+  
+  // MARKET POSITIONING (13-18)
   market_context: z.string().describe("Contexto de mercado"),
-  final_promise: z.string().describe("Promessa final/transformação entregue")
+  final_promise: z.string().describe("Promessa final/transformação entregue"),
+  common_objections: z.string().describe("Objeções mais comuns dos clientes"),
+  desired_emotion: z.string().describe("Emoção que queremos despertar"),
+  third_service: z.string().optional().describe("Terceiro serviço/diferencial adicional"),
+  average_ticket: z.string().describe("Ticket médio/faixa de preços")
 });
 
 export type StrategicVariables = z.infer<typeof strategicVariablesSchema>;

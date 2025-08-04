@@ -19,20 +19,29 @@ export interface Project {
 }
 
 export interface StrategicVariables {
+  // CORE BUSINESS (1-6)
   what_i_offer?: string;
   business_sector?: string;
   competitive_differential?: string;
   target_audience?: string;
   audience_challenges?: string;
   audience_aspirations?: string;
+  
+  // BRAND IDENTITY (7-12)
   brand_voice?: string;
   strategic_objective?: string;
   core_philosophy?: string;
   delivery_model?: string;
   social_proof?: string;
   non_negotiable_values?: string;
+  
+  // MARKET POSITIONING (13-18)
   market_context?: string;
   final_promise?: string;
+  common_objections?: string;
+  desired_emotion?: string;
+  third_service?: string;
+  average_ticket?: string;
 }
 
 export interface Briefing {
@@ -46,6 +55,12 @@ export interface Briefing {
   features?: string;
   references?: string;
   strategicVariables?: StrategicVariables;
+  primaryColor?: string;
+  secondaryColor?: string;
+  accentColor?: string;
+  whatsappNumber?: string;
+  emailAddress?: string;
+  companyLocation?: string;
   createdAt: string;
   updatedAt: string;
 }

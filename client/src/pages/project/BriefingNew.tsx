@@ -1,0 +1,642 @@
+import { useState, useEffect, useRef } from "react";
+import { useParams, useLocation } from "wouter";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import ProjectHeader from "@/components/layout/ProjectHeader";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { FileText, Zap, ArrowRight, Save, Download } from "lucide-react";
+import jsPDF from 'jspdf';
+import type { Project, Briefing } from "@/types/project";
+import { ALL_STRATEGIC_VARIABLES, STRATEGIC_VARIABLES_ORDER } from "@shared/strategic-variables";
+
+export default function BriefingNewPage() {
+  const params = useParams();
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const projectId = parseInt(params.id as string);
+
+  const [briefingData, setBriefingData] = useState<Partial<Briefing>>({});
+  const [hasChanges, setHasChanges] = useState(false);
+  const [primaryColor, setPrimaryColor] = useState("#3B82F6");
+  const [secondaryColor, setSecondaryColor] = useState("#10B981");
+  const [accentColor, setAccentColor] = useState("#F59E0B");
+
+  // Fetch project data
+  const { data: project, isLoading: projectLoading, error: projectError } = useQuery({
+    queryKey: ["/api/projects", projectId],
+  });
+
+  // Fetch briefing data
+  const { data: briefing, isLoading: briefingLoading, error: briefingError } = useQuery({
+    queryKey: ["/api/projects", projectId, "briefing"],
+  });
+
+  // Handle errors
+  useEffect(() => {
+    if (projectError && isUnauthorizedError(projectError)) {
+      toast({
+        title: "Unauthorized",
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => window.location.href = "/api/login", 500);
+    }
+    if (briefingError && isUnauthorizedError(briefingError)) {
+      toast({
+        title: "Unauthorized", 
+        description: "You are logged out. Logging in again...",
+        variant: "destructive",
+      });
+      setTimeout(() => window.location.href = "/api/login", 500);
+    }
+  }, [projectError, briefingError, toast]);
+
+  // Initialize briefing data when loaded
+  useEffect(() => {
+    if (briefing) {
+      setBriefingData(briefing);
+      if (briefing.primaryColor) setPrimaryColor(briefing.primaryColor);
+      if (briefing.secondaryColor) setSecondaryColor(briefing.secondaryColor);
+      if (briefing.accentColor) setAccentColor(briefing.accentColor);
+    }
+  }, [briefing]);
+
+  // Generate strategic variables with AI
+  const generateStrategicVariables = useMutation({
+    mutationFn: async () => {
+      return apiRequest(`/api/projects/${projectId}/generate-strategic-variables`, {
+        method: "POST",
+      });
+    },
+    onSuccess: (data) => {
+      setBriefingData(prev => ({
+        ...prev,
+        strategicVariables: data.strategicVariables
+      }));
+      setHasChanges(true);
+      toast({
+        title: "Variáveis estratégicas geradas!",
+        description: "As 18 variáveis foram criadas com base no perfil da empresa.",
+      });
+    },
+    onError: (error) => {
+      console.error("Error generating strategic variables:", error);
+      toast({
+        title: "Erro na geração",
+        description: "Não foi possível gerar as variáveis estratégicas.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Save briefing
+  const saveBriefing = useMutation({
+    mutationFn: async (data: Partial<Briefing>) => {
+      return apiRequest(`/api/projects/${projectId}/briefing`, {
+        method: "POST",
+        body: JSON.stringify({
+          ...data,
+          primaryColor,
+          secondaryColor,
+          accentColor,
+        }),
+      });
+    },
+    onSuccess: () => {
+      setHasChanges(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "briefing"] });
+      toast({
+        title: "Briefing salvo!",
+        description: "As informações foram salvas com sucesso.",
+      });
+    },
+    onError: (error) => {
+      console.error("Error saving briefing:", error);
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar o briefing.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSave = () => {
+    saveBriefing.mutate(briefingData);
+  };
+
+  const handleColorChange = (type: 'primary' | 'secondary' | 'accent', color: string) => {
+    if (type === 'primary') setPrimaryColor(color);
+    else if (type === 'secondary') setSecondaryColor(color);
+    else setAccentColor(color);
+    setHasChanges(true);
+  };
+
+  const downloadPDF = async () => {
+    try {
+      const pdf = new jsPDF();
+      
+      // Title
+      pdf.setFontSize(20);
+      pdf.text("BRIEFING ESTRATÉGICO", 20, 30);
+      
+      // Company info
+      pdf.setFontSize(16);
+      pdf.text(project?.companyName || "Empresa", 20, 50);
+      
+      let yPosition = 70;
+      
+      // Strategic variables
+      pdf.setFontSize(14);
+      pdf.text("VARIÁVEIS ESTRATÉGICAS (18 UNIVERSAIS)", 20, yPosition);
+      yPosition += 20;
+
+      STRATEGIC_VARIABLES_ORDER.forEach((variableKey) => {
+        const variable = ALL_STRATEGIC_VARIABLES[variableKey];
+        const value = briefingData.strategicVariables?.[variableKey];
+        
+        if (value) {
+          pdf.setFontSize(12);
+          pdf.text(variable.name.toUpperCase(), 20, yPosition);
+          yPosition += 10;
+          
+          pdf.setFontSize(10);
+          const lines = pdf.splitTextToSize(value, 170);
+          pdf.text(lines, 20, yPosition);
+          yPosition += lines.length * 5 + 10;
+          
+          if (yPosition > 270) {
+            pdf.addPage();
+            yPosition = 20;
+          }
+        }
+      });
+
+      // Colors
+      yPosition += 10;
+      pdf.setFontSize(14);
+      pdf.text("PALETA DE CORES", 20, yPosition);
+      yPosition += 10;
+      pdf.setFontSize(10);
+      pdf.text(`Cor Primária: ${primaryColor}`, 20, yPosition);
+      pdf.text(`Cor Secundária: ${secondaryColor}`, 20, yPosition + 10);
+      pdf.text(`Cor Accent: ${accentColor}`, 20, yPosition + 20);
+
+      const fileName = `briefing-estrategico-${project?.companyName?.toLowerCase().replace(/\s+/g, '-') || 'projeto'}.pdf`;
+      pdf.save(fileName);
+
+      toast({
+        title: "PDF baixado!",
+        description: "O briefing estratégico foi baixado com sucesso.",
+      });
+
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Erro ao gerar PDF",
+        description: "Não foi possível gerar o arquivo PDF.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Validation for required fields
+  const requiredVariables = STRATEGIC_VARIABLES_ORDER.filter(key => 
+    ALL_STRATEGIC_VARIABLES[key].required
+  );
+  
+  const isValid = requiredVariables.every(key => 
+    briefingData.strategicVariables?.[key]?.trim()
+  );
+
+  if (projectLoading || briefingLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <Spinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-600">Carregando projeto...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600">Projeto não encontrado</p>
+          <Button onClick={() => setLocation('/')} className="mt-4">
+            Voltar ao Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <ProjectHeader project={project as Project} currentStep={1} />
+
+      {/* Loading overlay for strategic variables generation */}
+      {generateStrategicVariables.isPending && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl">
+            <div className="mb-6">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Zap className="w-8 h-8 text-blue-600 animate-pulse" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">IA Trabalhando</h3>
+              <p className="text-gray-600">
+                Nossa inteligência artificial está analisando seu negócio e gerando as 18 variáveis estratégicas personalizadas...
+              </p>
+            </div>
+            <div className="flex items-center justify-center space-x-1">
+              <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+              <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+              <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+            </div>
+            <p className="text-sm text-gray-500 mt-4">Isso pode levar alguns segundos...</p>
+          </div>
+        </div>
+      )}
+
+      <main className="max-w-4xl mx-auto p-6">
+        <Card className="shadow-sm border border-gray-200">
+          <CardContent className="p-8">
+            <div className="mb-8">
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                  <FileText className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Briefing Estratégico</h2>
+                  <p className="text-gray-600">Sistema Universal de 18 Variáveis Estratégicas</p>
+                </div>
+              </div>
+              
+              <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
+                <div className="flex justify-between items-center">
+                  <p className="text-blue-800 text-sm">
+                    <strong>Sistema Padronizado:</strong> As 18 variáveis estratégicas são universais e funcionam com todos os templates MetaPrompt.
+                  </p>
+                  <Button
+                    onClick={() => generateStrategicVariables.mutate()}
+                    disabled={generateStrategicVariables.isPending}
+                    className="ml-4 bg-blue-600 hover:bg-blue-700"
+                    size="sm"
+                  >
+                    <Zap className="w-4 h-4 mr-2" />
+                    Gerar com IA
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-8">
+              {/* CORE BUSINESS (1-6) */}
+              <div className="bg-blue-50 rounded-lg p-6">
+                <h4 className="font-semibold text-blue-900 mb-4 flex items-center">
+                  🎯 CORE BUSINESS (Variáveis 1-6)
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {STRATEGIC_VARIABLES_ORDER.slice(0, 6).map((variableKey) => {
+                    const variable = ALL_STRATEGIC_VARIABLES[variableKey];
+                    const isTextarea = ['what_i_offer', 'competitive_differential', 'audience_challenges', 'audience_aspirations'].includes(variableKey);
+                    
+                    return (
+                      <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
+                        <Label htmlFor={variableKey} className="text-sm font-semibold text-gray-900 mb-3 block">
+                          {variable.name} {variable.required ? '*' : ''}
+                          <span className="text-gray-500 font-normal ml-1">- {variable.description}</span>
+                        </Label>
+                        {isTextarea ? (
+                          <Textarea
+                            id={variableKey}
+                            placeholder={variable.placeholder}
+                            rows={3}
+                            value={briefingData.strategicVariables?.[variableKey] || ""}
+                            onChange={(e) => {
+                              setBriefingData(prev => ({
+                                ...prev,
+                                strategicVariables: {
+                                  ...prev.strategicVariables,
+                                  [variableKey]: e.target.value
+                                }
+                              }));
+                              setHasChanges(true);
+                            }}
+                            className="resize-none transition-all duration-200"
+                          />
+                        ) : (
+                          <Input
+                            id={variableKey}
+                            placeholder={variable.placeholder}
+                            value={briefingData.strategicVariables?.[variableKey] || ""}
+                            onChange={(e) => {
+                              setBriefingData(prev => ({
+                                ...prev,
+                                strategicVariables: {
+                                  ...prev.strategicVariables,
+                                  [variableKey]: e.target.value
+                                }
+                              }));
+                              setHasChanges(true);
+                            }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* BRAND IDENTITY (7-12) */}
+              <div className="bg-purple-50 rounded-lg p-6">
+                <h4 className="font-semibold text-purple-900 mb-4 flex items-center">
+                  🏢 BRAND IDENTITY (Variáveis 7-12)
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {STRATEGIC_VARIABLES_ORDER.slice(6, 12).map((variableKey) => {
+                    const variable = ALL_STRATEGIC_VARIABLES[variableKey];
+                    const isTextarea = ['core_philosophy', 'delivery_model', 'social_proof', 'non_negotiable_values'].includes(variableKey);
+                    
+                    return (
+                      <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
+                        <Label htmlFor={variableKey} className="text-sm font-semibold text-gray-900 mb-3 block">
+                          {variable.name} {variable.required ? '*' : ''}
+                          <span className="text-gray-500 font-normal ml-1">- {variable.description}</span>
+                        </Label>
+                        {isTextarea ? (
+                          <Textarea
+                            id={variableKey}
+                            placeholder={variable.placeholder}
+                            rows={3}
+                            value={briefingData.strategicVariables?.[variableKey] || ""}
+                            onChange={(e) => {
+                              setBriefingData(prev => ({
+                                ...prev,
+                                strategicVariables: {
+                                  ...prev.strategicVariables,
+                                  [variableKey]: e.target.value
+                                }
+                              }));
+                              setHasChanges(true);
+                            }}
+                            className="resize-none transition-all duration-200"
+                          />
+                        ) : (
+                          <Input
+                            id={variableKey}
+                            placeholder={variable.placeholder}
+                            value={briefingData.strategicVariables?.[variableKey] || ""}
+                            onChange={(e) => {
+                              setBriefingData(prev => ({
+                                ...prev,
+                                strategicVariables: {
+                                  ...prev.strategicVariables,
+                                  [variableKey]: e.target.value
+                                }
+                              }));
+                              setHasChanges(true);
+                            }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* MARKET POSITIONING (13-18) */}
+              <div className="bg-green-50 rounded-lg p-6">
+                <h4 className="font-semibold text-green-900 mb-4 flex items-center">
+                  📈 MARKET POSITIONING (Variáveis 13-18)
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {STRATEGIC_VARIABLES_ORDER.slice(12, 18).map((variableKey) => {
+                    const variable = ALL_STRATEGIC_VARIABLES[variableKey];
+                    const isTextarea = ['market_context', 'final_promise', 'common_objections'].includes(variableKey);
+                    
+                    return (
+                      <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
+                        <Label htmlFor={variableKey} className="text-sm font-semibold text-gray-900 mb-3 block">
+                          {variable.name} {variable.required ? '*' : ''}
+                          <span className="text-gray-500 font-normal ml-1">- {variable.description}</span>
+                        </Label>
+                        {isTextarea ? (
+                          <Textarea
+                            id={variableKey}
+                            placeholder={variable.placeholder}
+                            rows={3}
+                            value={briefingData.strategicVariables?.[variableKey] || ""}
+                            onChange={(e) => {
+                              setBriefingData(prev => ({
+                                ...prev,
+                                strategicVariables: {
+                                  ...prev.strategicVariables,
+                                  [variableKey]: e.target.value
+                                }
+                              }));
+                              setHasChanges(true);
+                            }}
+                            className="resize-none transition-all duration-200"
+                          />
+                        ) : (
+                          <Input
+                            id={variableKey}
+                            placeholder={variable.placeholder}
+                            value={briefingData.strategicVariables?.[variableKey] || ""}
+                            onChange={(e) => {
+                              setBriefingData(prev => ({
+                                ...prev,
+                                strategicVariables: {
+                                  ...prev.strategicVariables,
+                                  [variableKey]: e.target.value
+                                }
+                              }));
+                              setHasChanges(true);
+                            }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Color Palette Section */}
+              <div className="bg-gray-50 rounded-lg p-6">
+                <h4 className="font-semibold text-gray-900 mb-4 flex items-center">
+                  🎨 Paleta de Cores
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[
+                    { key: 'primary', label: 'Cor Primária', value: primaryColor, setter: setPrimaryColor },
+                    { key: 'secondary', label: 'Cor Secundária', value: secondaryColor, setter: setSecondaryColor },
+                    { key: 'accent', label: 'Cor Accent', value: accentColor, setter: setAccentColor },
+                  ].map(({ key, label, value, setter }) => (
+                    <div key={key}>
+                      <Label className="text-sm font-semibold text-gray-900 mb-3 block">{label}</Label>
+                      <div className="flex items-center space-x-3">
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <div
+                              className="w-12 h-12 rounded-lg border-2 border-gray-300 cursor-pointer hover:scale-105 transition-transform shadow-sm"
+                              style={{ backgroundColor: value }}
+                            />
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-4">
+                            <div className="space-y-3">
+                              <Input
+                                type="color"
+                                value={value}
+                                onChange={(e) => handleColorChange(key as any, e.target.value)}
+                                className="hidden"
+                              />
+                              <div className="grid grid-cols-6 gap-2">
+                                {['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#000000'].map(color => (
+                                  <div
+                                    key={color}
+                                    className="w-8 h-8 rounded border border-gray-300 cursor-pointer hover:scale-110 transition-transform"
+                                    style={{ backgroundColor: color }}
+                                    onClick={() => handleColorChange(key as any, color)}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                        <div className="flex-1">
+                          <Input
+                            type="text"
+                            value={value}
+                            onChange={(e) => handleColorChange(key as any, e.target.value)}
+                            placeholder="#3B82F6"
+                            className="font-mono text-sm"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">Clique no círculo ou digite o código da cor</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div className="bg-gray-50 rounded-lg p-6">
+                <h4 className="font-semibold text-gray-900 mb-4">📞 Informações de Contato</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <Label htmlFor="whatsappNumber" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      WhatsApp
+                    </Label>
+                    <Input
+                      id="whatsappNumber"
+                      placeholder="(11) 99999-9999"
+                      value={briefingData.whatsappNumber || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, whatsappNumber: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="emailAddress" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Email
+                    </Label>
+                    <Input
+                      id="emailAddress"
+                      type="email"
+                      placeholder="contato@empresa.com"
+                      value={briefingData.emailAddress || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, emailAddress: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="companyLocation" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Localização
+                    </Label>
+                    <Input
+                      id="companyLocation"
+                      placeholder="São Paulo, SP"
+                      value={briefingData.companyLocation || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, companyLocation: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Footer Actions */}
+        <div className="flex items-center justify-between mt-8 p-4 bg-gray-50 rounded-lg border">
+          <div className="flex items-center space-x-3">
+            <Button 
+              variant="outline" 
+              onClick={handleSave}
+              disabled={saveBriefing.isPending || !hasChanges}
+              className="flex items-center space-x-2"
+            >
+              {saveBriefing.isPending ? (
+                <>
+                  <Spinner size="sm" className="mr-2" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  {hasChanges ? 'Salvar Rascunho' : 'Salvo'}
+                </>
+              )}
+            </Button>
+
+            <Button 
+              variant="outline" 
+              onClick={downloadPDF}
+              disabled={!project || !briefingData.strategicVariables}
+              className="flex items-center space-x-2 border-green-300 text-green-700 hover:bg-green-50"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Baixar PDF
+            </Button>
+          </div>
+
+          <div className="flex items-center space-x-3">
+            <div className="text-sm text-gray-600">
+              {isValid ? (
+                <span className="text-green-600 font-medium">✓ Campos obrigatórios preenchidos</span>
+              ) : (
+                <span className="text-orange-600">⚠ Complete os campos obrigatórios</span>
+              )}
+            </div>
+            
+            <Button
+              onClick={() => setLocation(`/projects/${projectId}/content`)}
+              disabled={!isValid}
+              className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+            >
+              Próxima Etapa
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
