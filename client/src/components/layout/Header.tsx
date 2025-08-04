@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 import { Lightbulb, Plus, User, Settings, LogOut } from "lucide-react";
 
 interface HeaderProps {
@@ -11,6 +12,7 @@ interface HeaderProps {
 export default function Header({ onNewProject }: HeaderProps) {
   const { aluno, user } = useAuth(); // Keep user for compatibility
   const currentUser = aluno || user;
+  const [, setLocation] = useLocation();
 
   const handleLogout = async () => {
     try {
@@ -72,11 +74,17 @@ export default function Header({ onNewProject }: HeaderProps) {
                 <p className="text-xs leading-none text-muted-foreground">{currentUser?.email}</p>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="cursor-pointer">
+              <DropdownMenuItem 
+                className="cursor-pointer"
+                onClick={() => setLocation('/profile')}
+              >
                 <User className="mr-2 h-4 w-4" />
                 <span>Perfil</span>
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer">
+              <DropdownMenuItem 
+                className="cursor-pointer"
+                onClick={() => setLocation('/settings')}
+              >
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Configurações</span>
               </DropdownMenuItem>

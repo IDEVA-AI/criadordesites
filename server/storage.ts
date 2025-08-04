@@ -285,6 +285,52 @@ export class DatabaseStorage implements IStorage {
       .where(eq(templateStructures.isActive, true))
       .orderBy(templateStructures.templateName);
   }
+
+  // Profile management methods
+  async updateAlunoProfile(alunoId: number, data: { name: string; email: string }): Promise<Aluno> {
+    const [updatedAluno] = await db
+      .update(alunos)
+      .set({ 
+        name: data.name, 
+        email: data.email,
+        updatedAt: new Date()
+      })
+      .where(eq(alunos.id, alunoId))
+      .returning();
+    
+    return updatedAluno;
+  }
+
+  async changeAlunoPassword(alunoId: number, currentPassword: string, newPassword: string): Promise<boolean> {
+    // Get current user
+    const [user] = await db
+      .select()
+      .from(alunos)
+      .where(eq(alunos.id, alunoId))
+      .limit(1);
+
+    if (!user) {
+      return false;
+    }
+
+    // Verify current password
+    const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+    if (!isCurrentPasswordValid) {
+      return false;
+    }
+
+    // Hash new password and update
+    const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+    await db
+      .update(alunos)
+      .set({ 
+        password: hashedNewPassword,
+        updatedAt: new Date()
+      })
+      .where(eq(alunos.id, alunoId));
+
+    return true;
+  }
 }
 
 export const storage = new DatabaseStorage();

@@ -1727,6 +1727,59 @@ INSTRUÇÕES:
     }
   });
 
+  // Profile and Settings Routes
+  app.put('/api/aluno/profile', authMiddleware, async (req, res) => {
+    try {
+      const { name, email } = req.body;
+      const alunoId = req.aluno!.id;
+
+      if (!name || !email) {
+        return res.status(400).json({ message: "Nome e email são obrigatórios" });
+      }
+
+      const updatedAluno = await storage.updateAlunoProfile(alunoId, { name, email });
+      res.json(updatedAluno);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Erro ao atualizar perfil" });
+    }
+  });
+
+  app.put('/api/aluno/change-password', authMiddleware, async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const alunoId = req.aluno!.id;
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Senhas atual e nova são obrigatórias" });
+      }
+
+      const success = await storage.changeAlunoPassword(alunoId, currentPassword, newPassword);
+      if (!success) {
+        return res.status(400).json({ message: "Senha atual incorreta" });
+      }
+
+      res.json({ message: "Senha alterada com sucesso" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Erro ao alterar senha" });
+    }
+  });
+
+  app.put('/api/aluno/preferences', authMiddleware, async (req, res) => {
+    try {
+      const preferences = req.body;
+      const alunoId = req.aluno!.id;
+
+      // For now, just return success as preferences are handled client-side
+      // In the future, we could store preferences in the database
+      res.json({ message: "Preferências salvas com sucesso", preferences });
+    } catch (error) {
+      console.error("Error updating preferences:", error);
+      res.status(500).json({ message: "Erro ao atualizar preferências" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

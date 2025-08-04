@@ -8,6 +8,8 @@ import Landing from "@/pages/Landing";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Dashboard from "@/pages/Dashboard";
+import Profile from "@/pages/Profile";
+import Settings from "@/pages/Settings";
 import Briefing from "@/pages/project/Briefing";
 import BriefingNew from "@/pages/project/BriefingNew";
 import Content from "@/pages/project/Content";
@@ -45,6 +47,8 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/login" component={Dashboard} />
           <Route path="/register" component={Dashboard} />
+          <Route path="/profile" component={Profile} />
+          <Route path="/settings" component={Settings} />
           <Route path="/projeto/:id/briefing" component={Briefing} />
           <Route path="/projeto/:id/conteudo" component={Content} />
           <Route path="/projeto/:id/prompt" component={Prompt} />
