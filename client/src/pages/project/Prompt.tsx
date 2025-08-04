@@ -517,6 +517,13 @@ Ocorreu um erro ao buscar o template do banco de dados.
   // Generate V3.2 Generator Template from Database (Default)
   const generateV32GeneratorTemplate = async (project: Project, briefing: Briefing, sections: ContentSection[], strategicVars: any) => {
     try {
+      // Debug: Check briefing colors
+      console.log('🎨 V3.2 Briefing Colors:', {
+        primaryColor: briefing?.primaryColor,
+        primary_color: (briefing as any)?.primary_color,
+        briefingKeys: Object.keys(briefing || {})
+      });
+      
       // Fetch template structure from database
       const response = await fetch('/api/templates/v32-generator');
       if (!response.ok) {
