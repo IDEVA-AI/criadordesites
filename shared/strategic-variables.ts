@@ -162,7 +162,7 @@ export const MARKET_POSITIONING_VARIABLES = {
     description: 'Faixa de preços ou valor médio dos serviços',
     category: 'market_positioning',
     required: true,
-    placeholder: 'Ex: Consultas a partir de R$ 150, Pacotes de R$ 500 a R$ 1500...'
+    placeholder: 'Ex: Consultas a partir de R$ 150, Pacotes de R$ 500 a R$ 1500 (ou "Sob Consulta")'
   }
 } as const;
 

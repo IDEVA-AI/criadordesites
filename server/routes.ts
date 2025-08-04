@@ -707,14 +707,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const targetAudience = strategicVariables.target_audience || `Clientes que buscam serviços de ${project.segment} de qualidade`;
       const differentials = strategicVariables.competitive_differential || 'Atendimento personalizado e qualidade superior';
       
+      // Auto-populate contact info from project and set default CTAs and pricing  
       const briefingData = {
         projectId,
         ...briefing,
         siteObjective,
         targetAudience,
         differentials,
-        strategicVariables
+        strategicVariables,
+        // Auto-populate contact information from project
+        whatsappNumber: briefing?.whatsappNumber || project.whatsapp || "",
+        emailAddress: briefing?.emailAddress || project.email || "",
+        companyLocation: briefing?.companyLocation || project.location || "",
+        // Auto-generate CTAs 
+        cta1: briefing?.cta1 || (project.whatsapp ? "Falar no WhatsApp Agora" : "Entre em Contato"),
+        cta2: briefing?.cta2 || "Solicite um Orçamento", 
+        cta3: briefing?.cta3 || "Saiba Mais"
       };
+      
+      // Set default "Sob consulta" for average_ticket if not provided
+      if (briefingData.strategicVariables && !briefingData.strategicVariables.average_ticket) {
+        briefingData.strategicVariables.average_ticket = "Sob consulta";
+      }
       
       await storage.upsertBriefing(briefingData);
       

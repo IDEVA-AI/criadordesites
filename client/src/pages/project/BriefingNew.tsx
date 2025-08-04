@@ -69,6 +69,18 @@ export default function BriefingNewPage() {
       if ((briefing as any).secondaryColor) setSecondaryColor((briefing as any).secondaryColor);
       if ((briefing as any).accentColor) setAccentColor((briefing as any).accentColor);
     } else if (project && !briefingLoading && !generateStrategicVariables.isPending) {
+      // Initialize briefing with project contact information
+      setBriefingData(prev => ({
+        ...prev,
+        whatsappNumber: (project as any).whatsapp || "",
+        emailAddress: (project as any).email || "",
+        companyLocation: (project as any).location || "",
+        // Auto-generate default CTAs based on segment
+        cta1: (project as any).whatsapp ? "Falar no WhatsApp Agora" : "Entre em Contato",
+        cta2: "Solicite um Orçamento",
+        cta3: "Saiba Mais"
+      }));
+      
       // Auto-generate strategic variables when briefing is empty
       const hasEmptyStrategicVariables = !(briefing as any)?.strategicVariables || 
         Object.keys((briefing as any).strategicVariables || {}).length === 0;
@@ -440,7 +452,7 @@ export default function BriefingNewPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {STRATEGIC_VARIABLES_ORDER.slice(12, 18).map((variableKey) => {
                     const variable = ALL_STRATEGIC_VARIABLES[variableKey];
-                    const isTextarea = ['market_context', 'final_promise', 'common_objections', 'desired_emotion'].includes(variableKey);
+                    const isTextarea = ['market_context', 'final_promise', 'common_objections', 'desired_emotion', 'third_service'].includes(variableKey);
                     
                     return (
                       <div key={variableKey} className={isTextarea ? "md:col-span-2" : ""}>
