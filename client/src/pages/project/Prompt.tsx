@@ -84,6 +84,20 @@ export default function PromptPage() {
     },
   });
 
+  // Utility function to extract colors correctly from briefing (handles both camelCase and snake_case)
+  const extractBriefingColors = (briefing: any) => {
+    const primary = briefing?.primaryColor || briefing?.primary_color || '#2563EB';
+    const secondary = briefing?.secondaryColor || briefing?.secondary_color || '#10B981';
+    const accent = briefing?.accentColor || briefing?.accent_color || '#F59E0B';
+    
+    console.log('🎨 Colors extracted from briefing:', { 
+      primary, secondary, accent,
+      briefingKeys: briefing ? Object.keys(briefing) : []
+    });
+    
+    return { primary, secondary, accent };
+  };
+
   // Function to generate visual style based on brand analysis
   const generateVisualStyle = (strategicVars: any, project: any, briefing?: any) => {
     const segment = project?.segment || '';
@@ -546,6 +560,9 @@ Ocorreu um erro ao buscar o template do banco de dados.
         return acc;
       }, {} as Record<string, string>);
 
+      // Extract colors correctly from briefing
+      const colors = extractBriefingColors(briefing);
+
       // Template variables mapping for V3.2 (todas as 18 variáveis estratégicas)
       const templateVariables = {
         // Objetivo principal
@@ -584,9 +601,9 @@ Ocorreu um erro ao buscar o template do banco de dados.
         COMPANY_EMAIL: project?.email || 'contato@empresa.com',
         
         // Design System (cores + estilo visual)
-        PRIMARY_COLORS: (briefing as any)?.primaryColor || '#2563EB',
-        SECONDARY_COLORS: (briefing as any)?.secondaryColor || '#10B981',
-        ACCENT_COLOR: (briefing as any)?.accentColor || '#F59E0B',
+        PRIMARY_COLORS: colors.primary,
+        SECONDARY_COLORS: colors.secondary,
+        ACCENT_COLOR: colors.accent,
         VISUAL_STYLE: generateVisualStyle(strategicVars, project, briefing),
         
         // Content sections
