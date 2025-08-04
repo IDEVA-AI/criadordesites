@@ -578,7 +578,87 @@ export default function BriefingNewPage() {
                       }}
                     />
                   </div>
+                  <div>
+                    <Label htmlFor="instagram" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Instagram
+                    </Label>
+                    <Input
+                      id="instagram"
+                      placeholder="@empresa ou instagram.com/empresa"
+                      value={briefingData.instagram || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, instagram: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Label htmlFor="businessHours" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      Horário de Funcionamento
+                    </Label>
+                    <Input
+                      id="businessHours"
+                      placeholder="Segunda a Sexta, 8h às 18h"
+                      value={briefingData.businessHours || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, businessHours: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
                 </div>
+              </div>
+
+              {/* Call-to-Actions */}
+              <div className="bg-orange-50 rounded-lg p-6">
+                <h4 className="font-semibold text-orange-900 mb-4">🎯 Chamadas para Ação (CTAs)</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <Label htmlFor="cta1" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      CTA Principal
+                    </Label>
+                    <Input
+                      id="cta1"
+                      placeholder="Falar no WhatsApp Agora"
+                      value={briefingData.cta1 || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, cta1: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cta2" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      CTA Secundário
+                    </Label>
+                    <Input
+                      id="cta2"
+                      placeholder="Solicite um Orçamento"
+                      value={briefingData.cta2 || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, cta2: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cta3" className="text-sm font-semibold text-gray-900 mb-3 block">
+                      CTA Alternativo
+                    </Label>
+                    <Input
+                      id="cta3"
+                      placeholder="Saiba Mais"
+                      value={briefingData.cta3 || ""}
+                      onChange={(e) => {
+                        setBriefingData(prev => ({ ...prev, cta3: e.target.value }));
+                        setHasChanges(true);
+                      }}
+                    />
+                  </div>
+                </div>
+                <p className="text-sm text-orange-700 mt-3">
+                  Defina as mensagens dos botões e links de ação que aparecerão no site.
+                </p>
               </div>
             </div>
           </CardContent>

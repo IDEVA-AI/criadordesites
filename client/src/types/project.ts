@@ -61,6 +61,11 @@ export interface Briefing {
   whatsappNumber?: string;
   emailAddress?: string;
   companyLocation?: string;
+  cta1?: string;
+  cta2?: string;
+  cta3?: string;
+  instagram?: string;
+  businessHours?: string;
   createdAt: string;
   updatedAt: string;
 }

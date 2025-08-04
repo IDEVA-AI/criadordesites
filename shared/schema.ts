@@ -64,6 +64,11 @@ export const briefings = pgTable("briefings", {
   whatsappNumber: varchar("whatsapp_number"), // Número do WhatsApp
   emailAddress: varchar("email_address"), // Email de contato
   companyLocation: varchar("company_location"), // Localização da empresa
+  cta1: text("cta1"), // Call-to-Action 1
+  cta2: text("cta2"), // Call-to-Action 2
+  cta3: text("cta3"), // Call-to-Action 3
+  instagram: varchar("instagram"), // Instagram da empresa
+  businessHours: text("business_hours"), // Horário de funcionamento
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -1,0 +1,52 @@
+Claro! Aqui está o dicionário completo com todas as variáveis usadas no seu prompt, organizadas para facilitar entendimento e uso:
+
+⸻
+
+Dicionário de Variáveis do MetaPrompt Universal V3.2
+
+Variável	Descrição	Exemplo
+WEBSITE_OBJETIVO	Objetivo principal do site (ex: gerar leads, apresentar serviços)	“Gerar leads qualificados para consultoria”
+COMPANY_NAME	Nome da empresa ou marca	“Consultoria XYZ”
+BUSINESS_SECTOR	Setor de atuação da empresa	“Consultoria Empresarial”
+COMPANY_LOCATION	Localização física ou região da empresa	“São Paulo - SP”
+SOCIAL_PROOF	Prova social expressa em anos de experiência, clientes atendidos, etc.	“10 anos de mercado”
+TARGET_AUDIENCE	Público-alvo do site	“Empresas pequenas e médias”
+AUDIENCE_CHALLENGES	Problemas principais enfrentados pelo público-alvo	“Dificuldade em crescer vendas online”
+AUDIENCE_ASPIRATIONS	Desejos e aspirações do público	“Expandir atuação digital e aumentar receita”
+OBJECOES_COMUNS	Objeções comuns que o público tem antes da compra	“Desconfiança em novos fornecedores”
+MARKET_CONTEXT	Contexto de mercado e urgência relacionada ao público	“Alta competitividade e necessidade de inovação”
+COMPETITIVE_DIFFERENTIAL	Diferencial competitivo da empresa ou oferta	“Atendimento personalizado e estratégico”
+WHAT_I_OFFER	Produto ou serviço principal oferecido	“Consultoria em marketing digital”
+DELIVERY_MODEL	Modelo ou metodologia de entrega dos serviços	“Consultoria online semanal”
+FINAL_PROMISE	Garantia ou promessa final feita ao cliente	“Resultados comprovados em 3 meses”
+BRAND_VOICE	Tom de voz e linguagem da marca	“Formal e confiável”
+CENTRAL_PHILOSOPHY	Filosofia central da marca ou personalidade	“Foco no cliente e inovação”
+EMOCAO_DESEJADA	Emoção que o site deve transmitir ao visitante	“Confiança e segurança”
+CONSULTORIA	Serviços adicionais ou complementares	“Consultoria especializada”
+TICKET_MEDIO	Valor médio do ticket ou serviço vendido	“Sob consulta”
+WHATSAPP_NUMBER	Número de WhatsApp para contato direto	“+5511999999999”
+COMPANY_EMAIL	Email para contato	“contato@empresa.com.br”
+INSTAGRAM	Link ou nome do Instagram da empresa	“instagram.com/empresa”
+CTA1, CTA2, CTA3	Mensagens ou textos para chamadas à ação (CTAs)	“Falar no WhatsApp Agora”
+HORARIO_FUNCIONAMENTO	Horário de funcionamento da empresa	“Segunda a Sexta, 8h às 18h”
+PRIMARY_COLORS	Cor primária do design do site	“#007BFF”
+SECONDARY_COLORS	Cor secundária do design	“#6C757D”
+ACCENT_COR	Cor de destaque/accento	“#28a745”
+VISUAL_STYLE	Estilo visual predominante	“Moderno e clean”
+INSPIRACAO	Referências visuais ou de design	“Sites corporativos e minimalistas”
+CONTENT_HOME	Conteúdo textual da seção Home	“Consultoria especializada para seu negócio”
+CONTENT_SOBRE	Conteúdo textual da seção Sobre	“Somos líderes em consultoria digital…”
+CONTENT_DIFERENCIAIS	Conteúdo textual da seção Diferenciais	“Atendimento personalizado, equipe experiente”
+CONTENT_SERVICOS	Conteúdo textual da seção Serviços	“Planejamento estratégico, marketing digital”
+CONTENT_DEPOIMENTOS	Conteúdo textual da seção Depoimentos	“Clientes satisfeitos falam sobre nós…”
+CONTENT_CONTATO	Conteúdo textual da seção Contato	“Entre em contato para uma consultoria gratuita”
+
+
+⸻
+
+Se precisar, posso ajudar a criar:
+	•	Um template para preencher essas variáveis com dados reais
+	•	Um formulário para facilitar a coleta dessas informações
+	•	Um mapeamento para integração com sistemas externos
+
+Quer que eu faça algum desses?
