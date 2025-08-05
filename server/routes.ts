@@ -14,11 +14,10 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
+import { adminService } from "./adminService";
+import { requireCredits, consumeCredits, getUserCreditStatus, addCreditsToUser } from "./creditMiddleware";
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// OpenAI client will be initialized dynamically via adminService
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Add cookie parser
@@ -366,7 +365,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
   // Strategic Variables Generation endpoint
-  app.post('/api/projects/:id/generate-strategic-variables', authMiddleware, async (req, res) => {
+  app.post('/api/projects/:id/generate-strategic-variables', authMiddleware, requireCredits('strategic_variables'), async (req, res) => {
     try {
       const alunoId = req.aluno!.id;
       const projectId = parseInt(req.params.id);
@@ -732,6 +731,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.upsertBriefing(briefingData);
       
+      // Consume credits for strategic variables generation
+      await consumeCredits(alunoId, 'strategic_variables', undefined, 0, {
+        projectId,
+        variablesGenerated: Object.keys(strategicVariables).length
+      });
+      
       res.json({ 
         strategicVariables,
         siteObjective,
@@ -744,15 +749,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI-Enhanced Content Generation endpoint
-  app.post('/api/ai/generate', authMiddleware, async (req, res) => {
+  // AI-Enhanced Content Generation endpoint (with credit control)
+  app.post('/api/ai/generate', authMiddleware, requireCredits('content_section'), async (req, res) => {
     try {
       const { type, context } = req.body;
       
       let generatedContent = '';
       
       // Enhanced AI generation for content sections
-      if (type === 'content_section' && openai) {
+      const openai = await adminService.getOpenAIClient();
+      if (type === 'content_section' && openai && await adminService.isAIEnabled()) {
         try {
           const { 
             sectionKey = 'home', 
@@ -1013,8 +1019,9 @@ INSTRUÇÕES:
           
           const prompt = sectionPrompts[sectionKey as keyof typeof sectionPrompts] || sectionPrompts.home;
           
+          const aiConfig = await adminService.getOpenAIConfig();
           const completion = await openai.chat.completions.create({
-            model: "gpt-4o-mini",
+            model: aiConfig.model,
             messages: [
               {
                 role: "system",
@@ -1025,14 +1032,19 @@ INSTRUÇÕES:
                 content: prompt
               }
             ],
-            max_tokens: 400,
-            temperature: 0.7,
+            max_tokens: aiConfig.maxTokens,
+            temperature: aiConfig.temperature,
           });
           
           generatedContent = completion.choices[0]?.message?.content || '';
           
-          // If AI generation succeeded, return the result
+          // If AI generation succeeded, consume credits and return the result
           if (generatedContent.trim()) {
+            await consumeCredits(req.aluno!.id, 'content_section', undefined, completion.usage?.total_tokens || 0, {
+              sectionKey: context?.sectionKey,
+              model: aiConfig.model,
+              tokensUsed: completion.usage?.total_tokens || 0
+            });
             return res.json({ content: generatedContent.trim() });
           }
         } catch (aiError) {
@@ -1852,6 +1864,128 @@ INSTRUÇÕES:
     } catch (error) {
       console.error("Error setting profile photo:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Credit Management Routes
+  app.get('/api/credits/status', authMiddleware, async (req, res) => {
+    try {
+      const creditStatus = await getUserCreditStatus(req.aluno!.id);
+      res.json(creditStatus);
+    } catch (error) {
+      console.error("Error fetching credit status:", error);
+      res.status(500).json({ message: "Falha ao buscar status de créditos" });
+    }
+  });
+
+  app.post('/api/credits/add', authMiddleware, async (req, res) => {
+    try {
+      const { credits, description } = req.body;
+      
+      if (!credits || credits <= 0) {
+        return res.status(400).json({ message: "Quantidade de créditos inválida" });
+      }
+
+      await addCreditsToUser(req.aluno!.id, credits, description || 'Créditos adicionados manualmente');
+      const updatedStatus = await getUserCreditStatus(req.aluno!.id);
+      
+      res.json({ 
+        message: `${credits} créditos adicionados com sucesso`,
+        creditStatus: updatedStatus
+      });
+    } catch (error) {
+      console.error("Error adding credits:", error);
+      res.status(500).json({ message: "Falha ao adicionar créditos" });
+    }
+  });
+
+  // Administrative Routes (basic implementation)
+  app.get('/api/admin/settings', authMiddleware, async (req, res) => {
+    try {
+      // Basic check for admin permissions (in production, implement proper admin roles)
+      if (req.aluno!.email !== 'agensy4b@gmail.com') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      const settings = await adminService.getAllSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching admin settings:", error);
+      res.status(500).json({ message: "Falha ao buscar configurações administrativas" });
+    }
+  });
+
+  app.post('/api/admin/settings', authMiddleware, async (req, res) => {
+    try {
+      // Basic check for admin permissions
+      if (req.aluno!.email !== 'agensy4b@gmail.com') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      const { key, value, category } = req.body;
+      
+      if (!key || value === undefined) {
+        return res.status(400).json({ message: "Chave e valor são obrigatórios" });
+      }
+
+      await adminService.updateSetting(key, value, category || 'general');
+      
+      res.json({ 
+        message: "Configuração atualizada com sucesso",
+        setting: { key, value, category }
+      });
+    } catch (error) {
+      console.error("Error updating admin setting:", error);
+      res.status(500).json({ message: "Falha ao atualizar configuração" });
+    }
+  });
+
+  app.get('/api/admin/llm-providers', authMiddleware, async (req, res) => {
+    try {
+      if (req.aluno!.email !== 'agensy4b@gmail.com') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      const providers = await adminService.getAllLLMProviders();
+      res.json(providers);
+    } catch (error) {
+      console.error("Error fetching LLM providers:", error);
+      res.status(500).json({ message: "Falha ao buscar provedores LLM" });
+    }
+  });
+
+  app.post('/api/admin/llm-providers', authMiddleware, async (req, res) => {
+    try {
+      if (req.aluno!.email !== 'agensy4b@gmail.com') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      const providerData = req.body;
+      await adminService.updateLLMProvider(providerData);
+      
+      res.json({ 
+        message: "Provedor LLM atualizado com sucesso",
+        provider: providerData
+      });
+    } catch (error) {
+      console.error("Error updating LLM provider:", error);
+      res.status(500).json({ message: "Falha ao atualizar provedor LLM" });
+    }
+  });
+
+  // Credit Usage Analytics (for admin)
+  app.get('/api/admin/credits/analytics', authMiddleware, async (req, res) => {
+    try {
+      if (req.aluno!.email !== 'agensy4b@gmail.com') {
+        return res.status(403).json({ message: "Acesso negado" });
+      }
+
+      // Basic analytics implementation
+      const analytics = await storage.getCreditAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching credit analytics:", error);
+      res.status(500).json({ message: "Falha ao buscar analytics de créditos" });
     }
   });
 

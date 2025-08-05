@@ -60,9 +60,32 @@ export default function Dashboard() {
       <Header onNewProject={() => setCreateModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto p-6">
-        {/* Stats grid minimizado */}
+        {/* Stats grid com status de créditos */}
+        <div className="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-lg shadow-sm border p-4">
+              <div className="flex items-center justify-between">
+                <div className="text-sm text-gray-600">
+                  Total de projetos: <span className="font-semibold text-gray-900">{projects.length}</span>
+                </div>
+                <div className="text-sm text-gray-600">
+                  Concluídos: <span className="font-semibold text-green-600">
+                    {projects.filter(p => p.status === 'concluido').length}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div className="bg-white rounded-lg shadow-sm border p-4">
+              <div className="text-sm font-medium text-gray-900 mb-2">Sistema de Créditos</div>
+              <div className="text-xs text-gray-600">Funcionalidade em desenvolvimento - controle de créditos para operações de IA</div>
+            </div>
+          </div>
+        </div>
+        
         <div className="mb-6">
-          <div className="bg-white rounded-lg shadow-sm border p-4">
+          <div className="bg-white rounded-lg shadow-sm border p-4" style={{ display: 'none' }}>
             <div className="flex items-center justify-between">
               <div className="text-sm text-gray-600">
                 Total de projetos: <span className="font-semibold text-gray-900">{projects.length}</span>

@@ -112,6 +112,65 @@ export const templateStructures = pgTable("template_structures", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// User credits table
+export const userCredits = pgTable("user_credits", {
+  id: serial("id").primaryKey(),
+  alunoId: integer("aluno_id").notNull().references(() => alunos.id),
+  totalCredits: integer("total_credits").notNull().default(0),
+  usedCredits: integer("used_credits").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Credit usage log table
+export const creditUsageLog = pgTable("credit_usage_log", {
+  id: serial("id").primaryKey(),
+  alunoId: integer("aluno_id").notNull().references(() => alunos.id),
+  projectId: integer("project_id").references(() => projects.id),
+  operationType: varchar("operation_type", { length: 50 }).notNull(),
+  creditsConsumed: integer("credits_consumed").notNull(),
+  apiTokensUsed: integer("api_tokens_used").default(0),
+  operationDetails: jsonb("operation_details"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Credit packages table
+export const creditPackages = pgTable("credit_packages", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  creditsAmount: integer("credits_amount").notNull(),
+  priceCents: integer("price_cents").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Admin settings table for system configuration
+export const adminSettings = pgTable("admin_settings", {
+  id: serial("id").primaryKey(),
+  settingKey: varchar("setting_key", { length: 100 }).notNull().unique(),
+  settingValue: text("setting_value"),
+  settingType: varchar("setting_type", { length: 50 }).notNull(), // 'string', 'number', 'boolean', 'json', 'encrypted'
+  category: varchar("category", { length: 50 }).notNull(), // 'ai_config', 'payment', 'general', 'credits'
+  description: text("description"),
+  isActive: boolean("is_active").notNull().default(true),
+  lastModifiedBy: integer("last_modified_by").references(() => alunos.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Admin users table (for admin access control)
+export const adminUsers = pgTable("admin_users", {
+  id: serial("id").primaryKey(),
+  alunoId: integer("aluno_id").notNull().references(() => alunos.id),
+  role: varchar("role", { length: 50 }).notNull().default("admin"), // 'super_admin', 'admin', 'moderator'
+  permissions: jsonb("permissions"), // JSON array of permissions
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Authentication schemas
 export const insertAlunoSchema = createInsertSchema(alunos).omit({
   id: true,
@@ -167,6 +226,37 @@ export const insertTemplateStructureSchema = createInsertSchema(templateStructur
   updatedAt: true,
 });
 
+// Credits schemas
+export const insertUserCreditsSchema = createInsertSchema(userCredits).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCreditUsageLogSchema = createInsertSchema(creditUsageLog).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCreditPackageSchema = createInsertSchema(creditPackages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Admin schemas
+export const insertAdminSettingSchema = createInsertSchema(adminSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type InsertAluno = z.infer<typeof insertAlunoSchema>;
 export type Aluno = typeof alunos.$inferSelect;
@@ -185,6 +275,20 @@ export type Prompt = typeof prompts.$inferSelect;
 
 export type InsertTemplateStructure = z.infer<typeof insertTemplateStructureSchema>;
 export type TemplateStructure = typeof templateStructures.$inferSelect;
+
+// Credits types
+export type InsertUserCredits = z.infer<typeof insertUserCreditsSchema>;
+export type UserCredits = typeof userCredits.$inferSelect;
+export type InsertCreditUsageLog = z.infer<typeof insertCreditUsageLogSchema>;
+export type CreditUsageLog = typeof creditUsageLog.$inferSelect;
+export type InsertCreditPackage = z.infer<typeof insertCreditPackageSchema>;
+export type CreditPackage = typeof creditPackages.$inferSelect;
+
+// Admin types
+export type InsertAdminSetting = z.infer<typeof insertAdminSettingSchema>;
+export type AdminSetting = typeof adminSettings.$inferSelect;
+export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
+export type AdminUser = typeof adminUsers.$inferSelect;
 
 // Strategic Variables Schema (18 variáveis estratégicas universais)
 export const strategicVariablesSchema = z.object({

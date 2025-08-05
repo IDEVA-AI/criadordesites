@@ -5,6 +5,11 @@ import {
   contentSections,
   prompts,
   templateStructures,
+  userCredits,
+  creditUsageLog,
+  creditPackages,
+  adminSettings,
+  adminUsers,
   type Aluno,
   type InsertAluno,
   type Project,
@@ -17,6 +22,16 @@ import {
   type InsertPrompt,
   type TemplateStructure,
   type InsertTemplateStructure,
+  type UserCredits,
+  type InsertUserCredits,
+  type CreditUsageLog,
+  type InsertCreditUsageLog,
+  type CreditPackage,
+  type InsertCreditPackage,
+  type AdminSetting,
+  type InsertAdminSetting,
+  type AdminUser,
+  type InsertAdminUser,
   type LoginData,
   type RegisterData,
 } from "@shared/schema";
@@ -55,6 +70,31 @@ export interface IStorage {
   // Template operations
   getTemplateStructure(templateType: string): Promise<TemplateStructure | undefined>;
   getActiveTemplates(): Promise<TemplateStructure[]>;
+  
+  // Credits operations
+  getUserCredits(alunoId: number): Promise<UserCredits | undefined>;
+  createUserCredits(credits: InsertUserCredits): Promise<UserCredits>;
+  updateUserCredits(alunoId: number, creditsToConsume: number): Promise<UserCredits | undefined>;
+  addCreditsToUser(alunoId: number, creditsToAdd: number): Promise<UserCredits | undefined>;
+  logCreditUsage(usage: InsertCreditUsageLog): Promise<CreditUsageLog>;
+  getCreditUsageHistory(alunoId: number, limit?: number): Promise<CreditUsageLog[]>;
+  
+  // Credit packages operations
+  getCreditPackages(): Promise<CreditPackage[]>;
+  getCreditPackage(id: number): Promise<CreditPackage | undefined>;
+  createCreditPackage(packageData: InsertCreditPackage): Promise<CreditPackage>;
+  updateCreditPackage(id: number, updates: Partial<CreditPackage>): Promise<CreditPackage | undefined>;
+  
+  // Admin settings operations
+  getAdminSettings(category?: string): Promise<AdminSetting[]>;
+  getAdminSetting(key: string): Promise<AdminSetting | undefined>;
+  upsertAdminSetting(setting: InsertAdminSetting): Promise<AdminSetting>;
+  updateAdminSetting(key: string, value: string, modifiedBy?: number): Promise<AdminSetting | undefined>;
+  
+  // Admin users operations
+  isUserAdmin(alunoId: number): Promise<boolean>;
+  getAdminUser(alunoId: number): Promise<AdminUser | undefined>;
+  createAdminUser(adminUser: InsertAdminUser): Promise<AdminUser>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -336,6 +376,222 @@ export class DatabaseStorage implements IStorage {
       .where(eq(alunos.id, alunoId));
 
     return true;
+  }
+
+  // Credits operations
+  async getUserCredits(alunoId: number): Promise<UserCredits | undefined> {
+    const [credits] = await db
+      .select()
+      .from(userCredits)
+      .where(eq(userCredits.alunoId, alunoId));
+    return credits;
+  }
+
+  async createUserCredits(credits: InsertUserCredits): Promise<UserCredits> {
+    const [created] = await db
+      .insert(userCredits)
+      .values(credits)
+      .returning();
+    return created;
+  }
+
+  async updateUserCredits(alunoId: number, creditsToConsume: number): Promise<UserCredits | undefined> {
+    const [updated] = await db
+      .update(userCredits)
+      .set({ 
+        usedCredits: creditsToConsume,
+        updatedAt: new Date()
+      })
+      .where(eq(userCredits.alunoId, alunoId))
+      .returning();
+    return updated;
+  }
+
+  async addCreditsToUser(alunoId: number, creditsToAdd: number): Promise<UserCredits | undefined> {
+    // Get existing credits or create new record
+    let existing = await this.getUserCredits(alunoId);
+    
+    if (!existing) {
+      existing = await this.createUserCredits({
+        alunoId,
+        totalCredits: creditsToAdd,
+        usedCredits: 0
+      });
+      return existing;
+    }
+
+    const [updated] = await db
+      .update(userCredits)
+      .set({ 
+        totalCredits: existing.totalCredits + creditsToAdd,
+        updatedAt: new Date()
+      })
+      .where(eq(userCredits.alunoId, alunoId))
+      .returning();
+    return updated;
+  }
+
+  async logCreditUsage(usage: InsertCreditUsageLog): Promise<CreditUsageLog> {
+    const [logged] = await db
+      .insert(creditUsageLog)
+      .values(usage)
+      .returning();
+    return logged;
+  }
+
+  async getCreditUsageHistory(alunoId: number, limit = 50): Promise<CreditUsageLog[]> {
+    return await db
+      .select()
+      .from(creditUsageLog)
+      .where(eq(creditUsageLog.alunoId, alunoId))
+      .orderBy(desc(creditUsageLog.createdAt))
+      .limit(limit);
+  }
+
+  // Credit packages operations
+  async getCreditPackages(): Promise<CreditPackage[]> {
+    return await db
+      .select()
+      .from(creditPackages)
+      .where(eq(creditPackages.isActive, true))
+      .orderBy(creditPackages.creditsAmount);
+  }
+
+  async getCreditPackage(id: number): Promise<CreditPackage | undefined> {
+    const [pkg] = await db
+      .select()
+      .from(creditPackages)
+      .where(eq(creditPackages.id, id));
+    return pkg;
+  }
+
+  async createCreditPackage(packageData: InsertCreditPackage): Promise<CreditPackage> {
+    const [created] = await db
+      .insert(creditPackages)
+      .values(packageData)
+      .returning();
+    return created;
+  }
+
+  async updateCreditPackage(id: number, updates: Partial<CreditPackage>): Promise<CreditPackage | undefined> {
+    const [updated] = await db
+      .update(creditPackages)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(creditPackages.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Admin settings operations
+  async getAdminSettings(category?: string): Promise<AdminSetting[]> {
+    if (category) {
+      return await db
+        .select()
+        .from(adminSettings)
+        .where(and(
+          eq(adminSettings.category, category),
+          eq(adminSettings.isActive, true)
+        ))
+        .orderBy(adminSettings.settingKey);
+    }
+    
+    return await db
+      .select()
+      .from(adminSettings)
+      .where(eq(adminSettings.isActive, true))
+      .orderBy(adminSettings.category, adminSettings.settingKey);
+  }
+
+  async getAdminSetting(key: string): Promise<AdminSetting | undefined> {
+    const [setting] = await db
+      .select()
+      .from(adminSettings)
+      .where(eq(adminSettings.settingKey, key));
+    return setting;
+  }
+
+  async upsertAdminSetting(setting: InsertAdminSetting): Promise<AdminSetting> {
+    const existing = await this.getAdminSetting(setting.settingKey);
+    
+    if (existing) {
+      const [updated] = await db
+        .update(adminSettings)
+        .set({ ...setting, updatedAt: new Date() })
+        .where(eq(adminSettings.settingKey, setting.settingKey))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(adminSettings)
+        .values(setting)
+        .returning();
+      return created;
+    }
+  }
+
+  async updateAdminSetting(key: string, value: string, modifiedBy?: number): Promise<AdminSetting | undefined> {
+    const [updated] = await db
+      .update(adminSettings)
+      .set({ 
+        settingValue: value,
+        lastModifiedBy: modifiedBy,
+        updatedAt: new Date()
+      })
+      .where(eq(adminSettings.settingKey, key))
+      .returning();
+    return updated;
+  }
+
+  // Admin users operations
+  async isUserAdmin(alunoId: number): Promise<boolean> {
+    const [admin] = await db
+      .select()
+      .from(adminUsers)
+      .where(and(
+        eq(adminUsers.alunoId, alunoId),
+        eq(adminUsers.isActive, true)
+      ));
+    return !!admin;
+  }
+
+  async getAdminUser(alunoId: number): Promise<AdminUser | undefined> {
+    const [admin] = await db
+      .select()
+      .from(adminUsers)
+      .where(eq(adminUsers.alunoId, alunoId));
+    return admin;
+  }
+
+  async createAdminUser(adminUser: InsertAdminUser): Promise<AdminUser> {
+    const [created] = await db
+      .insert(adminUsers)
+      .values(adminUser)
+      .returning();
+    return created;
+  }
+
+  // Credit Analytics
+  async getCreditAnalytics() {
+    const query = `
+      SELECT 
+        COUNT(*) as total_transactions,
+        SUM(credits_used) as total_credits_used,
+        AVG(credits_used) as avg_credits_per_transaction,
+        operation_type,
+        COUNT(DISTINCT aluno_id) as unique_users
+      FROM credit_transactions 
+      WHERE created_at >= NOW() - INTERVAL '30 days'
+      GROUP BY operation_type
+      ORDER BY total_credits_used DESC;
+    `;
+    
+    try {
+      const result = await db.execute(query);
+      return result.rows;
+    } catch (error) {
+      console.error('Error fetching credit analytics:', error);
+      return [];
+    }
   }
 }
 
