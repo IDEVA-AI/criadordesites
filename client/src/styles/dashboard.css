@@ -1,0 +1,48 @@
+/* Dashboard Animation Classes */
+@keyframes slideUp {
+  from { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.stagger-children > * {
+  animation-delay: calc(var(--index) * 100ms);
+}
+
+/* Project Card Hover Effects */
+.project-card {
+  @apply transition-all duration-200 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300;
+}
+
+/* Button Primary */
+.btn-primary {
+  @apply transition-colors duration-200 bg-blue-600 hover:bg-blue-700;
+}
+
+/* Modern gradients */
+.gradient-blue-purple {
+  background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+}
+
+.gradient-emerald-blue {
+  background: linear-gradient(135deg, #10B981 0%, #3B82F6 100%);
+}
+
+/* Loading animation improvements */
+.loading-pulse {
+  @apply animate-pulse bg-slate-200 rounded;
+}
+
+/* Enhanced focus states */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+}

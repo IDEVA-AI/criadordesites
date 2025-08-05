@@ -1,0 +1,325 @@
+# Prompt Instrucional: Refatoração Dashboard "Criador de Sites IA"
+
+## 🎯 Objetivo
+Refatorar completamente a interface do dashboard seguindo princípios modernos de UI/UX e implementando design system baseado em shadcn/ui para melhorar usabilidade, consistência visual e experiência do usuário.
+
+## 📋 Contexto Atual
+- **Aplicação**: Dashboard para criação de sites com IA
+- **Tecnologia**: React + shadcn/ui + Tailwind CSS
+- **Estado atual**: Interface funcional mas inconsistente visualmente
+- **Usuário-alvo**: Criadores de conteúdo, pequenos empresários, profissionais
+
+## 🎨 Design System a Implementar
+
+### Cores (Tailwind Classes)
+```css
+/* Cores Primárias */
+--primary: #3B82F6 (blue-500)
+--primary-foreground: #FFFFFF
+--secondary: #10B981 (emerald-500) 
+--accent: #8B5CF6 (violet-500)
+
+/* Cores Neutras */
+--background: #FFFFFF
+--card: #F8FAFC (slate-50)
+--border: #E2E8F0 (slate-200)
+--muted: #64748B (slate-500)
+--muted-foreground: #475569 (slate-600)
+```
+
+### Tipografia
+```css
+/* Hierarquia Tipográfica */
+h1: text-2xl font-semibold (32px, 600)
+h2: text-xl font-medium (24px, 500)
+h3: text-lg font-medium (20px, 500)
+body: text-base font-normal (16px, 400)
+small: text-sm font-normal (14px, 400)
+xs: text-xs font-medium (12px, 500)
+```
+
+### Espaçamento (Sistema 8px)
+```css
+xs: 2 (8px)
+sm: 4 (16px) 
+md: 6 (24px)
+lg: 8 (32px)
+xl: 12 (48px)
+2xl: 16 (64px)
+```
+
+## 🏗️ Estrutura de Componentes Requerida
+
+### 1. Header Component
+```typescript
+interface HeaderProps {
+  title: string;
+  userInitials: string;
+  onNewProject: () => void;
+}
+```
+**Especificações:**
+- Logo à esquerda com ícone de lâmpada
+- Título "Criador de Sites IA" 
+- Botão "Novo Projeto" (primary) com ícone de "+"
+- Avatar do usuário à direita com iniciais
+- Altura fixa: h-16 (64px)
+- Background: bg-white border-b
+
+### 2. Stats Cards Grid
+```typescript
+interface StatsCardProps {
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: 'green' | 'blue' | 'purple' | 'gray';
+  subtitle?: string;
+}
+```
+**Layout:** grid-cols-1 md:grid-cols-2 lg:grid-cols-4
+**Cards:**
+- Total: 1 (ícone: FolderIcon, cor: blue)
+- Concluídos: 1 (ícone: CheckCircleIcon, cor: green)  
+- Andamento: 0 (ícone: ClockIcon, cor: purple)
+- Créditos: 80/100 (ícone: CreditCardIcon, cor: gray com progress bar)
+
+### 3. Project Grid Section
+```typescript
+interface ProjectGridProps {
+  projects: Project[];
+  onCreateNew: () => void;
+  onSearch: (query: string) => void;
+  onFilterStatus: (status: string) => void;
+}
+```
+
+**Funcionalidades:**
+- Search bar com ícone de busca
+- Filter dropdown para status
+- Grid responsivo: grid-cols-1 md:grid-cols-2 lg:grid-cols-3
+- Card "Criar Novo Projeto" sempre primeiro
+- Cards de projetos existentes
+
+### 4. Project Card Component
+```typescript
+interface ProjectCardProps {
+  id: string;
+  title: string;
+  description?: string;
+  status: 'draft' | 'progress' | 'completed';
+  progress: number;
+  createdAt: Date;
+  updatedAt: Date;
+  type: 'corporate' | 'personal' | 'ecommerce';
+  onView: (id: string) => void;
+  onEdit: (id: string) => void;
+}
+```
+
+## 🎯 Implementação Detalhada
+
+### Layout Principal
+```jsx
+<div className="min-h-screen bg-slate-50">
+  {/* Header */}
+  <Header />
+  
+  {/* Main Content */}
+  <main className="container mx-auto px-4 py-8 max-w-7xl">
+    {/* Hero Section */}
+    <section className="mb-8">
+      <div className="bg-gradient-to-r from-blue-50 to-violet-50 rounded-xl border border-blue-200 p-6">
+        <h1 className="text-2xl font-semibold text-slate-900 mb-2">
+          Pronto para criar algo incrível?
+        </h1>
+        <p className="text-slate-600 mb-4">
+          Inicie um novo projeto e deixe a IA criar um site profissional para você
+        </p>
+        <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
+          <Plus className="w-4 h-4 mr-2" />
+          Criar Novo Projeto
+        </Button>
+      </div>
+    </section>
+
+    {/* Stats Grid */}
+    <section className="mb-8">
+      <StatsGrid />
+    </section>
+
+    {/* Projects Section */}
+    <section>
+      <ProjectsSection />
+    </section>
+  </main>
+</div>
+```
+
+### Componentes shadcn/ui Necessários
+```bash
+# Instalar via CLI
+npx shadcn-ui@latest add button
+npx shadcn-ui@latest add card  
+npx shadcn-ui@latest add input
+npx shadcn-ui@latest add badge
+npx shadcn-ui@latest add dropdown-menu
+npx shadcn-ui@latest add progress
+npx shadcn-ui@latest add avatar
+npx shadcn-ui@latest add separator
+```
+
+### Estados e Interações
+
+#### Loading States
+```jsx
+// Para cards de stats
+<Card className="animate-pulse">
+  <div className="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
+  <div className="h-8 bg-slate-200 rounded w-1/2"></div>
+</Card>
+```
+
+#### Hover Effects
+```css
+/* Project Cards */
+.project-card {
+  @apply transition-all duration-200 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300;
+}
+
+/* Buttons */
+.btn-primary {
+  @apply transition-colors duration-200 bg-blue-600 hover:bg-blue-700;
+}
+```
+
+#### Interactive Elements
+- Todos os botões devem ter estados hover/focus/active
+- Cards clicáveis com cursor pointer
+- Feedback visual em todas as interações
+- Loading spinners para ações assíncronas
+
+## 📱 Responsividade Requerida
+
+### Mobile (< 768px)
+- Stack vertical de stats cards
+- Menu hambúrguer se necessário
+- Botões com min-height de 44px
+- Grid de projetos em coluna única
+
+### Tablet (768px - 1024px) 
+- Grid 2x2 para stats
+- Grid 2 colunas para projetos
+- Sidebar colapsível se aplicável
+
+### Desktop (> 1024px)
+- Layout completo conforme mockup
+- Hover states visíveis
+- Grid 4 colunas para stats
+- Grid 3+ colunas para projetos
+
+## 🔧 Funcionalidades Técnicas
+
+### Performance
+- Lazy loading para lista de projetos
+- Debounce de 300ms na busca
+- Skeleton loading durante fetch
+- Otimização de imagens se houver
+
+### Acessibilidade (WCAG 2.1 AA)
+```jsx
+// ARIA labels obrigatórios
+<button aria-label="Criar novo projeto">
+<input aria-label="Buscar projetos" />
+<div role="status" aria-live="polite"> // Para loading states
+```
+
+### Microinterações
+- Bounce effect nos botões ao clicar
+- Progress bar animado nos cards
+- Fade in/out para modals/tooltips
+- Smooth scroll se necessário
+
+## 🧪 Estados de Dados
+
+### Empty State (Sem Projetos)
+```jsx
+<div className="text-center py-12">
+  <div className="w-24 h-24 mx-auto mb-4 text-slate-300">
+    <FolderPlusIcon />
+  </div>
+  <h3 className="text-lg font-medium text-slate-900 mb-2">
+    Nenhum projeto ainda
+  </h3>
+  <p className="text-slate-500 mb-4">
+    Comece criando seu primeiro site com IA
+  </p>
+  <Button>Criar Primeiro Projeto</Button>
+</div>
+```
+
+### Error State
+```jsx
+<Alert variant="destructive">
+  <AlertCircle className="h-4 w-4" />
+  <AlertTitle>Erro ao carregar projetos</AlertTitle>
+  <AlertDescription>
+    Tente novamente em alguns instantes.
+  </AlertDescription>
+</Alert>
+```
+
+## 🎭 Animações e Transições
+
+### CSS Classes Customizadas
+```css
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+.stagger-children > * {
+  animation-delay: calc(var(--index) * 100ms);
+}
+```
+
+## 🔍 Testes de Qualidade
+
+### Checklist de Implementação
+- [ ] Todos os componentes seguem design system
+- [ ] Responsividade testada em 3 breakpoints
+- [ ] Estados de loading/error implementados
+- [ ] Navegação por teclado funcional
+- [ ] Contraste de cores >= 4.5:1
+- [ ] Performance: FCP < 2s, LCP < 2.5s
+- [ ] Zero erros de console
+- [ ] Compatibilidade: Chrome, Firefox, Safari
+
+### Validação UX
+- [ ] Hierarquia visual clara
+- [ ] CTAs destacados apropriadamente  
+- [ ] Feedback em todas as interações
+- [ ] Fluxo intuitivo de navegação
+- [ ] Consistência em padrões de design
+
+## 📄 Deliverables Esperados
+
+1. **Componentes React** com TypeScript
+2. **Estilos Tailwind** organizados
+3. **Hooks customizados** para estado/API
+4. **Documentação** dos componentes
+5. **Testes unitários** básicos
+6. **README** com instruções de uso
+
+---
+
+**Prioridade:** Alta
+**Timeline:** 2-3 sprints
+**Stakeholders:** Design Team, Frontend Team, Product Owner
+
+---
+
+*Este prompt deve ser usado como referência completa para implementação. Qualquer dúvida sobre especificações técnicas ou design, consultar o designer responsável.*
