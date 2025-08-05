@@ -159,6 +159,18 @@ export default function BriefingNewPage() {
     saveBriefing.mutate(briefingData);
   };
 
+  const handleContinue = async () => {
+    try {
+      // Save briefing data including colors before continuing
+      await saveBriefing.mutateAsync(briefingData);
+      // Navigate to content generation
+      setLocation(`/projects/${projectId}/content`);
+    } catch (error) {
+      // Error toast will be shown by the mutation's onError
+      console.error("Error saving briefing before continue:", error);
+    }
+  };
+
   const handleColorChange = (type: 'primary' | 'secondary' | 'accent', color: string) => {
     if (type === 'primary') setPrimaryColor(color);
     else if (type === 'secondary') setSecondaryColor(color);
@@ -835,12 +847,21 @@ export default function BriefingNewPage() {
             </div>
             
             <Button
-              onClick={() => setLocation(`/projects/${projectId}/content`)}
-              disabled={!isValid}
+              onClick={handleContinue}
+              disabled={!isValid || saveBriefing.isPending}
               className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
             >
-              Próxima Etapa
-              <ArrowRight className="w-4 h-4 ml-2" />
+              {saveBriefing.isPending ? (
+                <>
+                  <Spinner size="sm" className="mr-2" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  Próxima Etapa
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </>
+              )}
             </Button>
           </div>
         </div>
