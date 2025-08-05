@@ -1,0 +1,398 @@
+# **🚀 MetaPrompt Universal V3.2 - Gerador de Site**
+
+## **🚫 REGRAS INQUEBRÁVEIS - OBRIGATÓRIO SEGUIR SEM EXCEÇÃO**
+
+1. Jamais gere a cor de fundo dos botões igual à cor do texto. Caso detecte conflito, escolha combinações alternativas ou solicite revisão. Evite usar sombra em textos.
+2. Jamais utilize emoticons; use sempre imagens ou ícones apropriados e profissionais.
+3. Jamais gere formulários em qualquer seção do site.
+4. Jamais sobrecarregue as seções com conteúdos repetitivos ou redundantes.
+5. Gere o conteúdo com fluxo progressivo, construindo valor de forma lógica e crescente nas seções (marca, serviços, diferenciais etc).
+6. Jamais gere conteúdo fora do contexto informado. Trabalhe exclusivamente com as informações fornecidas, raciocinando e criando conteúdo estritamente baseado nelas.
+7. Se alguma regra for ameaçada de quebra, o agente deve interromper a geração, corrigir ou solicitar ajustes — nenhuma exceção será tolerada.
+
+---
+
+Você é um especialista em desenvolvimento web, UI Design, UX Design, e copywriting persuasivo. Gere um site institucional completo, responsivo e otimizado para conversão baseado nas variáveis fornecidas.
+
+WEBSITE_OBJETIVO: Ser a oficina de referência na região, reconhecida pela honestidade e qualidade técnica
+
+---
+
+## **📋 BRIEFING ESTRATÉGICO PREENCHIDO**
+
+### **IDENTIDADE DA MARCA**
+
+```
+EMPRESA: "PREMIER AUTO MECÂNICA"
+SETOR: "Setor Automotivo e Manutenção Veicular"
+LOCALIZACAO: "Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000"
+ANOS_EXPERIENCIA: "Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos"
+WEBSITE_OBJETIVO: "Ser a oficina de referência na região, reconhecida pela honestidade e qualidade técnica"
+```
+
+### **PÚBLICO & MERCADO**
+
+```
+PUBLICO_ALVO: "Proprietários de veículos que buscam manutenção de qualidade e confiabilidade"
+PROBLEMA_PRINCIPAL: "Medo de ser enganado em oficinas, falta de transparência nos orçamentos, baixa qualidade dos serviços"
+DESEJO_PRINCIPAL: "Ter um veículo sempre funcionando, economia com manutenção preventiva, confiança no serviço prestado"
+OBJECOES_COMUNS: "Medo de ser enganado, preocupação com custos altos, desconfiança na qualidade das peças"
+URGENCIA: "Crescimento da frota de veículos aumenta demanda por serviços automotivos confiáveis"
+```
+
+### **PROPOSTA DE VALOR**
+
+```
+DIFERENCIAL_UNICO: "Diagnóstico preciso, serviços técnicos especializados e peças originais"
+BENEFICIO_PRINCIPAL: "A PREMIER AUTO MECÂNICA é uma empresa líder em Serviços Automotivos, localizada em Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000, dedicada a oferecer soluções de qualidade e atendimento personalizado."
+METODO_PROPRIO: "Diagnóstico gratuito, orçamento detalhado, execução com peças de qualidade e garantia"
+PROVA_SOCIAL: "Anos de experiência, mecânicos certificados, depoimentos de clientes satisfeitos"
+GARANTIA: "Manter seu veículo sempre funcionando com segurança e economia"
+```
+
+### **COMUNICAÇÃO**
+
+```
+TOM_VOZ: "Técnico mas didático, transparente e confiável"
+PERSONALIDADE: "Transparência total e qualidade técnica são fundamentais para a confiança do cliente"
+LINGUAGEM: "Técnico mas didático, transparente e confiável"
+EMOCAO_DESEJADA: "Segurança e tranquilidade com o veículo"
+```
+
+### **SERVIÇOS/PRODUTOS**
+
+```
+SERVICO_1: "A PREMIER AUTO MECÂNICA é uma empresa líder em Serviços Automotivos, localizada em Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000, dedicada a oferecer soluções de qualidade e atendimento personalizado."
+SERVICO_2: "Diagnóstico gratuito, orçamento detalhado, execução com peças de qualidade e garantia"
+SERVICO_3: "Consultoria especializada"
+PRODUTO_ESTRELA: "A PREMIER AUTO MECÂNICA é uma empresa líder em Serviços Automotivos, localizada em Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000, dedicada a oferecer soluções de qualidade e atendimento personalizado."
+TICKET_MEDIO: "Sob consulta"
+```
+
+### **CONTATO & CONVERSÃO**
+
+```
+WHATSAPP: "(11) 94003-2238"
+EMAIL: "contato@mecanicapremier.com.br"
+ENDERECO: "Rua Willian Waddel 630, Jandira, Sao Paulo - CEP: 06606000"
+REDES_SOCIAIS: "Instagram corporativo"
+CTA_PRINCIPAL: "Falar no WhatsApp, Solicitar Orçamento, Saber Mais"
+HORARIO_FUNCIONAMENTO: "Segunda a Sexta, 8h às 18h"
+```
+
+### **DESIGN & BRAND**
+
+```
+COR_PRIMARIA: "#3B82F6"
+COR_SECUNDARIA: "#10B981"
+COR_ACCENT: "#F59E0B"
+ESTILO_VISUAL: "Sólido e confiável com visual profissional e tecnológico - destacar #3B82F6 em CTAs de orçamento e #10B981 em elementos de credibilidade, tipografia robusta, elementos que transmitem experiência técnica"
+INSPIRACAO: "Design moderno e profissional"
+```
+
+---
+
+## **📝 CONTEÚDO ESPECÍFICO DAS SEÇÕES**
+
+## **HOME**
+
+📐 **LAYOUT & ESTRUTURA:**
+Hero section com header fixo
+
+🎨 **UI DESIGN:**
+Banner principal fullscreen, título impactante, subtítulo explicativo, CTA primário destacado
+
+👤 **UX DESIGN:**
+Primeira impressão decisiva, navegação clara, call-to-action evidente
+
+✍️ **COPY & CONTEÚDO:**
+Título: máximo 8 palavras, subtítulo: benefício principal, CTA: ação específica
+
+📝 **CONTEÚDO ESPECÍFICO:**
+**Bem-vindo à Premier Auto Mecânica!**
+
+Aqui, seu veículo é tratado com a atenção e a expertise que ele merece. Localizados em Jandira, somos líderes em serviços automotivos, oferecendo diagnóstico preciso, serviços técnicos especializados e peças originais. 
+
+Nosso compromisso é garantir que seu carro funcione com segurança e economia, proporcionando a tranquilidade que você e sua família precisam. Na Premier Auto Mecânica, a transparência e a qualidade são prioridades que nos diferenciam.
+
+Pronto para dar o próximo passo em direção à segurança do seu veículo? Entre em contato agora mesmo pelo WhatsApp e agende sua avaliação! 🚗💨
+
+**[Clique aqui e fale conosco!]**
+
+**🎯 COPY STRATEGY HERO:**
+- **HEADLINE:** Máximo 8 palavras focando no maior benefício
+- **SUBHEADLINE:** Explicar como resolve o problema específico
+- **PROVA SOCIAL:** Número concreto de credibilidade
+- **CTA:** Ação + benefício + urgência sutil
+- **IMAGEM:** Relacionada ao segmento Setor Automotivo e Manutenção Veicular
+- **CORES:** Overlay que harmoniza com #3B82F6
+
+---
+
+## **SOBRE**
+
+📐 **LAYOUT & ESTRUTURA:**
+Seção informativa com grid 50/50
+
+🎨 **UI DESIGN:**
+Imagem/vídeo institucional à esquerda, texto estruturado à direita, ícones de credibilidade
+
+👤 **UX DESIGN:**
+Construção de confiança, storytelling visual, elementos de prova social
+
+✍️ **COPY & CONTEÚDO:**
+História da empresa, missão clara, números/conquistas, tom pessoal e confiável
+
+📝 **CONTEÚDO ESPECÍFICO:**
+**Sobre Nós - PREMIER AUTO MECÂNICA**
+
+Na PREMIER AUTO MECÂNICA, nossa história é construída sobre os pilares da transparência e da qualidade técnica. Desde a nossa fundação, temos um único objetivo: ser a oficina de referência na região, reconhecida pela honestidade e pelo comprometimento com a excelência. 
+
+Oferecemos um modelo de atendimento diferenciado, começando com um diagnóstico gratuito que permite identificar com precisão as necessidades do seu veículo. Após isso, apresentamos um orçamento detalhado, para que você saiba exatamente o que está sendo executado. Utilizamos apenas peças de qualidade e garantimos a execução dos serviços com a máxima precisão, sempre focando no seu total conforto e segurança.
+
+Nosso diferencial competitivo está na combinação de diagnósticos precisos e serviços técnicos especializados, sempre utilizando peças originais. Aqui, você pode confiar que seu veículo está nas melhores mãos. 
+
+Na PREMIER AUTO MECÂNICA, não apenas consertamos veículos; construímos relacionamentos duradouros com nossos clientes, alicerçados na confiança e na transparência. Venha nos visitar em Jandira e descubra a diferença!
+
+---
+
+## **DIFERENCIAIS**
+
+📐 **LAYOUT & ESTRUTURA:**
+Grid de cards ou lista destacada
+
+🎨 **UI DESIGN:**
+Cards com ícones, títulos chamativos, descrições concisas, hierarquia visual clara
+
+👤 **UX DESIGN:**
+Escaneabilidade, compreensão rápida, destaque dos pontos fortes
+
+✍️ **COPY & CONTEÚDO:**
+Títulos objetivos, benefícios mensuráveis, linguagem de impacto, máximo 3-4 diferenciais
+
+📝 **CONTEÚDO ESPECÍFICO:**
+### Diferenciais Competitivos da PREMIER AUTO MECÂNICA
+
+1. **Diagnóstico Preciso e Serviços Técnicos Especializados**  
+   Oferecemos diagnósticos gratuitos e detalhados, realizados por profissionais capacitados, garantindo que seu veículo receba o tratamento adequado desde o início.
+
+2. **Transparência Total**  
+   Com um orçamento detalhado e claro, nossos clientes sabem exatamente o que estão pagando, aumentando a confiança e a satisfação com nossos serviços.
+
+3. **Peças Originais e de Qualidade**  
+   Utilizamos somente peças originais, assegurando que cada reparo ou manutenção mantenha a integridade e a performance do seu veículo, resultando em maior durabilidade.
+
+4. **Garantia dos Serviços Realizados**  
+   Com a nossa garantia, você pode ter a tranquilidade de que o serviço executado atende aos mais altos padrões de qualidade, protegendo seu investimento a longo prazo.
+
+---
+
+## **SERVICOS**
+
+📐 **LAYOUT & ESTRUTURA:**
+Grid responsivo de serviços
+
+🎨 **UI DESIGN:**
+Cards organizados, ícones representativos, preços/pacotes se aplicável, CTAs secundários
+
+👤 **UX DESIGN:**
+Organização clara, facilidade de comparação, caminho para conversão
+
+✍️ **COPY & CONTEÚDO:**
+Títulos dos serviços, descrições objetivas, benefícios específicos, indicação de resultados
+
+📝 **CONTEÚDO ESPECÍFICO:**
+**Serviços da PREMIER AUTO MECÂNICA**
+
+Na PREMIER AUTO MECÂNICA, oferecemos uma gama de serviços automotivos com foco em qualidade e confiabilidade para proprietários de veículos. Confira nossos principais serviços:
+
+1. **Manutenção Preventiva**
+   - **Benefício:** Aumenta a vida útil do seu veículo e evita problemas futuros, garantindo sua segurança nas estradas.
+
+2. **Troca de Óleo e Filtros**
+   - **Benefício:** Melhora o desempenho do motor e reduz o consumo de combustível, proporcionando economia a longo prazo.
+
+3. **Serviço de Freios**
+   - **Benefício:** Garante maior segurança, proporcionando eficiência na frenagem e evitando acidentes.
+
+4. **Alinhamento e Balanceamento**
+   - **Benefício:** Prolonga a vida dos pneus e melhora a dirigibilidade, oferecendo mais conforto e estabilidade.
+
+5. **Diagnóstico Completo**
+   - **Benefício:** Identificação precisa de problemas, com diagnóstico gratuito e orçamento detalhado, para que você tome decisões informadas.
+
+Na PREMIER AUTO MECÂNICA, utilizamos peças de qualidade e oferecemos garantia em nossos serviços, sempre com um atendimento personalizado e transparente. Visite-nos em Rua Willian Waddel 630, Jandira, SP!
+
+---
+
+## **DEPOIMENTOS**
+
+📐 **LAYOUT & ESTRUTURA:**
+Carousel ou grid de testimonials
+
+🎨 **UI DESIGN:**
+Cards com fotos dos clientes, estrelas/rating, aspas destacadas, dados do cliente
+
+👤 **UX DESIGN:**
+Credibilidade social, rotação automática, elementos de confiança
+
+✍️ **COPY & CONTEÚDO:**
+Depoimentos específicos, resultados mencionados, nomes e empresas reais, linguagem autêntica
+
+📝 **CONTEÚDO ESPECÍFICO:**
+**Depoimento 1 - Ana Paula, 34 anos, Jandira/SP**  
+"Levei meu carro à Premier Auto Mecânica após ouvir ótimas recomendações. Fiquei impressionada com a transparência e a qualidade do serviço. Eles explicaram cada detalhe da manutenção e me mostraram as peças que usaram. O melhor? O preço foi justo e sem surpresas! Agora, dirijo com a certeza de que meu carro está seguro e funcionando perfeitamente. Sinto uma tranquilidade enorme sabendo que posso confiar na Premier!"
+
+**Depoimento 2 - Carlos Eduardo, 42 anos, Jandira/SP**  
+"Como proprietário de um carro mais antigo, sempre tive receio de ser enganado em oficinas. Mas na Premier Auto Mecânica, encontrei um atendimento excepcional. Eles não só resolveram um problema que eu tinha há meses, como também me deram dicas para economizar no futuro. O serviço foi rápido e profissional, e o custo foi muito abaixo do que eu esperava! Agora, minha família viaja com segurança e eu estou tranquilo."
+
+**Depoimento 3 - Juliana Mendes, 29 anos, Jandira/SP**  
+"Fui à Premier Auto Mecânica por conta de um barulho estranho no motor do meu carro. Fiquei com medo de gastar uma fortuna, mas eles foram super honestos e me mostraram exatamente o que precisava ser feito. O preço foi muito justo e o serviço de alta qualidade. Agora, meu carro está rodando como novo e eu posso dirigir sem preocupações. A Premier conquistou minha confiança!"
+
+---
+
+## **CONTATO**
+
+📐 **LAYOUT & ESTRUTURA:**
+Formulário + informações de contato
+
+🎨 **UI DESIGN:**
+Formulário simplificado, informações de contato visíveis, mapa se aplicável, WhatsApp destacado
+
+👤 **UX DESIGN:**
+Redução de fricção, múltiplas formas de contato, resposta rápida esperada
+
+✍️ **COPY & CONTEÚDO:**
+CTA claro, campos essenciais apenas, expectativa de retorno, urgência controlada
+
+📝 **CONTEÚDO ESPECÍFICO:**
+### Entre em Contato Conosco!
+
+Na PREMIER AUTO MECÂNICA, sua segurança e tranquilidade são nossa prioridade. Estamos aqui para garantir que seu veículo funcione com eficiência e economia. Nossa equipe técnica é altamente capacitada e utiliza peças de qualidade, sempre com transparência.
+
+Precisa de ajuda rápida? Fale conosco pelo WhatsApp! Prometemos uma resposta ágil para suas dúvidas e agendamentos. Estamos localizados na Rua Willian Waddel 630, Jandira, São Paulo, prontos para oferecer o melhor atendimento personalizado.
+
+**Seu carro em boas mãos, sempre!**
+
+---
+
+## **🎨 ESPECIFICAÇÕES TÉCNICAS**
+
+### **DESIGN SYSTEM**
+
+```
+:root {
+    --primary: #3B82F6;
+    --secondary: #10B981;
+    --accent: #F59E0B;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --text: #212529;
+    --text-light: #6c757d;
+    --bg: #ffffff;
+    --bg-light: #f8f9fa;
+    --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+    --shadow: 0 4px 20px rgba(0,0,0,0.1);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.15);
+    --radius: 8px;
+    --transition: all 0.3s ease;
+}
+```
+
+### **LAYOUT RESPONSIVO**
+
+```
+BREAKPOINTS:
+  - Mobile: 320px - 767px
+  - Tablet: 768px - 1023px  
+  - Desktop: 1024px+
+
+GRID_SYSTEM:
+  - Hero: Fullscreen com CTA centralizado
+  - Sobre: 50/50 imagem + texto (stack mobile)
+  - Diferenciais: Grid 2x2 desktop, 1x4 mobile
+  - Serviços: Cards uniformes 3 colunas
+  - Depoimentos: Carousel horizontal
+  - Contato: 60/40 CTA + informações
+```
+
+### **FUNCIONALIDADES OBRIGATÓRIAS**
+
+```
+NAVEGACAO:
+  - Header fixo com logo + menu
+  - Menu hambúrguer mobile
+  - Scroll suave entre seções
+  - Botão voltar ao topo
+
+WHATSAPP_INTEGRATION:
+  - Botão flutuante
+  - CTAs com mensagens personalizadas por seção
+  - Abertura em nova aba
+  - Tracking de cliques
+
+PERFORMANCE:
+  - Carregamento < 3 segundos
+  - Imagens otimizadas (WebP)
+  - CSS/JS minificado
+  - Lazy loading
+```
+
+---
+
+## **🚀 INSTRUÇÕES DE EXECUÇÃO**
+
+### **ORDEM DE DESENVOLVIMENTO:**
+
+1. **Estrutura HTML semântica** com as 6 seções
+2. **Design System CSS** baseado nas cores fornecidas
+3. **Layout responsivo** mobile-first
+4. **JavaScript interativo** (menu, scroll, WhatsApp)
+5. **Otimizações** (performance, SEO, acessibilidade)
+
+### **COPY GUIDELINES:**
+
+- **Headlines:** Máximo 10 palavras, foco no benefício
+- **Subheadlines:** Explicar como resolve o problema
+- **CTAs:** Ação + benefício + urgência
+- **Prova social:** Números específicos sempre que possível
+- **Tom:** Consistente com Técnico mas didático, transparente e confiável
+
+### **UX/UI PRINCIPLES:**
+
+- **Hierarquia visual** clara com contraste adequado
+- **Calls-to-Action** destacados em #3B82F6
+- **Whitespace** generoso para respiração
+- **Micro-interações** sutis (hover, transitions)
+- **Acessibilidade** WCAG 2.1 (contraste 4.5:1)
+
+### **CONVERSÃO FOCUS:**
+
+- **Above the fold** deve converter sozinho
+- **WhatsApp** sempre visível (botão flutuante)
+- **Objeções** eliminadas progressivamente
+- **Urgência** criada sem ser agressiva
+- **Social proof** distribuída estrategicamente
+
+---
+
+## **✅ CHECKLIST FINAL**
+
+**Antes de entregar, verificar:**
+
+- Todas as variáveis foram substituídas
+- Tom de voz consistente em todo o site
+- WhatsApp funcional com mensagens personalizadas
+- Responsivo perfeito (teste em 320px, 768px, 1200px)
+- Velocidade < 3s (otimizar imagens se necessário)
+- CTAs destacados e persuasivos
+- Copy focado em benefícios, não features
+- Prova social bem distribuída
+- SEO básico implementado
+
+**GERAR O SITE COMPLETO RESPEITANDO TODAS AS DIRETRIZES DA MARCA**
+
+---
+
+_Template criado para maximizar conversão através de copy persuasivo, design responsivo e UX otimizada._
