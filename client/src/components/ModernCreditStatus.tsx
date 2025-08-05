@@ -52,9 +52,9 @@ export function ModernCreditStatus() {
   }
 
   const getStatusColor = () => {
-    if (creditStatus.percentageUsed >= 90) return 'from-red-500 to-red-600';
-    if (creditStatus.percentageUsed >= 70) return 'from-orange-500 to-orange-600';
-    return 'from-green-500 to-green-600';
+    if (creditStatus.percentageUsed >= 90) return 'from-red-500 to-rose-600';
+    if (creditStatus.percentageUsed >= 70) return 'from-amber-500 to-orange-600';
+    return 'from-emerald-500 to-teal-600';
   };
 
   const getStatusIcon = () => {
@@ -91,14 +91,16 @@ export function ModernCreditStatus() {
   const statusInfo = getStatusMessage();
 
   return (
-    <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border-0 shadow-xl hover:shadow-2xl transition-all duration-300">
-      <CardHeader className="pb-3">
+    <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 border border-emerald-200/50 dark:border-slate-700/50 shadow-xl hover:shadow-2xl transition-all duration-300">
+      <CardHeader className="pb-3 bg-gradient-to-r from-emerald-500/5 to-blue-500/5 dark:from-emerald-500/10 dark:to-blue-500/10">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-            <div className={`p-2 rounded-full bg-gradient-to-r ${getStatusColor()} text-white`}>
-              <Coins className="h-4 w-4" />
+          <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-3">
+            <div className={`p-2.5 rounded-xl bg-gradient-to-r ${getStatusColor()} text-white shadow-lg`}>
+              <Coins className="h-5 w-5" />
             </div>
-            Status dos Créditos
+            <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
+              Status dos Créditos
+            </span>
           </CardTitle>
           {getStatusIcon()}
         </div>
@@ -106,12 +108,12 @@ export function ModernCreditStatus() {
       
       <CardContent className="space-y-6">
         {/* Credit Progress */}
-        <div className="space-y-3">
+        <div className="space-y-4 p-4 bg-gradient-to-r from-emerald-50/50 to-blue-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-xl border border-emerald-100/50 dark:border-slate-600/50">
           <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Créditos Utilizados
             </span>
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-xs border-emerald-200 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300">
               {creditStatus.usedCredits}/{creditStatus.totalCredits}
             </Badge>
           </div>
@@ -119,48 +121,48 @@ export function ModernCreditStatus() {
           <div className="relative">
             <Progress 
               value={creditStatus.percentageUsed} 
-              className="h-3 bg-gray-200 dark:bg-gray-700"
+              className="h-4 bg-slate-200 dark:bg-slate-700 border border-slate-300/50 dark:border-slate-600/50"
             />
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-xs font-semibold text-white drop-shadow-sm">
+              <span className="text-xs font-bold text-white drop-shadow-lg">
                 {creditStatus.percentageUsed}%
               </span>
             </div>
           </div>
           
-          <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
-            <span>0</span>
-            <span className="font-semibold text-lg text-gray-900 dark:text-white">
+          <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span className="font-medium">0</span>
+            <span className="font-bold text-xl bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
               {creditStatus.remainingCredits} restantes
             </span>
-            <span>{creditStatus.totalCredits}</span>
+            <span className="font-medium">{creditStatus.totalCredits}</span>
           </div>
         </div>
 
         {/* Status Message */}
-        <div className="text-center space-y-2 p-4 rounded-lg bg-gray-50 dark:bg-gray-800/50">
-          <h3 className="font-semibold text-gray-900 dark:text-white">
+        <div className="text-center space-y-3 p-5 rounded-xl bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-slate-800/80 dark:to-slate-700/80 border border-emerald-100 dark:border-slate-600">
+          <h3 className="font-bold text-slate-800 dark:text-slate-100 text-lg">
             {statusInfo.title}
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
             {statusInfo.message}
           </p>
         </div>
 
         {/* Credit Costs Info */}
-        <div className="space-y-2">
-          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
-            <Zap className="h-4 w-4" />
+        <div className="space-y-3">
+          <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+            <Zap className="h-4 w-4 text-amber-500" />
             Custos por Ação
           </h4>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded">
-              <div className="font-medium text-blue-700 dark:text-blue-300">Projeto Completo</div>
-              <div className="text-blue-600 dark:text-blue-400">{creditStatus.creditCosts?.completeProjectFlow || 25} créditos</div>
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="p-3 bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-800/30 rounded-lg border border-emerald-200/50 dark:border-emerald-700/50">
+              <div className="font-bold text-emerald-800 dark:text-emerald-200">Projeto Completo</div>
+              <div className="text-emerald-700 dark:text-emerald-300 font-semibold">{creditStatus.creditCosts?.completeProjectFlow || 25} créditos</div>
             </div>
-            <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded">
-              <div className="font-medium text-green-700 dark:text-green-300">Por Etapa</div>
-              <div className="text-green-600 dark:text-green-400">{creditStatus.creditCosts?.strategicVariables || 25} créditos</div>
+            <div className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-lg border border-blue-200/50 dark:border-blue-700/50">
+              <div className="font-bold text-blue-800 dark:text-blue-200">Por Etapa</div>
+              <div className="text-blue-700 dark:text-blue-300 font-semibold">{creditStatus.creditCosts?.strategicVariables || 25} créditos</div>
             </div>
           </div>
         </div>
@@ -168,13 +170,13 @@ export function ModernCreditStatus() {
         {/* Action Button */}
         {!creditStatus.canCreateProject && (
           <Button 
-            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+            className="w-full bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-600 hover:to-blue-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl border-0"
             onClick={() => {
               // Redirect to credits purchase or contact support
               window.open('mailto:suporte@criadordesitesia.com?subject=Solicitação de Créditos', '_blank');
             }}
           >
-            <ArrowUp className="h-4 w-4 mr-2" />
+            <ArrowUp className="h-5 w-5 mr-2" />
             {statusInfo.action}
           </Button>
         )}
@@ -200,14 +202,18 @@ export function CompactCreditStatus() {
   }
 
   return (
-    <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-100 dark:from-gray-700 dark:to-gray-800 rounded-lg">
-      <Coins className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+    <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-emerald-50 via-white to-blue-50 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800 rounded-xl border border-emerald-200/50 dark:border-slate-600/50 shadow-md">
+      <Coins className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+      <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
         {creditStatus.remainingCredits} créditos
       </span>
       <Badge 
         variant={creditStatus.canCreateProject ? "default" : "destructive"}
-        className="text-xs"
+        className={`text-xs font-semibold ${
+          creditStatus.canCreateProject 
+            ? "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700" 
+            : "bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700"
+        }`}
       >
         {creditStatus.canCreateProject ? "Ativo" : "Baixo"}
       </Badge>

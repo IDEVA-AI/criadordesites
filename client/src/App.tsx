@@ -47,6 +47,7 @@ function Router() {
       {isAuthenticated ? (
         <>
           <Route path="/" component={Dashboard} />
+          <Route path="/dashboard" component={Dashboard} />
           <Route path="/login" component={Dashboard} />
           <Route path="/register" component={Dashboard} />
           <Route path="/profile" component={Profile} />
