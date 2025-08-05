@@ -60,23 +60,9 @@ export default function Dashboard() {
       <Header onNewProject={() => setCreateModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto p-6">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <div className="text-center space-y-4">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-emerald-600 via-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Criador de Sites IA
-            </h1>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Transforme suas ideias em sites profissionais com o poder da inteligência artificial. 
-              Crie, personalize e publique em minutos.
-            </p>
-          </div>
-        </div>
-
         {/* Stats and Credits Grid */}
-        <div className="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="mb-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Quick Stats */}
-          <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
               <CardContent className="p-6">
                 <div className="flex items-center gap-3">
@@ -122,12 +108,9 @@ export default function Dashboard() {
                 </div>
               </CardContent>
             </Card>
-          </div>
-          
-          {/* Credit Status */}
-          <div className="flex justify-center">
+            
+            {/* Credit Status */}
             <CompactCreditStatus />
-          </div>
         </div>
 
         {/* Quick Actions */}

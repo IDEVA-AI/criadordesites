@@ -1,22 +1,20 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Coins, Zap, ArrowUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Coins, CheckCircle2, AlertTriangle, Zap, ArrowUp } from "lucide-react";
 
 interface CreditStatus {
   totalCredits: number;
   usedCredits: number;
   remainingCredits: number;
-  canCreateProject: boolean;
   percentageUsed: number;
-  creditCosts: {
-    completeProjectFlow: number;
+  canCreateProject: boolean;
+  creditCosts?: {
     strategicVariables: number;
     contentGeneration: number;
-    promptGeneration: number;
+    completeProjectFlow: number;
   };
 }
 
@@ -28,10 +26,9 @@ export function ModernCreditStatus() {
 
   if (isLoading) {
     return (
-      <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-800 dark:to-gray-900 border-0 shadow-lg">
+      <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 border border-emerald-200/50 dark:border-slate-700/50 shadow-xl">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-gray-300 rounded w-3/4"></div>
             <div className="h-8 bg-gray-300 rounded"></div>
             <div className="h-4 bg-gray-300 rounded w-1/2"></div>
           </div>
@@ -65,26 +62,25 @@ export function ModernCreditStatus() {
   };
 
   const getStatusMessage = () => {
-    if (!creditStatus.canCreateProject) {
+    const remainingCredits = creditStatus.remainingCredits;
+    if (remainingCredits <= 10) {
       return {
-        title: "Créditos Insuficientes",
-        message: "Você precisa de mais créditos para criar projetos",
-        action: "Adquirir Créditos"
+        title: "Créditos Baixos",
+        message: `Restam apenas ${remainingCredits} créditos este mês. Renovação automática no próximo ciclo.`,
+        action: "Ver Detalhes"
       };
     }
-    
-    if (creditStatus.percentageUsed >= 80) {
+    if (remainingCredits <= 25) {
       return {
-        title: "Poucos Créditos Restantes",
-        message: `Você pode criar mais ${Math.floor(creditStatus.remainingCredits / 25)} projeto(s)`,
-        action: "Considere Adquirir Mais"
+        title: "Atenção aos Créditos",
+        message: `${remainingCredits} créditos restantes este mês. Use com moderação.`,
+        action: "Gerenciar Uso"
       };
     }
-    
     return {
-      title: "Créditos Disponíveis",
-      message: `Você pode criar ${Math.floor(creditStatus.remainingCredits / 25)} projeto(s) completo(s)`,
-      action: "Criar Projeto"
+      title: "Créditos Mensais Disponíveis",
+      message: `${remainingCredits} de 100 créditos disponíveis este mês para seus projetos.`,
+      action: "Usar Créditos"
     };
   };
 
@@ -99,7 +95,7 @@ export function ModernCreditStatus() {
               <Coins className="h-5 w-5" />
             </div>
             <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-              Status dos Créditos
+              100 créditos
             </span>
           </CardTitle>
           {getStatusIcon()}
@@ -111,21 +107,21 @@ export function ModernCreditStatus() {
         <div className="space-y-4 p-4 bg-gradient-to-r from-emerald-50/50 to-blue-50/50 dark:from-slate-800/50 dark:to-slate-700/50 rounded-xl border border-emerald-100/50 dark:border-slate-600/50">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              Créditos Utilizados
+              Créditos Mensais
             </span>
-            <Badge variant="outline" className="text-xs border-emerald-200 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300">
-              {creditStatus.usedCredits}/{creditStatus.totalCredits}
+            <Badge className="text-xs bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700">
+              {creditStatus.remainingCredits} disponíveis
             </Badge>
           </div>
           
           <div className="relative">
             <Progress 
-              value={creditStatus.percentageUsed} 
+              value={(creditStatus.remainingCredits / creditStatus.totalCredits) * 100} 
               className="h-4 bg-slate-200 dark:bg-slate-700 border border-slate-300/50 dark:border-slate-600/50"
             />
             <div className="absolute inset-0 flex items-center justify-center">
               <span className="text-xs font-bold text-white drop-shadow-lg">
-                {creditStatus.percentageUsed}%
+                {Math.round((creditStatus.remainingCredits / creditStatus.totalCredits) * 100)}%
               </span>
             </div>
           </div>
@@ -194,29 +190,32 @@ export function CompactCreditStatus() {
 
   if (isLoading || !creditStatus) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-        <Coins className="h-4 w-4 text-gray-400" />
-        <span className="text-sm text-gray-500">Carregando...</span>
-      </div>
+      <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
+        <CardContent className="p-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-emerald-200 rounded w-3/4"></div>
+            <div className="h-8 bg-emerald-200 rounded w-1/2"></div>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-emerald-50 via-white to-blue-50 dark:from-slate-800 dark:via-slate-700 dark:to-slate-800 rounded-xl border border-emerald-200/50 dark:border-slate-600/50 shadow-md">
-      <Coins className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-      <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
-        {creditStatus.remainingCredits} créditos
-      </span>
-      <Badge 
-        variant={creditStatus.canCreateProject ? "default" : "destructive"}
-        className={`text-xs font-semibold ${
-          creditStatus.canCreateProject 
-            ? "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700" 
-            : "bg-red-100 text-red-700 border-red-300 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700"
-        }`}
-      >
-        {creditStatus.canCreateProject ? "Ativo" : "Baixo"}
-      </Badge>
-    </div>
+    <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
+      <CardContent className="p-6">
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-emerald-500 rounded-lg">
+            <Coins className="h-5 w-5 text-white" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-emerald-700">100 créditos</p>
+            <p className="text-2xl font-bold text-emerald-900">
+              {creditStatus.remainingCredits}
+            </p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
