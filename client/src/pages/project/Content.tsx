@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
-import { FileText, Zap, ArrowRight, ArrowLeft, Save, Smartphone, Monitor } from "lucide-react";
+import { FileText, Zap, ArrowRight, ArrowLeft, Save, Smartphone, Monitor, Edit3, Check, X } from "lucide-react";
 import { SITE_TYPES } from "@/types/project";
 import type { Project, ContentSection } from "@/types/project";
 
@@ -27,6 +27,7 @@ export default function ContentPage() {
   const [activeSection, setActiveSection] = useState<string>("");
   const [hasChanges, setHasChanges] = useState(false);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [editingSections, setEditingSections] = useState<Set<string>>(new Set());
 
   // Fetch project data
   const { data: project = {}, isLoading: projectLoading } = useQuery({
@@ -169,6 +170,42 @@ export default function ContentPage() {
   const handleSaveSection = (sectionKey: string) => {
     const content = contentData[sectionKey] || "";
     saveContentSection.mutate({ sectionKey, content });
+  };
+
+  const toggleEditSection = (sectionKey: string) => {
+    setEditingSections(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(sectionKey)) {
+        newSet.delete(sectionKey);
+      } else {
+        newSet.add(sectionKey);
+      }
+      return newSet;
+    });
+  };
+
+  const handleInlineSave = async (sectionKey: string) => {
+    try {
+      await saveContentSection.mutateAsync({
+        sectionKey,
+        content: contentData[sectionKey] || ""
+      });
+      setEditingSections(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(sectionKey);
+        return newSet;
+      });
+      toast({
+        title: "Seção salva",
+        description: `O conteúdo de ${getSectionDisplayName(sectionKey)} foi salvo com sucesso.`,
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar a seção.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleGenerateSection = async (sectionKey: string) => {
@@ -526,20 +563,64 @@ export default function ContentPage() {
                     {availableSections.map(sectionKey => (
                       <section 
                         key={sectionKey}
-                        className={`border-l-2 pl-4 ${
+                        className={`border-l-2 pl-4 relative group ${
                           sectionKey === activeSection ? 'border-primary bg-primary/5' : 'border-gray-200'
                         }`}
                       >
-                        <h2 className="font-semibold text-gray-900 mb-2">
-                          {getSectionDisplayName(sectionKey)}
-                        </h2>
-                        <div className="text-sm text-gray-700 whitespace-pre-wrap">
-                          {contentData[sectionKey] || (
-                            <span className="text-gray-400 italic">
-                              Conteúdo será gerado para esta seção...
-                            </span>
-                          )}
+                        <div className="flex items-center justify-between mb-2">
+                          <h2 className="font-semibold text-gray-900">
+                            {getSectionDisplayName(sectionKey)}
+                          </h2>
+                          <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            {!editingSections.has(sectionKey) ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => toggleEditSection(sectionKey)}
+                                className="h-6 w-6 p-0"
+                              >
+                                <Edit3 className="w-3 h-3" />
+                              </Button>
+                            ) : (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleInlineSave(sectionKey)}
+                                  disabled={saveContentSection.isPending}
+                                  className="h-6 w-6 p-0 text-green-600 hover:text-green-700"
+                                >
+                                  <Check className="w-3 h-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => toggleEditSection(sectionKey)}
+                                  className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                                >
+                                  <X className="w-3 h-3" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </div>
+                        
+                        {editingSections.has(sectionKey) ? (
+                          <Textarea
+                            value={contentData[sectionKey] || ""}
+                            onChange={(e) => handleContentChange(sectionKey, e.target.value)}
+                            className="text-sm resize-none min-h-[100px]"
+                            placeholder={`Digite o conteúdo para ${getSectionDisplayName(sectionKey)}...`}
+                          />
+                        ) : (
+                          <div className="text-sm text-gray-700 whitespace-pre-wrap">
+                            {contentData[sectionKey] || (
+                              <span className="text-gray-400 italic">
+                                Conteúdo será gerado para esta seção...
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </section>
                     ))}
                     
