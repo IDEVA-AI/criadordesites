@@ -77,9 +77,50 @@ export default function Dashboard() {
             </div>
           </div>
           <div>
-            <div className="bg-white rounded-lg shadow-sm border p-4">
-              <div className="text-sm font-medium text-gray-900 mb-2">Sistema de Créditos</div>
-              <div className="text-xs text-gray-600">Funcionalidade em desenvolvimento - controle de créditos para operações de IA</div>
+            <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-sm border border-blue-200 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                  <span className="text-white text-sm font-bold">✨</span>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-900">Créditos IA</div>
+                  <div className="text-xs text-gray-600">Sistema inteligente ativo</div>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-600">Status:</span>
+                  <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                    ✓ Funcionando
+                  </span>
+                </div>
+                
+                <div className="text-xs text-gray-600 leading-relaxed">
+                  Use créditos para gerar conteúdo com IA. O sistema controla automaticamente o uso para garantir qualidade e performance.
+                </div>
+                
+                <div className="mt-3 p-2 bg-white/60 rounded border border-blue-200">
+                  <div className="text-xs text-blue-700 font-medium mb-1">💡 Como usar seus créditos:</div>
+                  <div className="text-xs text-blue-600 space-y-1">
+                    <div className="flex justify-between">
+                      <span>• Gerar conteúdo</span>
+                      <span className="font-medium">1 crédito</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>• Criar estratégias</span>
+                      <span className="font-medium">5 créditos</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>• Fazer propostas</span>
+                      <span className="font-medium">2 créditos</span>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-xs text-blue-500 italic">
+                    💫 Cada operação cria conteúdo profissional com IA
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
