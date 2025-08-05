@@ -1868,15 +1868,6 @@ INSTRUÇÕES:
   });
 
   // Credit Management Routes
-  app.get('/api/credits/status', authMiddleware, async (req, res) => {
-    try {
-      const creditStatus = await getUserCreditStatus(req.aluno!.id);
-      res.json(creditStatus);
-    } catch (error) {
-      console.error("Error fetching credit status:", error);
-      res.status(500).json({ message: "Falha ao buscar status de créditos" });
-    }
-  });
 
   app.post('/api/credits/add', authMiddleware, async (req, res) => {
     try {
@@ -2035,30 +2026,77 @@ INSTRUÇÕES:
         userCredits = await storage.createUserCredits({
           alunoId,
           totalCredits: 100,
-          usedCredits: 0,
-          remainingCredits: 100
+          usedCredits: 0
         });
       }
 
       const remainingCredits = userCredits.totalCredits - userCredits.usedCredits;
-      const percentageUsed = Math.round((userCredits.usedCredits / userCredits.totalCredits) * 100);
+      const recentUsage = await storage.getRecentCreditUsage(alunoId, 10);
 
       res.json({
         totalCredits: userCredits.totalCredits,
         usedCredits: userCredits.usedCredits,
         remainingCredits,
-        canCreateProject: remainingCredits >= 25, // 25 credits per complete flow
-        percentageUsed,
-        creditCosts: {
-          completeProjectFlow: 25,
-          strategicVariables: 25,
-          contentGeneration: 25,
-          promptGeneration: 25
-        }
+        recentUsage: recentUsage || []
       });
     } catch (error) {
       console.error('Error getting credit status:', error);
-      res.status(500).json({ message: 'Erro interno do servidor' });
+      res.status(500).json({ message: 'Erro ao obter status dos créditos' });
+    }
+  });
+
+  // Credit deduction endpoint (for testing purposes)
+  app.post('/api/credits/deduct', authMiddleware, async (req, res) => {
+    try {
+      const { amount, reason = 'Manual deduction' } = req.body;
+      const alunoId = req.aluno!.id;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ message: "Quantidade inválida de créditos" });
+      }
+
+      // Get current credits
+      const userCredits = await storage.getUserCredits(alunoId);
+      if (!userCredits) {
+        return res.status(404).json({ message: "Créditos do usuário não encontrados" });
+      }
+
+      // Check if user has enough credits
+      const remainingCredits = userCredits.totalCredits - userCredits.usedCredits;
+      if (remainingCredits < amount) {
+        return res.status(400).json({ 
+          message: "Créditos insuficientes",
+          available: remainingCredits,
+          requested: amount
+        });
+      }
+
+      // Update used credits
+      const newUsedCredits = userCredits.usedCredits + amount;
+      await storage.updateUserCredits(alunoId, newUsedCredits);
+
+      // Log the usage
+      await storage.logCreditUsage({
+        alunoId,
+        projectId: null,
+        operationType: 'manual_deduction',
+        creditsConsumed: amount,
+        apiTokensUsed: 0,
+        operationDetails: {
+          reason,
+          timestamp: new Date().toISOString(),
+          success: true
+        }
+      });
+
+      res.json({ 
+        message: "Créditos deduzidos com sucesso",
+        deducted: amount,
+        remaining: userCredits.totalCredits - newUsedCredits
+      });
+    } catch (error) {
+      console.error('Error deducting credits:', error);
+      res.status(500).json({ message: "Erro ao deduzir créditos" });
     }
   });
 
