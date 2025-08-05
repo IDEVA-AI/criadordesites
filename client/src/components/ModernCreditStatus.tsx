@@ -184,51 +184,25 @@ export function CompactCreditStatus() {
 
   if (isLoading || !creditStatus) {
     return (
-      <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
-        <CardContent className="p-6">
-          <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-emerald-200 rounded w-3/4"></div>
-            <div className="h-8 bg-emerald-200 rounded w-1/2"></div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="animate-pulse space-y-2">
+        <div className="h-6 bg-slate-200 rounded w-16"></div>
+        <div className="h-2 bg-slate-200 rounded"></div>
+      </div>
     );
   }
 
   return (
-    <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
-      <CardContent className="p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-emerald-500 rounded-lg">
-            <Coins className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-emerald-700">Créditos Mensais</p>
-            <p className="text-2xl font-bold text-emerald-900">
-              {creditStatus.remainingCredits} disponíveis
-            </p>
-          </div>
-        </div>
-        
-        {/* Progress Bar */}
-        <div className="space-y-2">
-          <div className="relative">
-            <Progress 
-              value={(creditStatus.remainingCredits / creditStatus.totalCredits) * 100} 
-              className="h-3 bg-slate-200 border border-slate-300/50"
-            />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-xs font-semibold text-white drop-shadow-md">
-                {Math.round((creditStatus.remainingCredits / creditStatus.totalCredits) * 100)}%
-              </span>
-            </div>
-          </div>
-          <div className="flex justify-between text-xs text-emerald-600">
-            <span>0</span>
-            <span>{creditStatus.totalCredits}</span>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="space-y-2">
+      <div className="flex items-baseline justify-between">
+        <span className="text-xl font-bold text-slate-900">{creditStatus.remainingCredits}</span>
+        <span className="text-xs text-slate-500">/{creditStatus.totalCredits}</span>
+      </div>
+      <div className="relative">
+        <Progress 
+          value={(creditStatus.remainingCredits / creditStatus.totalCredits) * 100} 
+          className="h-2 bg-slate-200"
+        />
+      </div>
+    </div>
   );
 }

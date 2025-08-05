@@ -60,57 +60,69 @@ export default function Dashboard() {
       <Header onNewProject={() => setCreateModalOpen(true)} />
       
       <main className="max-w-7xl mx-auto p-6">
-        {/* Stats and Credits Grid */}
-        <div className="mb-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Quick Stats */}
-            <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-emerald-500 rounded-lg">
-                    <FolderOpen className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-emerald-700">Total de Projetos</p>
-                    <p className="text-2xl font-bold text-emerald-900">{projects.length}</p>
-                  </div>
+        {/* Compact Stats Grid */}
+        <div className="mb-6 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          {/* Total Projects */}
+          <Card className="group hover:shadow-md transition-all duration-200 border-slate-200/60">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-slate-600 mb-1">Total</p>
+                  <p className="text-xl font-bold text-slate-900">{projects.length}</p>
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200/50 hover:shadow-lg transition-all duration-300">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-500 rounded-lg">
-                    <Target className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-blue-700">Concluídos</p>
-                    <p className="text-2xl font-bold text-blue-900">
-                      {projects.filter(p => p.status === 'concluido').length}
-                    </p>
-                  </div>
+                <div className="p-2 bg-emerald-100 rounded-lg group-hover:bg-emerald-200 transition-colors">
+                  <FolderOpen className="h-4 w-4 text-emerald-600" />
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200/50 hover:shadow-lg transition-all duration-300">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-purple-500 rounded-lg">
-                    <TrendingUp className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-purple-700">Em Andamento</p>
-                    <p className="text-2xl font-bold text-purple-900">
-                      {projects.filter(p => p.status !== 'concluido').length}
-                    </p>
-                  </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* Completed */}
+          <Card className="group hover:shadow-md transition-all duration-200 border-slate-200/60">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-slate-600 mb-1">Concluídos</p>
+                  <p className="text-xl font-bold text-slate-900">
+                    {projects.filter(p => p.status === 'concluido').length}
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
-            
-            {/* Credit Status */}
-            <CompactCreditStatus />
+                <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
+                  <Target className="h-4 w-4 text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* In Progress */}
+          <Card className="group hover:shadow-md transition-all duration-200 border-slate-200/60">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-medium text-slate-600 mb-1">Andamento</p>
+                  <p className="text-xl font-bold text-slate-900">
+                    {projects.filter(p => p.status !== 'concluido').length}
+                  </p>
+                </div>
+                <div className="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
+                  <TrendingUp className="h-4 w-4 text-purple-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* Credits - Redesigned Compact */}
+          <Card className="group hover:shadow-md transition-all duration-200 border-slate-200/60">
+            <CardContent className="p-4">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-medium text-slate-600">Créditos</p>
+                  <Coins className="h-4 w-4 text-emerald-600" />
+                </div>
+                <CompactCreditStatus />
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Quick Actions */}
