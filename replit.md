@@ -61,7 +61,7 @@ The backend is built with Node.js and Express:
 4. **Prompt Assembly**: Final prompt generation with personalized visual guidelines for website builders
 
 ### Credit System
-- **Monthly Credits**: 100 credits per user (resets monthly)
+- **Monthly Credits**: 200 credits per user (resets monthly)
 - **Complete Project Flow**: 20 credits for full workflow (briefing → content → prompt)
   - Strategic Variables Generation: 5 credits
   - Content Section Generation: 5 credits per section (6 sections = 30 credits total, but capped at workflow limit)
@@ -69,6 +69,7 @@ The backend is built with Node.js and Express:
   - **Optimized Workflow**: Total capped at 20 credits for complete project
 - **Credit Verification**: System operational with database persistence (August 5, 2025)
 - **Individual Operation Costs**: Strategic Variables (5), Content Section (5), Business Analysis (10)
+- **Project Capacity**: 10 complete projects per user monthly with new 200-credit allocation
 
 ### Database Schema
 - **alunos**: User accounts with authentication data

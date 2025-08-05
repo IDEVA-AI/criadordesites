@@ -116,9 +116,9 @@ export const templateStructures = pgTable("template_structures", {
 export const userCredits = pgTable("user_credits", {
   id: serial("id").primaryKey(),
   alunoId: integer("aluno_id").notNull().references(() => alunos.id),
-  totalCredits: integer("total_credits").notNull().default(100), // 100 créditos iniciais
+  totalCredits: integer("total_credits").notNull().default(200), // 200 créditos iniciais
   usedCredits: integer("used_credits").notNull().default(0),
-  remainingCredits: integer("remaining_credits").notNull().default(100), // 100 créditos restantes iniciais
+  remainingCredits: integer("remaining_credits").notNull().default(200), // 200 créditos restantes iniciais
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -52,7 +52,7 @@ export const DEFAULT_ADMIN_SETTINGS = {
   'fallback_to_rules': { value: 'true', type: 'boolean', category: 'ai_config' },
   
   // Credit System
-  'default_user_credits': { value: '10', type: 'number', category: 'credits' },
+  'default_user_credits': { value: '200', type: 'number', category: 'credits' },
   'referral_bonus_credits': { value: '5', type: 'number', category: 'credits' },
   
   // General System

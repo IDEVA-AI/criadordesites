@@ -2038,9 +2038,10 @@ INSTRUÇÕES:
       
       // Initialize credits if user doesn't have any
       if (!userCredits) {
+        const defaultCredits = await adminService.getDefaultUserCredits();
         userCredits = await storage.createUserCredits({
           alunoId,
-          totalCredits: 100,
+          totalCredits: defaultCredits,
           usedCredits: 0
         });
       }
