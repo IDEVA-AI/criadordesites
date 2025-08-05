@@ -121,25 +121,19 @@ export function ModernCreditStatus() {
             />
             <div className="absolute inset-0 flex items-center justify-center">
               <span className="text-xs font-bold text-white drop-shadow-lg">
-                {Math.round((creditStatus.remainingCredits / creditStatus.totalCredits) * 100)}%
+                {creditStatus.remainingCredits} disponíveis
               </span>
             </div>
           </div>
           
           <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-medium">0</span>
-            <span className="font-bold text-xl bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-              {creditStatus.remainingCredits} restantes
-            </span>
-            <span className="font-medium">{creditStatus.totalCredits}</span>
+            <span className="font-medium">0 créditos</span>
+            <span className="font-medium">{creditStatus.totalCredits} créditos</span>
           </div>
         </div>
 
         {/* Status Message */}
-        <div className="text-center space-y-3 p-5 rounded-xl bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-slate-800/80 dark:to-slate-700/80 border border-emerald-100 dark:border-slate-600">
-          <h3 className="font-bold text-slate-800 dark:text-slate-100 text-lg">
-            {statusInfo.title}
-          </h3>
+        <div className="text-center space-y-2 p-4 rounded-xl bg-gradient-to-br from-emerald-50 to-blue-50 dark:from-slate-800/80 dark:to-slate-700/80 border border-emerald-100 dark:border-slate-600">
           <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
             {statusInfo.message}
           </p>
