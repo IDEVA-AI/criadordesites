@@ -77,48 +77,52 @@ export default function Dashboard() {
             </div>
           </div>
           <div>
-            <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-sm border border-blue-200 p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-bold">✨</span>
+            <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-lg shadow-lg border border-gray-700 p-4 text-white">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                    <span className="text-white text-sm">✨</span>
+                  </div>
+                  <div>
+                    <div className="text-sm font-medium">Créditos</div>
+                    <div className="text-xs text-gray-400">Sistema ativo</div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-sm font-medium text-gray-900">Créditos IA</div>
-                  <div className="text-xs text-gray-600">Sistema inteligente ativo</div>
+                <div className="flex items-center gap-2 text-blue-400 cursor-pointer hover:text-blue-300">
+                  <span className="text-sm font-medium">Sistema funcionando</span>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
                 </div>
               </div>
               
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-600">Status:</span>
-                  <span className="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">
-                    ✓ Funcionando
+              <div className="space-y-3">
+                <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full w-4/5"></div>
+                </div>
+                
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-green-400 flex items-center gap-1">
+                    <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                    Créditos diários usados primeiro
                   </span>
                 </div>
                 
-                <div className="text-xs text-gray-600 leading-relaxed">
-                  Use créditos para gerar conteúdo com IA. O sistema controla automaticamente o uso para garantir qualidade e performance.
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  <div className="p-2 bg-gray-800 rounded text-center">
+                    <div className="text-xs text-gray-400">Conteúdo</div>
+                    <div className="text-sm font-medium text-blue-400">1 crédito</div>
+                  </div>
+                  <div className="p-2 bg-gray-800 rounded text-center">
+                    <div className="text-xs text-gray-400">Estratégia</div>
+                    <div className="text-sm font-medium text-purple-400">5 créditos</div>
+                  </div>
                 </div>
                 
-                <div className="mt-3 p-2 bg-white/60 rounded border border-blue-200">
-                  <div className="text-xs text-blue-700 font-medium mb-1">💡 Como usar seus créditos:</div>
-                  <div className="text-xs text-blue-600 space-y-1">
-                    <div className="flex justify-between">
-                      <span>• Gerar conteúdo</span>
-                      <span className="font-medium">1 crédito</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>• Criar estratégias</span>
-                      <span className="font-medium">5 créditos</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>• Fazer propostas</span>
-                      <span className="font-medium">2 créditos</span>
-                    </div>
-                  </div>
-                  <div className="mt-2 text-xs text-blue-500 italic">
-                    💫 Cada operação cria conteúdo profissional com IA
-                  </div>
+                <div className="mt-2 text-xs text-gray-400 text-center">
+                  💫 IA profissional para seus projetos
                 </div>
               </div>
             </div>
