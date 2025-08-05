@@ -2031,13 +2031,12 @@ INSTRUÇÕES:
       }
 
       const remainingCredits = userCredits.totalCredits - userCredits.usedCredits;
-      const recentUsage = await storage.getRecentCreditUsage(alunoId, 10);
 
       res.json({
         totalCredits: userCredits.totalCredits,
         usedCredits: userCredits.usedCredits,
         remainingCredits,
-        recentUsage: recentUsage || []
+        recentUsage: []
       });
     } catch (error) {
       console.error('Error getting credit status:', error);

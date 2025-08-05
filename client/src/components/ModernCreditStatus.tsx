@@ -198,15 +198,34 @@ export function CompactCreditStatus() {
   return (
     <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200/50 hover:shadow-lg transition-all duration-300">
       <CardContent className="p-6">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-emerald-500 rounded-lg">
             <Coins className="h-5 w-5 text-white" />
           </div>
           <div>
-            <p className="text-sm font-medium text-emerald-700">100 créditos</p>
+            <p className="text-sm font-medium text-emerald-700">Créditos Mensais</p>
             <p className="text-2xl font-bold text-emerald-900">
-              {creditStatus.remainingCredits}
+              {creditStatus.remainingCredits} disponíveis
             </p>
+          </div>
+        </div>
+        
+        {/* Progress Bar */}
+        <div className="space-y-2">
+          <div className="relative">
+            <Progress 
+              value={(creditStatus.remainingCredits / creditStatus.totalCredits) * 100} 
+              className="h-3 bg-slate-200 border border-slate-300/50"
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-xs font-semibold text-white drop-shadow-md">
+                {Math.round((creditStatus.remainingCredits / creditStatus.totalCredits) * 100)}%
+              </span>
+            </div>
+          </div>
+          <div className="flex justify-between text-xs text-emerald-600">
+            <span>0</span>
+            <span>{creditStatus.totalCredits}</span>
           </div>
         </div>
       </CardContent>
