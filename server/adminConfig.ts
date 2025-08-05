@@ -31,13 +31,14 @@ export function decryptValue(text: string): string {
 
 // Credit costs configuration
 export const CREDIT_COSTS = {
-  'content_section': 1,
+  'content_section': 5,
   'strategic_variables': 5,
   'business_proposal': 2,
   'business_description': 3,
   'site_objectives': 2,
   'company_analysis': 3,
-  'business_summary': 1
+  'business_summary': 1,
+  'business_analysis': 10
 } as const;
 
 // Default admin settings for system initialization

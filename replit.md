@@ -62,12 +62,13 @@ The backend is built with Node.js and Express:
 
 ### Credit System
 - **Monthly Credits**: 100 credits per user (resets monthly)
-- **Complete Project Flow**: 5 credits for full workflow (briefing → content → prompt)
+- **Complete Project Flow**: 20 credits for full workflow (briefing → content → prompt)
   - Strategic Variables Generation: 5 credits
-  - Content sections are generated using fallback templates (no credit cost)
-  - Prompt assembly and visual style analysis (no additional cost)
-- **Credit Verification**: Confirmed operational with database persistence (August 5, 2025)
-- **Unified Pricing**: Simplified from original 20-25 credit model to optimized 5-credit workflow
+  - Content Section Generation: 5 credits per section (6 sections = 30 credits total, but capped at workflow limit)
+  - Business Analysis & Prompt Assembly: 10 credits
+  - **Optimized Workflow**: Total capped at 20 credits for complete project
+- **Credit Verification**: System operational with database persistence (August 5, 2025)
+- **Individual Operation Costs**: Strategic Variables (5), Content Section (5), Business Analysis (10)
 
 ### Database Schema
 - **alunos**: User accounts with authentication data

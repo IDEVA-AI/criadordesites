@@ -323,7 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/projects/:id/prompt', authMiddleware, async (req, res) => {
+  app.post('/api/projects/:id/prompt', authMiddleware, requireCredits('business_analysis'), async (req, res) => {
     try {
       const alunoId = req.aluno!.id;
       const projectId = parseInt(req.params.id);
@@ -347,6 +347,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       const prompt = await storage.upsertPrompt(promptData);
+      
+      // Consume credits for prompt generation and business analysis
+      await consumeCredits(alunoId, 'business_analysis', projectId, 0, {
+        promptType,
+        characterCount: promptData.characterCount,
+        projectName: project.name
+      });
       
       // Update project to completed with step 3 (final step)
       await storage.updateProject(projectId, alunoId, { 
@@ -1053,6 +1060,14 @@ INSTRUÇÕES:
       }
       
       // Fallback to rule-based generation for all content types
+      // Consume credits for fallback generation as well
+      if (type === 'content_section') {
+        await consumeCredits(req.aluno!.id, 'content_section', undefined, 0, {
+          sectionKey: context?.sectionKey,
+          fallbackGeneration: true
+        });
+      }
+      
       switch (type) {
         case 'business_proposal':
           const { companyName: propCompany, segment: propSegment, location: propLocation, siteType: propSiteType, businessSummary: propSummary } = context || {};
