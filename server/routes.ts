@@ -1989,6 +1989,38 @@ INSTRUÇÕES:
     }
   });
 
+  // Monthly limits endpoint
+  app.get('/api/monthly-limits/status', authMiddleware, async (req, res) => {
+    try {
+      const alunoId = req.user.id;
+      const currentDate = new Date();
+      const currentMonth = `${currentDate.getFullYear()}-${(currentDate.getMonth() + 1).toString().padStart(2, '0')}`;
+      
+      // Get user's project count for current month
+      const startOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+      const projectCount = await storage.getProjectCountByMonth(alunoId, startOfMonth);
+      
+      // Calculate reset date (first day of next month)
+      const resetDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+      
+      const freeProjectsLimit = 5; // 5 free projects per month
+      const projectsRemaining = Math.max(0, freeProjectsLimit - projectCount);
+      
+      res.json({
+        currentMonth,
+        projectsCreated: projectCount,
+        projectsRemaining,
+        freeProjectsLimit,
+        canCreateFreeProject: projectCount < freeProjectsLimit,
+        resetDate: resetDate.toISOString(),
+        isFreeTier: true,
+      });
+    } catch (error) {
+      console.error('Error getting monthly limits:', error);
+      res.status(500).json({ message: 'Erro interno do servidor' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

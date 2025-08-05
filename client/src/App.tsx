@@ -15,6 +15,7 @@ import BriefingNew from "@/pages/project/BriefingNew";
 import Content from "@/pages/project/Content";
 import Prompt from "@/pages/project/Prompt";
 import NotFound from "@/pages/not-found";
+import MonthlyLimitsTest from "@/pages/MonthlyLimitsTest";
 
 function Router() {
   const { isAuthenticated, isLoading, aluno } = useAuth();
@@ -56,6 +57,7 @@ function Router() {
           <Route path="/projects/:id/briefing-new" component={BriefingNew} />
           <Route path="/projects/:id/content" component={Content} />
           <Route path="/projects/:id/prompt" component={Prompt} />
+          <Route path="/test-monthly-limits" component={MonthlyLimitsTest} />
         </>
       ) : (
         /* Landing page for non-authenticated users */

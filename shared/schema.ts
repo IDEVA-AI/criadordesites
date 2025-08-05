@@ -171,6 +171,21 @@ export const adminUsers = pgTable("admin_users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Monthly limits for free users - allows 4-5 projects per month for free
+export const monthlyLimits = pgTable("monthly_limits", {
+  id: serial("id").primaryKey(),
+  alunoId: integer("aluno_id").references(() => alunos.id).notNull(),
+  month: varchar("month", { length: 7 }).notNull(), // Format: 'YYYY-MM'
+  projectsCreated: integer("projects_created").default(0).notNull(),
+  creditsUsed: integer("credits_used").default(0).notNull(),
+  freeProjectsLimit: integer("free_projects_limit").default(5).notNull(), // Monthly free project limit
+  bonusCreditsGranted: integer("bonus_credits_granted").default(0).notNull(), // Free credits given this month
+  isFreeTier: boolean("is_free_tier").default(true).notNull(), // User is on free tier
+  resetDate: timestamp("reset_date").notNull(), // When the month resets
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Authentication schemas
 export const insertAlunoSchema = createInsertSchema(alunos).omit({
   id: true,

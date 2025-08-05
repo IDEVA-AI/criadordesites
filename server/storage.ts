@@ -10,6 +10,7 @@ import {
   creditPackages,
   adminSettings,
   adminUsers,
+  monthlyLimits,
   type Aluno,
   type InsertAluno,
   type Project,
@@ -73,6 +74,12 @@ export interface IStorage {
   
   // Credits operations
   getUserCredits(alunoId: number): Promise<UserCredits | undefined>;
+  
+  // Monthly limits operations
+  findMonthlyLimit(alunoId: number, month: string): Promise<any | undefined>;
+  createMonthlyLimit(data: any): Promise<any>;
+  updateMonthlyLimit(alunoId: number, month: string, updates: any): Promise<any>;
+  getProjectCountByMonth(alunoId: number, startOfMonth: Date): Promise<number>;
   createUserCredits(credits: InsertUserCredits): Promise<UserCredits>;
   updateUserCredits(alunoId: number, creditsToConsume: number): Promise<UserCredits | undefined>;
   addCreditsToUser(alunoId: number, creditsToAdd: number): Promise<UserCredits | undefined>;
@@ -385,6 +392,58 @@ export class DatabaseStorage implements IStorage {
       .from(userCredits)
       .where(eq(userCredits.alunoId, alunoId));
     return credits;
+  }
+
+  // Monthly limits operations
+  async findMonthlyLimit(alunoId: number, month: string): Promise<any | undefined> {
+    try {
+      const results = await db.select().from(monthlyLimits)
+        .where(and(eq(monthlyLimits.alunoId, alunoId), eq(monthlyLimits.month, month)))
+        .limit(1);
+      return results[0];
+    } catch (error) {
+      console.error("Error finding monthly limit:", error);
+      return undefined;
+    }
+  }
+
+  async createMonthlyLimit(data: any): Promise<any> {
+    try {
+      const results = await db.insert(monthlyLimits).values(data).returning();
+      return results[0];
+    } catch (error) {
+      console.error("Error creating monthly limit:", error);
+      throw error;
+    }
+  }
+
+  async updateMonthlyLimit(alunoId: number, month: string, updates: any): Promise<any> {
+    try {
+      const results = await db.update(monthlyLimits)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(and(eq(monthlyLimits.alunoId, alunoId), eq(monthlyLimits.month, month)))
+        .returning();
+      return results[0];
+    } catch (error) {
+      console.error("Error updating monthly limit:", error);
+      throw error;
+    }
+  }
+
+  async getProjectCountByMonth(alunoId: number, startOfMonth: Date): Promise<number> {
+    try {
+      const count = await db
+        .select({ count: db.sql`count(*)` })
+        .from(projects)
+        .where(and(
+          eq(projects.alunoId, alunoId),
+          db.sql`${projects.createdAt} >= ${startOfMonth}`
+        ));
+      return parseInt(count[0]?.count?.toString() || '0');
+    } catch (error) {
+      console.error("Error getting project count by month:", error);
+      return 0;
+    }
   }
 
   async createUserCredits(credits: InsertUserCredits): Promise<UserCredits> {
