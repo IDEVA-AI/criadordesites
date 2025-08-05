@@ -37,7 +37,7 @@ import {
   type RegisterData,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, gte, sql } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
 export interface IStorage {
@@ -433,11 +433,11 @@ export class DatabaseStorage implements IStorage {
   async getProjectCountByMonth(alunoId: number, startOfMonth: Date): Promise<number> {
     try {
       const count = await db
-        .select({ count: db.sql`count(*)` })
+        .select({ count: sql`count(*)` })
         .from(projects)
         .where(and(
           eq(projects.alunoId, alunoId),
-          db.sql`${projects.createdAt} >= ${startOfMonth}`
+          gte(projects.createdAt, startOfMonth)
         ));
       return parseInt(count[0]?.count?.toString() || '0');
     } catch (error) {
@@ -449,16 +449,22 @@ export class DatabaseStorage implements IStorage {
   async createUserCredits(credits: InsertUserCredits): Promise<UserCredits> {
     const [created] = await db
       .insert(userCredits)
-      .values(credits)
+      .values({
+        ...credits,
+        totalCredits: 100, // Garantir 100 créditos iniciais
+        remainingCredits: 100, // Garantir 100 créditos restantes iniciais
+        usedCredits: 0
+      })
       .returning();
     return created;
   }
 
-  async updateUserCredits(alunoId: number, creditsToConsume: number): Promise<UserCredits | undefined> {
+  async updateUserCredits(alunoId: number, newUsedCredits: number): Promise<UserCredits | undefined> {
     const [updated] = await db
       .update(userCredits)
       .set({ 
-        usedCredits: creditsToConsume,
+        usedCredits: newUsedCredits,
+        remainingCredits: sql`${userCredits.totalCredits} - ${newUsedCredits}`,
         updatedAt: new Date()
       })
       .where(eq(userCredits.alunoId, alunoId))

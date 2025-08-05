@@ -16,6 +16,7 @@ import Content from "@/pages/project/Content";
 import Prompt from "@/pages/project/Prompt";
 import NotFound from "@/pages/not-found";
 import MonthlyLimitsTest from "@/pages/MonthlyLimitsTest";
+import CreditTest from "@/pages/CreditTest";
 
 function Router() {
   const { isAuthenticated, isLoading, aluno } = useAuth();
@@ -58,6 +59,7 @@ function Router() {
           <Route path="/projects/:id/content" component={Content} />
           <Route path="/projects/:id/prompt" component={Prompt} />
           <Route path="/test-monthly-limits" component={MonthlyLimitsTest} />
+          <Route path="/test-credits" component={CreditTest} />
         </>
       ) : (
         /* Landing page for non-authenticated users */

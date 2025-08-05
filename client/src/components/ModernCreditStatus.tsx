@@ -1,53 +1,39 @@
-import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { 
-  Sparkles, 
-  ChevronRight, 
-  Zap, 
-  TrendingUp,
-  Clock,
-  AlertCircle,
-  CheckCircle
-} from 'lucide-react';
-import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Coins, Zap, ArrowUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 
-interface CreditStatusData {
-  availableCredits: number;
-  usedCredits: number;
+interface CreditStatus {
   totalCredits: number;
-  usagePercentage: number;
-  dailyUsage: number;
-  recentTransactions: Array<{
-    id: number;
-    creditsUsed: number;
-    operationType: string;
-    description: string;
-    createdAt: string;
-  }>;
+  usedCredits: number;
+  remainingCredits: number;
+  canCreateProject: boolean;
+  percentageUsed: number;
+  creditCosts: {
+    completeProjectFlow: number;
+    strategicVariables: number;
+    contentGeneration: number;
+    promptGeneration: number;
+  };
 }
 
 export function ModernCreditStatus() {
-  const [showDetails, setShowDetails] = useState(false);
-  
-  const { data: creditStatus, isLoading, error } = useQuery<CreditStatusData>({
+  const { data: creditStatus, isLoading, error } = useQuery<CreditStatus>({
     queryKey: ['/api/credits/status'],
-    refetchInterval: 30000,
+    refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   if (isLoading) {
     return (
-      <Card className="w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white border-gray-700">
+      <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-800 dark:to-gray-900 border-0 shadow-lg">
         <CardContent className="p-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="h-6 bg-gray-700 rounded w-20 animate-pulse"></div>
-              <div className="h-6 bg-gray-700 rounded w-24 animate-pulse"></div>
-            </div>
-            <div className="h-3 bg-gray-700 rounded animate-pulse"></div>
-            <div className="h-4 bg-gray-700 rounded w-3/4 animate-pulse"></div>
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-gray-300 rounded w-3/4"></div>
+            <div className="h-8 bg-gray-300 rounded"></div>
+            <div className="h-4 bg-gray-300 rounded w-1/2"></div>
           </div>
         </CardContent>
       </Card>
@@ -56,188 +42,175 @@ export function ModernCreditStatus() {
 
   if (error || !creditStatus) {
     return (
-      <Card className="w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white border-gray-700">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 text-blue-400" />
-              <span className="text-lg font-medium">Créditos</span>
-            </div>
-            <div className="flex items-center gap-2 text-blue-400">
-              <span className="text-sm">Carregando...</span>
-              <ChevronRight className="h-4 w-4" />
-            </div>
-          </div>
+      <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800">
+        <CardContent className="p-6 text-center">
+          <AlertTriangle className="h-8 w-8 text-red-500 mx-auto mb-2" />
+          <p className="text-red-700 dark:text-red-300">Erro ao carregar status dos créditos</p>
         </CardContent>
       </Card>
     );
   }
 
-  const progressPercentage = Math.max(0, 100 - creditStatus.usagePercentage);
-  const isLowCredits = creditStatus.availableCredits < 10;
-  const isDailyLimitHigh = creditStatus.dailyUsage > 20;
+  const getStatusColor = () => {
+    if (creditStatus.percentageUsed >= 90) return 'from-red-500 to-red-600';
+    if (creditStatus.percentageUsed >= 70) return 'from-orange-500 to-orange-600';
+    return 'from-green-500 to-green-600';
+  };
+
+  const getStatusIcon = () => {
+    if (!creditStatus.canCreateProject) {
+      return <AlertTriangle className="h-5 w-5 text-red-500" />;
+    }
+    return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+  };
+
+  const getStatusMessage = () => {
+    if (!creditStatus.canCreateProject) {
+      return {
+        title: "Créditos Insuficientes",
+        message: "Você precisa de mais créditos para criar projetos",
+        action: "Adquirir Créditos"
+      };
+    }
+    
+    if (creditStatus.percentageUsed >= 80) {
+      return {
+        title: "Poucos Créditos Restantes",
+        message: `Você pode criar mais ${Math.floor(creditStatus.remainingCredits / 25)} projeto(s)`,
+        action: "Considere Adquirir Mais"
+      };
+    }
+    
+    return {
+      title: "Créditos Disponíveis",
+      message: `Você pode criar ${Math.floor(creditStatus.remainingCredits / 25)} projeto(s) completo(s)`,
+      action: "Criar Projeto"
+    };
+  };
+
+  const statusInfo = getStatusMessage();
 
   return (
-    <Card className="w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white border-gray-700 hover:shadow-lg transition-all duration-300">
-      <CardContent className="p-6">
-        <div className="space-y-4">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 text-blue-400" />
-              <span className="text-lg font-medium">Créditos</span>
+    <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900 border-0 shadow-xl hover:shadow-2xl transition-all duration-300">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <div className={`p-2 rounded-full bg-gradient-to-r ${getStatusColor()} text-white`}>
+              <Coins className="h-4 w-4" />
             </div>
-            <div 
-              className="flex items-center gap-2 text-blue-400 cursor-pointer hover:text-blue-300 transition-colors"
-              onClick={() => setShowDetails(!showDetails)}
-            >
-              <span className="text-sm font-medium">{creditStatus.availableCredits} restantes</span>
-              <ChevronRight className={`h-4 w-4 transition-transform ${showDetails ? 'rotate-90' : ''}`} />
-            </div>
-          </div>
-
-          {/* Progress Bar */}
-          <div className="space-y-2">
-            <Progress 
-              value={progressPercentage} 
-              className={`h-2 ${
-                isLowCredits 
-                  ? 'bg-red-900 [&>div]:bg-red-500' 
-                  : 'bg-blue-900 [&>div]:bg-gradient-to-r [&>div]:from-blue-500 [&>div]:to-blue-400'
-              }`}
-            />
-            
-            {/* Status Message */}
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                {isLowCredits ? (
-                  <>
-                    <AlertCircle className="h-3 w-3 text-red-400" />
-                    <span className="text-red-300">Créditos baixos - recarregue em breve</span>
-                  </>
-                ) : isDailyLimitHigh ? (
-                  <>
-                    <TrendingUp className="h-3 w-3 text-yellow-400" />
-                    <span className="text-yellow-300">Uso alto hoje - {creditStatus.dailyUsage} créditos</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className="h-3 w-3 text-green-400" />
-                    <span className="text-green-300">Créditos diários usados primeiro</span>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Detailed View */}
-          {showDetails && (
-            <div className="space-y-4 pt-4 border-t border-gray-700">
-              {/* Usage Stats */}
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="space-y-1">
-                  <div className="text-xl font-bold text-green-400">
-                    {creditStatus.availableCredits}
-                  </div>
-                  <div className="text-xs text-gray-400">Disponíveis</div>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-xl font-bold text-blue-400">
-                    {creditStatus.usedCredits}
-                  </div>
-                  <div className="text-xs text-gray-400">Utilizados</div>
-                </div>
-                <div className="space-y-1">
-                  <div className="text-xl font-bold text-purple-400">
-                    {creditStatus.dailyUsage || 0}
-                  </div>
-                  <div className="text-xs text-gray-400">Hoje</div>
-                </div>
-              </div>
-
-              {/* Cost Information */}
-              <div className="space-y-3">
-                <div className="text-sm font-medium text-gray-300">Custos por operação:</div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center justify-between p-2 bg-gray-800 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <Zap className="h-3 w-3 text-blue-400" />
-                      <span className="text-xs">Conteúdo</span>
-                    </div>
-                    <Badge variant="secondary" className="bg-blue-900 text-blue-300 text-xs">
-                      1 crédito
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-800 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="h-3 w-3 text-purple-400" />
-                      <span className="text-xs">Estratégias</span>
-                    </div>
-                    <Badge variant="secondary" className="bg-purple-900 text-purple-300 text-xs">
-                      5 créditos
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-800 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="h-3 w-3 text-green-400" />
-                      <span className="text-xs">Propostas</span>
-                    </div>
-                    <Badge variant="secondary" className="bg-green-900 text-green-300 text-xs">
-                      2 créditos
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-800 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-3 w-3 text-yellow-400" />
-                      <span className="text-xs">Descrições</span>
-                    </div>
-                    <Badge variant="secondary" className="bg-yellow-900 text-yellow-300 text-xs">
-                      3 créditos
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-
-              {/* Recent Activity */}
-              {creditStatus.recentTransactions && creditStatus.recentTransactions.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-sm font-medium text-gray-300">Atividade recente:</div>
-                  <div className="space-y-1 max-h-32 overflow-y-auto">
-                    {creditStatus.recentTransactions.slice(0, 3).map((transaction) => (
-                      <div 
-                        key={transaction.id}
-                        className="flex justify-between items-center text-xs p-2 bg-gray-800 rounded"
-                      >
-                        <div className="flex-1 truncate">
-                          <div className="text-white">{transaction.description}</div>
-                          <div className="text-gray-400">
-                            {new Date(transaction.createdAt).toLocaleDateString('pt-BR')}
-                          </div>
-                        </div>
-                        <Badge variant="outline" className="bg-red-900 text-red-300 border-red-700 text-xs ml-2">
-                          -{transaction.creditsUsed}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Action Button */}
-              {isLowCredits && (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full border-blue-600 text-blue-400 hover:bg-blue-900 hover:text-blue-300"
-                  onClick={() => alert('Entre em contato com o suporte para recarregar seus créditos')}
-                >
-                  Recarregar Créditos
-                </Button>
-              )}
-            </div>
-          )}
+            Status dos Créditos
+          </CardTitle>
+          {getStatusIcon()}
         </div>
+      </CardHeader>
+      
+      <CardContent className="space-y-6">
+        {/* Credit Progress */}
+        <div className="space-y-3">
+          <div className="flex justify-between items-center">
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+              Créditos Utilizados
+            </span>
+            <Badge variant="outline" className="text-xs">
+              {creditStatus.usedCredits}/{creditStatus.totalCredits}
+            </Badge>
+          </div>
+          
+          <div className="relative">
+            <Progress 
+              value={creditStatus.percentageUsed} 
+              className="h-3 bg-gray-200 dark:bg-gray-700"
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-xs font-semibold text-white drop-shadow-sm">
+                {creditStatus.percentageUsed}%
+              </span>
+            </div>
+          </div>
+          
+          <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
+            <span>0</span>
+            <span className="font-semibold text-lg text-gray-900 dark:text-white">
+              {creditStatus.remainingCredits} restantes
+            </span>
+            <span>{creditStatus.totalCredits}</span>
+          </div>
+        </div>
+
+        {/* Status Message */}
+        <div className="text-center space-y-2 p-4 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+          <h3 className="font-semibold text-gray-900 dark:text-white">
+            {statusInfo.title}
+          </h3>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {statusInfo.message}
+          </p>
+        </div>
+
+        {/* Credit Costs Info */}
+        <div className="space-y-2">
+          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+            <Zap className="h-4 w-4" />
+            Custos por Ação
+          </h4>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded">
+              <div className="font-medium text-blue-700 dark:text-blue-300">Projeto Completo</div>
+              <div className="text-blue-600 dark:text-blue-400">{creditStatus.creditCosts?.completeProjectFlow || 25} créditos</div>
+            </div>
+            <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded">
+              <div className="font-medium text-green-700 dark:text-green-300">Por Etapa</div>
+              <div className="text-green-600 dark:text-green-400">{creditStatus.creditCosts?.strategicVariables || 25} créditos</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Button */}
+        {!creditStatus.canCreateProject && (
+          <Button 
+            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-105"
+            onClick={() => {
+              // Redirect to credits purchase or contact support
+              window.open('mailto:suporte@criadordesitesia.com?subject=Solicitação de Créditos', '_blank');
+            }}
+          >
+            <ArrowUp className="h-4 w-4 mr-2" />
+            {statusInfo.action}
+          </Button>
+        )}
       </CardContent>
     </Card>
+  );
+}
+
+// Compact version for dashboard
+export function CompactCreditStatus() {
+  const { data: creditStatus, isLoading } = useQuery<CreditStatus>({
+    queryKey: ['/api/credits/status'],
+    refetchInterval: 30000,
+  });
+
+  if (isLoading || !creditStatus) {
+    return (
+      <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
+        <Coins className="h-4 w-4 text-gray-400" />
+        <span className="text-sm text-gray-500">Carregando...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-50 to-indigo-100 dark:from-gray-700 dark:to-gray-800 rounded-lg">
+      <Coins className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        {creditStatus.remainingCredits} créditos
+      </span>
+      <Badge 
+        variant={creditStatus.canCreateProject ? "default" : "destructive"}
+        className="text-xs"
+      >
+        {creditStatus.canCreateProject ? "Ativo" : "Baixo"}
+      </Badge>
+    </div>
   );
 }

@@ -1992,7 +1992,10 @@ INSTRUÇÕES:
   // Monthly limits endpoint
   app.get('/api/monthly-limits/status', authMiddleware, async (req, res) => {
     try {
-      const alunoId = req.user.id;
+      if (!req.aluno || !req.aluno.id) {
+        return res.status(401).json({ message: 'Usuário não autenticado' });
+      }
+      const alunoId = req.aluno.id;
       const currentDate = new Date();
       const currentMonth = `${currentDate.getFullYear()}-${(currentDate.getMonth() + 1).toString().padStart(2, '0')}`;
       
@@ -2017,6 +2020,44 @@ INSTRUÇÕES:
       });
     } catch (error) {
       console.error('Error getting monthly limits:', error);
+      res.status(500).json({ message: 'Erro interno do servidor' });
+    }
+  });
+
+  // Credit status endpoint
+  app.get('/api/credits/status', authMiddleware, async (req, res) => {
+    try {
+      const alunoId = req.aluno!.id;
+      let userCredits = await storage.getUserCredits(alunoId);
+      
+      // Initialize credits if user doesn't have any
+      if (!userCredits) {
+        userCredits = await storage.createUserCredits({
+          alunoId,
+          totalCredits: 100,
+          usedCredits: 0,
+          remainingCredits: 100
+        });
+      }
+
+      const remainingCredits = userCredits.totalCredits - userCredits.usedCredits;
+      const percentageUsed = Math.round((userCredits.usedCredits / userCredits.totalCredits) * 100);
+
+      res.json({
+        totalCredits: userCredits.totalCredits,
+        usedCredits: userCredits.usedCredits,
+        remainingCredits,
+        canCreateProject: remainingCredits >= 25, // 25 credits per complete flow
+        percentageUsed,
+        creditCosts: {
+          completeProjectFlow: 25,
+          strategicVariables: 25,
+          contentGeneration: 25,
+          promptGeneration: 25
+        }
+      });
+    } catch (error) {
+      console.error('Error getting credit status:', error);
       res.status(500).json({ message: 'Erro interno do servidor' });
     }
   });
