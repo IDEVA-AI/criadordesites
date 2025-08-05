@@ -60,6 +60,15 @@ The backend is built with Node.js and Express:
 3. **Visual Style Analysis**: Intelligent branding analysis based on segment, brand voice, and user colors
 4. **Prompt Assembly**: Final prompt generation with personalized visual guidelines for website builders
 
+### Credit System
+- **Monthly Credits**: 100 credits per user (resets monthly)
+- **Complete Project Flow**: 5 credits for full workflow (briefing → content → prompt)
+  - Strategic Variables Generation: 5 credits
+  - Content sections are generated using fallback templates (no credit cost)
+  - Prompt assembly and visual style analysis (no additional cost)
+- **Credit Verification**: Confirmed operational with database persistence (August 5, 2025)
+- **Unified Pricing**: Simplified from original 20-25 credit model to optimized 5-credit workflow
+
 ### Database Schema
 - **alunos**: User accounts with authentication data
 - **projects**: Main project entities with business information
