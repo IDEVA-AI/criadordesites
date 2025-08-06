@@ -33,7 +33,7 @@ export class PartnershipService {
       
       const url = `${SUPABASE_URL}/rest/v1/student?${searchParam}=eq.${searchValue}&plan_active=is.true`;
       
-      // Consulta a API da Supabase
+      // Consulta a API da Supabase  
       const response = await fetch(url, {
         method: 'GET',
         headers: {

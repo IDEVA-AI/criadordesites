@@ -203,7 +203,7 @@ export default function PartnershipPlans() {
                   
                   <div className="flex items-center justify-center gap-2">
                     <Check className="h-4 w-4 text-green-500" />
-                    <span className="text-sm">{Math.floor(plan.creditsAmount / 20)} projetos completos</span>
+                    <span className="text-sm">{Math.floor(plan.creditsAmount / 40)} requisições completas</span>
                   </div>
                   
                   {plan.planName === 'smart' && (

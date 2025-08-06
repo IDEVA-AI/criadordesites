@@ -1950,38 +1950,7 @@ INSTRUÇÕES:
     }
   });
 
-  app.get('/api/admin/llm-providers', authMiddleware, async (req, res) => {
-    try {
-      if (req.aluno!.email !== 'agensy4b@gmail.com') {
-        return res.status(403).json({ message: "Acesso negado" });
-      }
-
-      const providers = await adminService.getAllLLMProviders();
-      res.json(providers);
-    } catch (error) {
-      console.error("Error fetching LLM providers:", error);
-      res.status(500).json({ message: "Falha ao buscar provedores LLM" });
-    }
-  });
-
-  app.post('/api/admin/llm-providers', authMiddleware, async (req, res) => {
-    try {
-      if (req.aluno!.email !== 'agensy4b@gmail.com') {
-        return res.status(403).json({ message: "Acesso negado" });
-      }
-
-      const providerData = req.body;
-      await adminService.updateLLMProvider(providerData);
-      
-      res.json({ 
-        message: "Provedor LLM atualizado com sucesso",
-        provider: providerData
-      });
-    } catch (error) {
-      console.error("Error updating LLM provider:", error);
-      res.status(500).json({ message: "Falha ao atualizar provedor LLM" });
-    }
-  });
+  // LLM Provider routes temporarily disabled due to missing methods
 
   // Credit Usage Analytics (for admin)
   app.get('/api/admin/credits/analytics', authMiddleware, async (req, res) => {

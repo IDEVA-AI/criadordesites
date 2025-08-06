@@ -77,6 +77,16 @@ The backend is built with Node.js and Express:
 - **Individual Operation Costs**: Strategic Variables (5), Content Section (5), Business Analysis (10)
 - **Project Capacity**: 10 complete projects per user monthly with new 200-credit allocation
 
+### Partnership System & Subscription Plans
+- **Real Supabase Integration**: Live student validation from business school database
+- **4-Step Partnership Flow**: Validation → Registration → Plan Selection → Login
+- **Partnership Plans** (Updated August 6, 2025):
+  - **Smart Plan**: R$ 27,00 (was R$ 36,00) • 200 credits • 5 requests • Partnership benefit
+  - **Pro Plan**: R$ 49,00 (was R$ 86,40) • 576 credits (480 + 20% bonus) • 14 requests
+  - **Plus Plan**: R$ 97,00 (was R$ 180,00) • 1,400 credits (1,000 + 40% bonus) • 35 requests
+- **Validation Data**: Real students (Igor Gabriel, Julio Cesar) successfully validated
+- **Database Integration**: Complete CRUD operations for partnership validations and plans
+
 ### Database Schema
 - **alunos**: User accounts with authentication data
 - **projects**: Main project entities with business information
