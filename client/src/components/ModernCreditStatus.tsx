@@ -267,17 +267,7 @@ export function CompactCreditStatus() {
         </div>
       </div>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 gap-2">
-        <button className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors duration-200 group">
-          <TrendingUp className="h-3.5 w-3.5 group-hover:scale-110 transition-transform duration-200" />
-          <span>Histórico</span>
-        </button>
-        <button className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors duration-200 group">
-          <Plus className="h-3.5 w-3.5 group-hover:scale-110 transition-transform duration-200" />
-          <span>Upgrade</span>
-        </button>
-      </div>
+
 
       {/* Plan Info & Tips */}
       <div className="space-y-3">
@@ -303,16 +293,7 @@ export function CompactCreditStatus() {
           </div>
         )}
         
-        {percentage >= 70 && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-2">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-              <span className="text-xs text-emerald-700 font-medium">
-                Ótimo! Você tem créditos suficientes para criar projetos.
-              </span>
-            </div>
-          </div>
-        )}
+
       </div>
     </div>
   );

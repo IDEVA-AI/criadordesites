@@ -88,29 +88,9 @@ export default function Dashboard() {
 
           {/* Credits Section - 1/3 width */}
           <div className="lg:col-span-1">
-            <Card className="border-slate-200/60 h-full bg-gradient-to-br from-slate-50 via-white to-blue-50/30 shadow-lg hover:shadow-xl transition-all duration-300">
+            <Card className="border-slate-200/60 h-full">
               <CardContent className="p-6">
-                <div className="space-y-4">
-                  {/* Enhanced Header */}
-                  <div className="relative">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-blue-600 rounded-lg blur opacity-25"></div>
-                    <div className="relative flex items-center justify-between bg-white rounded-lg p-3 border border-slate-200/60">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-gradient-to-br from-emerald-500 to-blue-600 rounded-lg shadow-md">
-                          <Coins className="h-5 w-5 text-white" />
-                        </div>
-                        <div>
-                          <h4 className="text-lg font-bold text-slate-800">Seus Créditos</h4>
-                          <p className="text-xs text-slate-500">Gerencie seu consumo</p>
-                        </div>
-                      </div>
-                      <div className="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full font-medium">
-                        Ativo
-                      </div>
-                    </div>
-                  </div>
-                  <CompactCreditStatus />
-                </div>
+                <CompactCreditStatus />
               </CardContent>
             </Card>
           </div>
