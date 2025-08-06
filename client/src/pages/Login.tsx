@@ -146,12 +146,15 @@ export default function Login() {
             </Form>
 
             <div className="mt-4 text-center text-sm">
+              <span className="text-gray-600 dark:text-gray-400">
+                Esqueceu o seu acesso?{" "}
+              </span>
               <Button
                 variant="link"
-                className="p-0 h-auto font-normal text-gray-600 dark:text-gray-400"
+                className="p-0 h-auto font-normal text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
                 onClick={() => setLocation("/reset-password")}
               >
-                Precisa de ajuda para entrar?
+                Clique aqui
               </Button>
             </div>
           </CardContent>
