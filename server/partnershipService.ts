@@ -1,6 +1,7 @@
-import { db } from "./storage";
+import { storage } from "./storage";
 import { partnershipValidations, partnershipPlans } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
+import { db } from "./db";
 
 export interface PartnershipValidationData {
   name: string;

@@ -157,6 +157,32 @@ export default function Login() {
                 Clique aqui
               </Button>
             </div>
+
+            <div className="mt-6 text-center text-sm">
+              <span className="text-gray-600 dark:text-gray-400">
+                Não tem uma conta?{" "}
+              </span>
+              <Button
+                variant="link"
+                className="p-0 h-auto font-normal text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+                onClick={() => setLocation("/register")}
+              >
+                Registre-se aqui
+              </Button>
+            </div>
+
+            <div className="mt-4 text-center text-sm">
+              <span className="text-gray-600 dark:text-gray-400">
+                Aluno da escola parceira?{" "}
+              </span>
+              <Button
+                variant="link"
+                className="p-0 h-auto font-normal text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 underline"
+                onClick={() => setLocation("/partnership/validation")}
+              >
+                Acesse aqui
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>

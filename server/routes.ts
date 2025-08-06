@@ -16,12 +16,16 @@ import { z } from "zod";
 import OpenAI from "openai";
 import { adminService } from "./adminService";
 import { requireCredits, consumeCredits, getUserCreditStatus, addCreditsToUser } from "./creditMiddleware";
+import { registerPartnershipRoutes } from "./partnershipRoutes";
 
 // OpenAI client will be initialized dynamically via adminService
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Add cookie parser
   app.use(cookieParser());
+
+  // Register partnership routes
+  registerPartnershipRoutes(app);
 
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
