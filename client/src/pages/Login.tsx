@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useNotification } from "@/hooks/use-notification";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -19,6 +20,7 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
+  const { showSuccess, showError } = useNotification();
   const queryClient = useQueryClient();
 
   const form = useForm<LoginFormData>({
@@ -37,10 +39,10 @@ export default function Login() {
       });
     },
     onSuccess: async () => {
-      toast({
-        title: "Login realizado com sucesso!",
-        description: "Bem-vindo de volta ao Criador de Sites IA.",
-      });
+      showSuccess(
+        "Login realizado com sucesso!",
+        "Bem-vindo de volta ao Criador de Sites IA."
+      );
       
       // Invalidate and refetch to ensure the auth state is updated
       await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
@@ -50,11 +52,10 @@ export default function Login() {
       setLocation("/");
     },
     onError: (error: any) => {
-      toast({
-        title: "Erro no login",
-        description: error.message || "Verifique suas credenciais e tente novamente.",
-        variant: "destructive",
-      });
+      showError(
+        "Erro no login",
+        error.message || "Verifique suas credenciais e tente novamente."
+      );
     },
   });
 

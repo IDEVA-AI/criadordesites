@@ -9,6 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useNotification } from "@/hooks/use-notification";
 import { apiRequest } from "@/lib/queryClient";
 import { Loader2, School, ArrowLeft } from "lucide-react";
 
@@ -21,6 +22,7 @@ type ValidationFormData = z.infer<typeof validationSchema>;
 export default function PartnershipValidation() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { showSuccess, showError } = useNotification();
   const [validationData, setValidationData] = useState<any>(null);
 
   const form = useForm<ValidationFormData>({
@@ -43,21 +45,22 @@ export default function PartnershipValidation() {
         setValidationData(data.data);
         // Armazena dados no sessionStorage para próxima etapa
         sessionStorage.setItem('partnershipValidation', JSON.stringify(data.data));
-        setLocation("/partnership/register");
+        
+        showSuccess(
+          "Validação realizada com sucesso!",
+          `Bem-vindo(a), ${data.data.name}! Redirecionando para o cadastro...`
+        );
+        
+        setTimeout(() => setLocation("/partnership/register"), 3000);
       } else {
-        toast({
-          title: "Validação falhou",
-          description: data.error,
-          variant: "destructive",
-        });
+        showError("Validação falhou", data.error);
       }
     },
     onError: (error: any) => {
-      toast({
-        title: "Erro na validação",
-        description: error.message || "Erro interno do sistema.",
-        variant: "destructive",
-      });
+      showError(
+        "Erro na validação",
+        error.message || "Erro interno do sistema."
+      );
     },
   });
 

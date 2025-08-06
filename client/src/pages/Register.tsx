@@ -9,6 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useNotification } from "@/hooks/use-notification";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -28,6 +29,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { toast } = useToast();
+  const { showSuccess, showError } = useNotification();
   const queryClient = useQueryClient();
 
   const form = useForm<RegisterFormData>({
@@ -56,20 +58,19 @@ export default function Register() {
       await queryClient.invalidateQueries({ queryKey: ["/api/aluno"] });
       await queryClient.refetchQueries({ queryKey: ["/api/aluno"] });
       
-      toast({
-        title: "Conta criada com sucesso!",
-        description: "Bem-vindo ao Criador de Sites IA.",
-      });
+      showSuccess(
+        "Conta criada com sucesso!",
+        "Bem-vindo ao Criador de Sites IA. Redirecionando..."
+      );
       
       // Use window.location for a hard redirect
       window.location.href = "/";
     },
     onError: (error: any) => {
-      toast({
-        title: "Erro ao criar conta",
-        description: error.message || "Ocorreu um erro. Tente novamente.",
-        variant: "destructive",
-      });
+      showError(
+        "Erro ao criar conta",
+        error.message || "Ocorreu um erro. Tente novamente."
+      );
     },
   });
 

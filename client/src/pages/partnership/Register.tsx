@@ -9,6 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useNotification } from "@/hooks/use-notification";
 import { apiRequest } from "@/lib/queryClient";
 import { Eye, EyeOff, Loader2, UserCheck, ArrowLeft } from "lucide-react";
 
@@ -34,6 +35,7 @@ export default function PartnershipRegister() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [validationData, setValidationData] = useState<ValidationData | null>(null);
   const { toast } = useToast();
+  const { showSuccess, showError } = useNotification();
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -51,11 +53,7 @@ export default function PartnershipRegister() {
       setValidationData(data);
     } else {
       // Se não há dados de validação, redireciona
-      toast({
-        title: "Sessão expirada",
-        description: "Faça a validação novamente.",
-        variant: "destructive",
-      });
+      showError("Sessão expirada", "Faça a validação novamente.");
       setLocation("/partnership/validation");
     }
   }, [setLocation, toast]);
@@ -78,25 +76,20 @@ export default function PartnershipRegister() {
       if (data.success) {
         // Armazena dados para próxima etapa
         sessionStorage.setItem('partnershipUser', JSON.stringify(data.user));
-        toast({
-          title: "Conta criada!",
-          description: "Agora vamos selecionar seu plano.",
-        });
-        setLocation("/partnership/plans");
+        showSuccess(
+          "Conta criada!",
+          "Agora vamos selecionar seu plano. Redirecionando..."
+        );
+        setTimeout(() => setLocation("/partnership/plans"), 3000);
       } else {
-        toast({
-          title: "Erro no cadastro",
-          description: data.error,
-          variant: "destructive",
-        });
+        showError("Erro no cadastro", data.error);
       }
     },
     onError: (error: any) => {
-      toast({
-        title: "Erro no cadastro",
-        description: error.message || "Erro interno do sistema.",
-        variant: "destructive",
-      });
+      showError(
+        "Erro no cadastro",
+        error.message || "Erro interno do sistema."
+      );
     },
   });
 

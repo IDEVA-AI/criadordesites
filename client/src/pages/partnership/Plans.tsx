@@ -3,15 +3,17 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { useNotification } from "@/hooks/use-notification";
+import { apiRequest } from "@/lib/queryClient";
+import { Loader2, Check, Crown, Zap, Rocket, ArrowLeft } from "lucide-react";
+
 // Badge component inline definition since it might not exist
 const Badge: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}>
     {children}
   </span>
 );
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { Loader2, Check, Crown, Zap, Rocket, ArrowLeft } from "lucide-react";
 
 interface Plan {
   id: number;
@@ -33,6 +35,7 @@ export default function PartnershipPlans() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<string>("smart");
   const { toast } = useToast();
+  const { showSuccess, showError } = useNotification();
 
   const { data: plans, isLoading } = useQuery({
     queryKey: ["/api/partnership/plans"],
@@ -50,11 +53,7 @@ export default function PartnershipPlans() {
       setUserData(data);
     } else {
       // Se não há dados do usuário, redireciona
-      toast({
-        title: "Sessão expirada",
-        description: "Faça o cadastro novamente.",
-        variant: "destructive",
-      });
+      showError("Sessão expirada", "Faça o cadastro novamente.");
       setLocation("/partnership/validation");
     }
   }, [setLocation, toast]);
@@ -78,25 +77,20 @@ export default function PartnershipPlans() {
         sessionStorage.removeItem('partnershipValidation');
         sessionStorage.removeItem('partnershipUser');
         
-        toast({
-          title: "Plano confirmado!",
-          description: "Sua conta foi ativada com sucesso.",
-        });
-        setLocation("/partnership/login");
+        showSuccess(
+          "Plano confirmado!",
+          "Sua conta foi ativada com sucesso. Redirecionando para o login..."
+        );
+        setTimeout(() => setLocation("/partnership/login"), 3000);
       } else {
-        toast({
-          title: "Erro ao confirmar plano",
-          description: data.error,
-          variant: "destructive",
-        });
+        showError("Erro ao confirmar plano", data.error);
       }
     },
     onError: (error: any) => {
-      toast({
-        title: "Erro ao confirmar plano",
-        description: error.message || "Erro interno do sistema.",
-        variant: "destructive",
-      });
+      showError(
+        "Erro ao confirmar plano", 
+        error.message || "Erro interno do sistema."
+      );
     },
   });
 
