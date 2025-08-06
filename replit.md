@@ -8,6 +8,12 @@ This is a SaaS platform that collects business data and generates AI prompts for
 
 Preferred communication style: Simple, everyday language.
 
+**CRITICAL DEVELOPMENT POLICY (Added: August 6, 2025)**
+- PROTECT existing system functionality at all costs during new implementations
+- NEVER modify working features without explicit user authorization
+- Always explain impact and request permission before changing existing code
+- Prioritize additive changes over modifications to existing systems
+
 ## System Architecture
 
 ### Frontend Architecture
