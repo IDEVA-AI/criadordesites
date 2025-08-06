@@ -11,6 +11,7 @@ import {
   adminSettings,
   adminUsers,
   monthlyLimits,
+
   type Aluno,
   type InsertAluno,
   type Project,
@@ -74,6 +75,7 @@ export interface IStorage {
   
   // Credits operations
   getUserCredits(alunoId: number): Promise<UserCredits | undefined>;
+  getUserTotalCredits(alunoId: number): Promise<number>;
   
   // Monthly limits operations
   findMonthlyLimit(alunoId: number, month: string): Promise<any | undefined>;
@@ -106,7 +108,7 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   // Authentication operations
-  async registerAluno(data: RegisterData): Promise<Aluno> {
+  async registerAluno(data: RegisterData & { partnershipPlan?: string }): Promise<Aluno> {
     const hashedPassword = await bcrypt.hash(data.password, 12);
     const [aluno] = await db
       .insert(alunos)
@@ -114,6 +116,7 @@ export class DatabaseStorage implements IStorage {
         email: data.email,
         password: hashedPassword,
         name: data.name,
+        partnershipPlan: data.partnershipPlan || null,
       })
       .returning();
     return aluno;
@@ -394,6 +397,29 @@ export class DatabaseStorage implements IStorage {
     return credits;
   }
 
+  // Get total credits based on user's plan
+  async getUserTotalCredits(alunoId: number): Promise<number> {
+    const aluno = await this.getAluno(alunoId);
+    if (!aluno) return 100; // Default credits for regular users
+
+    // If user has a partnership plan, get credits from plan
+    if (aluno.partnershipPlan) {
+      switch (aluno.partnershipPlan) {
+        case 'smart':
+          return 200;
+        case 'pro':
+          return 576;
+        case 'plus':
+          return 1400;
+        default:
+          return 100;
+      }
+    }
+
+    // Default credits for regular users
+    return 100;
+  }
+
   // Monthly limits operations
   async findMonthlyLimit(alunoId: number, month: string): Promise<any | undefined> {
     try {
@@ -451,9 +477,7 @@ export class DatabaseStorage implements IStorage {
       .insert(userCredits)
       .values({
         ...credits,
-        totalCredits: 100, // Garantir 100 créditos iniciais
-        remainingCredits: 100, // Garantir 100 créditos restantes iniciais
-        usedCredits: 0
+        remainingCredits: credits.totalCredits || 100,
       })
       .returning();
     return created;

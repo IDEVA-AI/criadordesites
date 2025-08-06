@@ -19,6 +19,7 @@ export const alunos = pgTable("alunos", {
   password: varchar("password").notNull(),
   name: varchar("name").notNull(),
   profilePhotoUrl: varchar("profile_photo_url", { length: 500 }),
+  partnershipPlan: varchar("partnership_plan"), // 'smart', 'pro', 'plus' or null for regular users
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

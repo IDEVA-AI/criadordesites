@@ -2007,16 +2007,22 @@ INSTRUÇÕES:
   app.get('/api/credits/status', authMiddleware, async (req, res) => {
     try {
       const alunoId = req.aluno!.id;
+      
+      // Get total credits based on user's plan
+      const totalCredits = await storage.getUserTotalCredits(alunoId);
+      
       let userCredits = await storage.getUserCredits(alunoId);
       
       // Initialize credits if user doesn't have any
       if (!userCredits) {
-        const defaultCredits = await adminService.getDefaultUserCredits();
         userCredits = await storage.createUserCredits({
           alunoId,
-          totalCredits: defaultCredits,
+          totalCredits,
           usedCredits: 0
         });
+      } else if (userCredits.totalCredits !== totalCredits) {
+        // Update total credits if plan changed
+        userCredits.totalCredits = totalCredits;
       }
 
       const remainingCredits = userCredits.totalCredits - userCredits.usedCredits;
