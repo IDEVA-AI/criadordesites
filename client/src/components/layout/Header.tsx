@@ -3,7 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
-import { Lightbulb, Plus, User, Settings, LogOut } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Lightbulb, Plus, User, Settings, LogOut, Crown } from "lucide-react";
 
 interface HeaderProps {
   onNewProject?: () => void;
@@ -13,6 +14,24 @@ export default function Header({ onNewProject }: HeaderProps) {
   const { aluno, user } = useAuth(); // Keep user for compatibility
   const currentUser = aluno || user;
   const [, setLocation] = useLocation();
+
+  // Get user plan information
+  const { data: userPlan } = useQuery({
+    queryKey: ['/api/aluno'],
+    enabled: !!currentUser,
+    select: (data: any) => {
+      const plan = data?.partnershipPlan || data?.partnership_plan;
+      if (!plan) return { name: 'Gratuito', color: 'bg-gray-100 text-gray-700' };
+      
+      const planMap: Record<string, { name: string; color: string }> = {
+        'smart': { name: 'Smart', color: 'bg-purple-100 text-purple-700' },
+        'pro': { name: 'Pro', color: 'bg-blue-100 text-blue-700' },
+        'plus': { name: 'Plus', color: 'bg-emerald-100 text-emerald-700' }
+      };
+      
+      return planMap[plan] || { name: 'Gratuito', color: 'bg-gray-100 text-gray-700' };
+    }
+  });
 
   const handleLogout = async () => {
     try {
@@ -68,10 +87,22 @@ export default function Header({ onNewProject }: HeaderProps) {
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end" forceMount>
-              <div className="flex flex-col space-y-1 p-2">
+            <DropdownMenuContent className="w-64" align="end" forceMount>
+              <div className="flex flex-col space-y-1 p-3">
                 <p className="text-sm font-medium leading-none">{currentUser?.name || `${currentUser?.firstName} ${currentUser?.lastName}` || "Usuário"}</p>
                 <p className="text-xs leading-none text-muted-foreground">{currentUser?.email}</p>
+                
+                {/* Plan Badge */}
+                {userPlan && (
+                  <div className="mt-2 pt-2">
+                    <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${userPlan.color}`}>
+                      <Crown className="h-3.5 w-3.5" />
+                      <span className="text-xs font-semibold">
+                        Plano {userPlan.name}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem 

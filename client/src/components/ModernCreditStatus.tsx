@@ -269,32 +269,18 @@ export function CompactCreditStatus() {
 
 
 
-      {/* Plan Info & Tips */}
-      <div className="space-y-3">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200/60 rounded-full hover:shadow-sm transition-shadow duration-200">
-            <Crown className="h-3.5 w-3.5 text-purple-600" />
-            <span className="text-xs font-semibold text-purple-700">
-              Plano Smart
-            </span>
-          </div>
-        </div>
-        
-        {/* Usage Tips */}
-        {percentage < 30 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-              <div className="text-xs text-amber-700">
-                <p className="font-medium mb-1">Créditos baixos!</p>
-                <p>Considere fazer upgrade para continuar criando projetos sem interrupção.</p>
-              </div>
+      {/* Usage Tips */}
+      {percentage < 30 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+            <div className="text-xs text-amber-700">
+              <p className="font-medium mb-1">Créditos baixos!</p>
+              <p>Considere fazer upgrade para continuar criando projetos sem interrupção.</p>
             </div>
           </div>
-        )}
-        
-
-      </div>
+        </div>
+      )}
     </div>
   );
 }
