@@ -69,17 +69,13 @@ export default function Dashboard() {
               <div className="grid lg:grid-cols-2 gap-6 items-center">
                 {/* Credits Column */}
                 <div className="order-2 lg:order-1">
-                  <Card className="border-slate-200/60 bg-slate-50/50">
-                    <CardContent className="p-4">
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2">
-                          <Coins className="h-5 w-5 text-emerald-600" />
-                          <h4 className="text-lg font-bold text-slate-800">Seus Créditos</h4>
-                        </div>
-                        <CompactCreditStatus />
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <Coins className="h-5 w-5 text-emerald-600" />
+                      <h4 className="text-lg font-bold text-slate-800">Seus Créditos</h4>
+                    </div>
+                    <CompactCreditStatus />
+                  </div>
                 </div>
 
                 {/* Create Project Column */}
