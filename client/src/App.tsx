@@ -41,16 +41,18 @@ function Router() {
 
   return (
     <Switch>
+      {/* Partnership routes - always accessible */}
+      <Route path="/partnership/validation" component={PartnershipValidation} />
+      <Route path="/partnership/register" component={PartnershipRegister} />
+      <Route path="/partnership/plans" component={PartnershipPlans} />
+      <Route path="/partnership/login" component={PartnershipLogin} />
+      
       {/* Authenticated users should not see login/register pages */}
       {!isAuthenticated && (
         <>
           <Route path="/login" component={Login} />
           <Route path="/register" component={Register} />
           <Route path="/reset-password" component={ResetPassword} />
-          <Route path="/partnership/validation" component={PartnershipValidation} />
-          <Route path="/partnership/register" component={PartnershipRegister} />
-          <Route path="/partnership/plans" component={PartnershipPlans} />
-          <Route path="/partnership/login" component={PartnershipLogin} />
         </>
       )}
       
