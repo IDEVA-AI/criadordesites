@@ -4,6 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { VersionInfo } from "@/components/VersionInfo";
 import { Lightbulb, Plus, User, Settings, LogOut, Crown } from "lucide-react";
 
 interface HeaderProps {
@@ -66,6 +67,8 @@ export default function Header({ onNewProject }: HeaderProps) {
         </div>
         
         <div className="flex items-center space-x-4">
+          <VersionInfo />
+          
           {onNewProject && (
             <Button 
               onClick={onNewProject}
@@ -80,17 +83,17 @@ export default function Header({ onNewProject }: HeaderProps) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                 <Avatar className="h-10 w-10">
-                  <AvatarImage src={currentUser?.profilePhotoUrl} alt={currentUser?.name || currentUser?.firstName || "User"} />
+                  <AvatarImage src={(currentUser as any)?.profilePhotoUrl} alt={(currentUser as any)?.name || (currentUser as any)?.firstName || "User"} />
                   <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white">
-                    {getInitials(currentUser?.name || `${currentUser?.firstName} ${currentUser?.lastName}` || currentUser?.email)}
+                    {getInitials((currentUser as any)?.name || `${(currentUser as any)?.firstName} ${(currentUser as any)?.lastName}` || (currentUser as any)?.email)}
                   </AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-64" align="end" forceMount>
               <div className="flex flex-col space-y-1 p-3">
-                <p className="text-sm font-medium leading-none">{currentUser?.name || `${currentUser?.firstName} ${currentUser?.lastName}` || "Usuário"}</p>
-                <p className="text-xs leading-none text-muted-foreground">{currentUser?.email}</p>
+                <p className="text-sm font-medium leading-none">{(currentUser as any)?.name || `${(currentUser as any)?.firstName} ${(currentUser as any)?.lastName}` || "Usuário"}</p>
+                <p className="text-xs leading-none text-muted-foreground">{(currentUser as any)?.email}</p>
                 
                 {/* Plan Badge */}
                 {userPlan && (

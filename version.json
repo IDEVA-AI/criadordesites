@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "name": "Criador de Sites IA",
+  "codename": "Genesis",
+  "releaseDate": "2025-08-06",
+  "environment": "production",
+  "features": [
+    "Sistema de autenticação JWT completo",
+    "Sistema de parceria com validação de estudantes",
+    "Geração de conteúdo com IA (GPT-4o Mini)",
+    "Sistema de créditos com planos de assinatura",
+    "Interface responsiva e moderna",
+    "Dashboard de projetos completo"
+  ],
+  "changelog": {
+    "1.0.0": {
+      "date": "2025-08-06",
+      "type": "major",
+      "changes": [
+        "Sistema de autenticação e autorização implementado",
+        "Integração completa com Supabase para validação de estudantes",
+        "Sistema de créditos operacional com persistência",
+        "Interface moderna com notificações modais",
+        "Sistema de parceria com 3 planos (Smart, Pro, Plus)",
+        "Geração de conteúdo IA integrada",
+        "Dashboard responsivo com filtros e busca"
+      ]
+    }
+  }
+}
