@@ -160,22 +160,6 @@ export default function Login() {
 
               {/* Action Links */}
               <div className="grid grid-cols-1 gap-3">
-                {/* Registro Normal */}
-                <Button
-                  variant="outline"
-                  className="w-full justify-center py-6 border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-all"
-                  onClick={() => setLocation("/register")}
-                >
-                  <div className="text-center">
-                    <div className="text-sm font-medium text-gray-900 dark:text-white">
-                      Criar nova conta
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Cadastre-se para começar a usar
-                    </div>
-                  </div>
-                </Button>
-
                 {/* Parceria */}
                 <Button
                   variant="outline"
