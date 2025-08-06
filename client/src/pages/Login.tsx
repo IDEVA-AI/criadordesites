@@ -151,7 +151,7 @@ export default function Login() {
                 className="p-0 h-auto font-normal text-gray-600 dark:text-gray-400"
                 onClick={() => setLocation("/reset-password")}
               >
-                Esqueci meu acesso
+                Precisa de ajuda para entrar?
               </Button>
             </div>
           </CardContent>
