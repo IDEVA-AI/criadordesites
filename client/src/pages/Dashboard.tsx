@@ -62,42 +62,44 @@ export default function Dashboard() {
       <main className="max-w-7xl mx-auto p-6">
 
 
-        {/* Quick Actions - Two Column Layout */}
-        <div className="mb-8">
-          <Card className="bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 p-1 rounded-xl shadow-xl">
-            <div className="bg-white rounded-lg p-6">
-              <div className="grid lg:grid-cols-2 gap-6 items-center">
-                {/* Credits Column */}
-                <div className="order-2 lg:order-1">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Coins className="h-5 w-5 text-emerald-600" />
-                      <h4 className="text-lg font-bold text-slate-800">Seus Créditos</h4>
-                    </div>
-                    <CompactCreditStatus />
-                  </div>
-                </div>
-
-                {/* Create Project Column */}
-                <div className="order-1 lg:order-2 text-center lg:text-left">
-                  <h3 className="text-2xl font-bold text-slate-800 mb-2">
-                    Pronto para criar algo incrível?
-                  </h3>
-                  <p className="text-slate-600 mb-4">
-                    Inicie um novo projeto e deixe a IA criar um site profissional para você
-                  </p>
-                  <Button
-                    onClick={() => setCreateModalOpen(true)}
-                    size="lg"
-                    className="bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-600 hover:to-blue-700 text-white font-bold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-                  >
-                    <Sparkles className="h-5 w-5 mr-2" />
-                    Criar Novo Projeto
-                  </Button>
-                </div>
+        {/* Main Section - Two Column Layout */}
+        <div className="mb-8 grid lg:grid-cols-3 gap-6">
+          {/* Create Project Section - 2/3 width */}
+          <div className="lg:col-span-2">
+            <Card className="bg-gradient-to-r from-emerald-500 via-blue-500 to-purple-500 p-1 rounded-xl shadow-xl">
+              <div className="bg-white rounded-lg p-6 text-center lg:text-left">
+                <h3 className="text-2xl font-bold text-slate-800 mb-2">
+                  Pronto para criar algo incrível?
+                </h3>
+                <p className="text-slate-600 mb-4">
+                  Inicie um novo projeto e deixe a IA criar um site profissional para você
+                </p>
+                <Button
+                  onClick={() => setCreateModalOpen(true)}
+                  size="lg"
+                  className="bg-gradient-to-r from-emerald-500 to-blue-600 hover:from-emerald-600 hover:to-blue-700 text-white font-bold px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                >
+                  <Sparkles className="h-5 w-5 mr-2" />
+                  Criar Novo Projeto
+                </Button>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
+
+          {/* Credits Section - 1/3 width */}
+          <div className="lg:col-span-1">
+            <Card className="border-slate-200/60 h-full">
+              <CardContent className="p-6">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Coins className="h-5 w-5 text-emerald-600" />
+                    <h4 className="text-lg font-bold text-slate-800">Seus Créditos</h4>
+                  </div>
+                  <CompactCreditStatus />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* Filters and Search */}
