@@ -20,30 +20,51 @@ export interface CreatePartnershipUserRequest {
 }
 
 export class PartnershipService {
-  // Simula consulta ao banco da escola parceira
-  // TODO: Substituir por integração real com API da escola
+  // Consulta real ao banco da escola parceira via Supabase
   private async queryPartnerDatabase(emailOrCpf: string): Promise<PartnershipValidationData | null> {
-    // SIMULAÇÃO - Remover quando integração real for implementada
-    const mockStudents = [
-      { email: "aluno1@escola.com", cpf: "12345678901", name: "João Silva", isActive: true },
-      { email: "aluno2@escola.com", cpf: "23456789012", name: "Maria Santos", isActive: true },
-      { email: "teste@escola.com", cpf: "11111111111", name: "Teste Usuario", isActive: true },
-    ];
+    try {
+      const SUPABASE_URL = "https://sgnqhuoorsdrudvpbzan.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnbnFodW9vcnNkcnVkdnBiemFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI2MTI1MDksImV4cCI6MjA2ODE4ODUwOX0.CHykLYD4LEhUVdTsElKzzig1bL5Obcy-doMycAYlRWw";
+      
+      // Determina se é email ou documento (CPF)
+      const isEmail = emailOrCpf.includes('@');
+      const searchParam = isEmail ? 'email' : 'document_number';
+      const searchValue = isEmail ? emailOrCpf.toLowerCase() : emailOrCpf.replace(/\D/g, '');
+      
+      // Consulta a API da Supabase
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/student?${searchParam}=eq.${searchValue}&plan_active=is.true`,
+        {
+          method: 'GET',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
 
-    const student = mockStudents.find(s => 
-      s.email.toLowerCase() === emailOrCpf.toLowerCase() || 
-      s.cpf === emailOrCpf.replace(/\D/g, '')
-    );
+      if (!response.ok) {
+        console.error('Erro na consulta Supabase:', response.status, response.statusText);
+        return null;
+      }
 
-    if (student && student.isActive) {
-      return {
-        name: student.name,
-        email: student.email,
-        isActive: student.isActive
-      };
+      const students = await response.json();
+      
+      if (students && students.length > 0) {
+        const student = students[0];
+        return {
+          name: student.name || student.full_name || 'Nome não informado',
+          email: student.email || emailOrCpf,
+          isActive: student.plan_active === true
+        };
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Erro ao consultar base da escola parceira:', error);
+      return null;
     }
-
-    return null;
   }
 
   async validateUser(request: ValidateUserRequest) {
