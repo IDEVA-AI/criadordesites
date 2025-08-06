@@ -1,0 +1,137 @@
+# Sistema de Validação e Cadastro - Parceria Escola de Negócios
+
+## Visão Geral do Projeto
+Implementar um sistema de validação e cadastro automatizado que permite aos alunos da escola parceira acessarem gratuitamente o plano Smart do SaaS de geração de prompts para sites.
+
+## Fluxo Completo do Sistema
+
+### Etapa 1: Validação Inicial
+**Objetivo:** Verificar se o usuário é realmente aluno da escola parceira
+
+**Interface "Validação":**
+- Campo de entrada: Email OU CPF do comprador
+- Botão "Validar" ou "Verificar"
+- Mensagem de carregamento durante a verificação
+
+**Processo Técnico:**
+- Sistema consulta o banco de dados do parceiro via API/integração
+- Verifica se email/CPF existe na base de alunos ativos
+- Se encontrado: avança para próxima etapa
+- Se não encontrado: exibe mensagem de erro
+
+### Etapa 2: Cadastro de Dados
+**Objetivo:** Criar conta do usuário com dados validados e senha personalizada
+
+**Interface "Cadastro de Dados":**
+- **Campos bloqueados (vindos do banco do parceiro):**
+  - Nome completo (somente leitura)
+  - Email (somente leitura)
+- **Campos editáveis:**
+  - Campo "Senha"
+  - Campo "Confirmar Senha"
+- Botão "Avançar"
+
+**Validações:**
+- Senhas devem ser iguais
+- Senha deve atender critérios de segurança
+- Todos os campos obrigatórios preenchidos
+
+**Processo Técnico:**
+- Ao clicar "Avançar", sistema cria usuário no banco próprio
+- Utiliza dados do parceiro + senha informada
+- Status inicial: usuário criado mas sem plano ativo
+
+### Etapa 3: Seleção de Plano + Resgate
+**Objetivo:** Aplicar o benefício da parceria e definir plano do usuário
+
+**Interface "Seleção de Plano + Resgate":**
+- **Três opções de plano exibidas:**
+  - **Smart (Pré-selecionado):**
+    - Preço original: R$ XX,XX (riscado)
+    - Preço com desconto: **R$ 0,00**
+    - Badge: "Parceria Escola"
+  - **Pro:**
+    - Preço original: R$ XX,XX
+    - Disponível para upgrade futuro
+  - **Plus:**
+    - Preço original: R$ XX,XX  
+    - Disponível para upgrade futuro
+
+**Comportamento:**
+- Plano Smart já vem marcado por padrão
+- Outros planos ficam disponíveis mas sem foco inicial
+- Botão "Confirmar Plano" ou "Avançar"
+
+**Processo Técnico:**
+- Ao confirmar plano Smart: atualiza registro do usuário no banco
+- Define plano ativo como "Smart"
+- Marca origem como "Parceria Escola"
+- Aplica data de início do benefício
+
+### Etapa 4: Confirmação e Acesso
+**Objetivo:** Finalizar processo e direcionar para login
+
+**Interface "Login":**
+- Mensagem de sucesso: "Conta criada com sucesso!"
+- Campos de login:
+  - Email (pode vir pré-preenchido)
+  - Senha
+- Botão "Entrar no Sistema"
+
+**Funcionalidades Futuras (não implementar agora):**
+- Envio de email de boas-vindas
+- Email com dados de acesso
+
+## Regras de Negócio Importantes
+
+### Validação de Alunos
+- Apenas alunos ativos na base do parceiro podem se cadastrar
+- Email ou CPF deve existir na base de dados da escola
+- Cada email/CPF só pode ser usado uma vez
+
+### Controle de Planos
+- Plano Smart gratuito apenas para alunos validados
+- Benefício vinculado à origem "Parceria Escola"
+- Usuários com essa origem têm acesso permanente ao Smart gratuito
+
+### Segurança
+- Dados pessoais vêm exclusivamente do banco do parceiro
+- Usuário não pode alterar nome ou email durante cadastro
+- Validação de força da senha obrigatória
+
+## Integrações Necessárias
+
+### Com Sistema do Parceiro
+- **Endpoint de validação:** Consulta por email/CPF
+- **Retorno esperado:** Nome, email, status do aluno
+- **Tratamento de erros:** Aluno não encontrado, inativo, etc.
+
+### Com Sistema Próprio
+- **Criação de usuário** com dados do parceiro + senha
+- **Atribuição de plano** Smart gratuito
+- **Marcação de origem** para controle futuro
+
+## Considerações Técnicas
+
+### Estados do Sistema
+- **Aguardando validação:** Usuário ainda não verificado
+- **Dados validados:** Pronto para criar conta
+- **Conta criada:** Usuário existe mas sem plano
+- **Plano ativo:** Usuário com acesso completo
+
+### Tratamento de Erros
+- Aluno não encontrado na base do parceiro
+- Problemas de conectividade com API do parceiro
+- Senhas não conferem
+- Email já cadastrado no sistema
+
+### Interface Responsiva
+- Fluxo deve funcionar em desktop e mobile
+- Indicadores visuais de progresso
+- Mensagens claras de erro e sucesso
+
+## Próximos Passos (Não Implementar Agora)
+- Sistema de upgrade com desconto de R$ 27,00
+- Envio automático de emails
+- Dashboard para acompanhamento de cadastros da parceria
+- Relatórios de uso por origem
