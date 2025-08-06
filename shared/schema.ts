@@ -161,6 +161,33 @@ export const adminSettings = pgTable("admin_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Partnership validation table
+export const partnershipValidations = pgTable("partnership_validations", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 255 }).notNull(),
+  cpf: varchar("cpf", { length: 14 }),
+  validatedName: varchar("validated_name", { length: 255 }).notNull(),
+  validatedEmail: varchar("validated_email", { length: 255 }).notNull(),
+  partnershipSource: varchar("partnership_source", { length: 100 }).notNull().default("escola_negocios"),
+  isUsed: boolean("is_used").notNull().default(false),
+  usedByAlunoId: integer("used_by_aluno_id").references(() => alunos.id),
+  validatedAt: timestamp("validated_at").defaultNow(),
+  usedAt: timestamp("used_at"),
+});
+
+// Partnership plans table
+export const partnershipPlans = pgTable("partnership_plans", {
+  id: serial("id").primaryKey(),
+  planName: varchar("plan_name", { length: 50 }).notNull(), // 'smart', 'pro', 'plus'
+  creditsAmount: integer("credits_amount").notNull(),
+  originalPriceCents: integer("original_price_cents").notNull(),
+  partnershipPriceCents: integer("partnership_price_cents").notNull().default(0),
+  description: text("description"),
+  isActive: boolean("is_active").notNull().default(true),
+  partnershipSource: varchar("partnership_source", { length: 100 }).notNull().default("escola_negocios"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Admin users table (for admin access control)
 export const adminUsers = pgTable("admin_users", {
   id: serial("id").primaryKey(),
