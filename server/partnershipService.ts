@@ -31,18 +31,17 @@ export class PartnershipService {
       const searchParam = isEmail ? 'email' : 'document_number';
       const searchValue = isEmail ? emailOrCpf.toLowerCase() : emailOrCpf.replace(/\D/g, '');
       
+      const url = `${SUPABASE_URL}/rest/v1/student?${searchParam}=eq.${searchValue}&plan_active=is.true`;
+      
       // Consulta a API da Supabase
-      const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/student?${searchParam}=eq.${searchValue}&plan_active=is.true`,
-        {
-          method: 'GET',
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json'
-          }
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json'
         }
-      );
+      });
 
       if (!response.ok) {
         console.error('Erro na consulta Supabase:', response.status, response.statusText);
