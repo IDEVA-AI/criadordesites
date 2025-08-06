@@ -145,48 +145,17 @@ export default function Login() {
               </form>
             </Form>
 
-            <div className="mt-6 space-y-4">
-              {/* Divider */}
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-gray-200 dark:border-gray-700" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white dark:bg-gray-900 px-3 text-gray-500 dark:text-gray-400">
-                    Opções
-                  </span>
-                </div>
-              </div>
-
-              {/* Action Links */}
-              <div className="grid grid-cols-1 gap-3">
-                {/* Parceria */}
-                <Button
-                  variant="outline"
-                  className="w-full justify-center py-6 border-2 border-dashed border-green-200 dark:border-green-700 hover:border-green-400 dark:hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-950/20 transition-all"
-                  onClick={() => setLocation("/partnership/validation")}
-                >
-                  <div className="text-center">
-                    <div className="text-sm font-medium text-green-700 dark:text-green-400">
-                      Acesso da Escola Parceira
-                    </div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Validação especial para alunos
-                    </div>
-                  </div>
-                </Button>
-              </div>
-
-              {/* Recovery Link */}
-              <div className="text-center text-sm pt-2">
-                <Button
-                  variant="link"
-                  className="p-0 h-auto text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
-                  onClick={() => setLocation("/reset-password")}
-                >
-                  Esqueceu sua senha?
-                </Button>
-              </div>
+            <div className="mt-6 text-center text-sm">
+              <span className="text-gray-600 dark:text-gray-400">
+                Esqueceu sua senha?{" "}
+              </span>
+              <Button
+                variant="link"
+                className="p-0 h-auto font-normal text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
+                onClick={() => setLocation("/reset-password")}
+              >
+                Clique aqui
+              </Button>
             </div>
           </CardContent>
         </Card>
