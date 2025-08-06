@@ -132,10 +132,22 @@ export default function PartnershipPlans() {
           <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">
             Olá, <strong>{userData.name}</strong>! Escolha seu plano da parceria
           </p>
-          <div className="mt-4 bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-4 max-w-2xl mx-auto">
-            <p className="text-green-700 dark:text-green-300 font-medium text-center">
-              🎓 Como estudante validado, você tem acesso ao <strong>Plano Smart totalmente gratuito</strong>!
-            </p>
+          <div className="mt-6 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4 max-w-3xl mx-auto">
+            <div className="flex items-start gap-3">
+              <div className="bg-blue-100 dark:bg-blue-900 rounded-full p-1 mt-0.5">
+                <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="flex-1 text-sm">
+                <p className="text-blue-700 dark:text-blue-300 font-medium mb-1">
+                  Bolsa de Estudo Ativa
+                </p>
+                <p className="text-blue-600 dark:text-blue-400 leading-relaxed">
+                  Como estudante validado, você tem acesso gratuito ao <strong>Plano Smart</strong> enquanto mantiver sua matrícula ativa na escola de negócios. Este benefício é parte da nossa parceria educacional.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -217,16 +229,9 @@ export default function PartnershipPlans() {
                   </div>
                   
                   {plan.planName === 'smart' && (
-                    <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-3 mt-3">
-                      <div className="flex items-center justify-center gap-2 mb-2">
-                        <Check className="h-4 w-4 text-green-500" />
-                        <span className="text-sm font-bold text-green-700 dark:text-green-300">
-                          100% GRATUITO para estudantes
-                        </span>
-                      </div>
-                      <p className="text-xs text-green-600 dark:text-green-400 text-center">
-                        Parceria exclusiva com a escola de negócios
-                      </p>
+                    <div className="flex items-center justify-center gap-2">
+                      <Check className="h-4 w-4 text-green-500" />
+                      <span className="text-sm font-medium text-green-600">Bolsa de estudo ativa</span>
                     </div>
                   )}
                 </div>
