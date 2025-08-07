@@ -134,7 +134,7 @@ export class AdminService {
   }
 
   async getDefaultUserCredits(): Promise<number> {
-    return await this.getConfigNumber('default_user_credits') || 10;
+    return await this.getConfigNumber('default_user_credits') || 200;
   }
 
   async getReferralBonusCredits(): Promise<number> {
@@ -189,7 +189,7 @@ export class AdminService {
       { key: 'openai_temperature', value: '0.7', type: 'number', category: 'ai_config', description: 'Temperatura' },
       { key: 'ai_enabled', value: 'true', type: 'boolean', category: 'ai_config', description: 'IA habilitada' },
       { key: 'fallback_to_rules', value: 'true', type: 'boolean', category: 'ai_config', description: 'Fallback para regras' },
-      { key: 'default_user_credits', value: '10', type: 'number', category: 'credits', description: 'Créditos iniciais' },
+      { key: 'default_user_credits', value: '200', type: 'number', category: 'credits', description: 'Créditos iniciais' },
       { key: 'referral_bonus_credits', value: '5', type: 'number', category: 'credits', description: 'Bônus por indicação' },
       { key: 'maintenance_mode', value: 'false', type: 'boolean', category: 'general', description: 'Modo manutenção' },
       { key: 'max_projects_per_user', value: '50', type: 'number', category: 'general', description: 'Máximo de projetos' },
