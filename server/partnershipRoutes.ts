@@ -167,12 +167,19 @@ export function registerPartnershipRoutes(app: Express) {
         .set({ partnershipPlan: planName })
         .where(eq(alunos.id, userId));
 
+      // Para plano Smart de parceiros, aplicar benefício gratuito
+      let finalCredits = selectedPlan.creditsAmount;
+      if (planName === 'smart') {
+        // Smart plan é gratuito para alunos parceiros - dar créditos sem cobrança
+        finalCredits = selectedPlan.creditsAmount;
+      }
+
       // Cria ou atualiza créditos do usuário
       await storage.createUserCredits({
         alunoId: userId,
-        totalCredits: selectedPlan.creditsAmount,
+        totalCredits: finalCredits,
         usedCredits: 0,
-        remainingCredits: selectedPlan.creditsAmount
+        remainingCredits: finalCredits
       });
 
       res.json({

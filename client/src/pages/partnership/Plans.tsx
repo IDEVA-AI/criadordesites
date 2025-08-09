@@ -187,21 +187,15 @@ export default function PartnershipPlans() {
                       <p className="text-lg text-gray-500 line-through">
                         {formatPrice(plan.originalPriceCents)}
                       </p>
-                      {plan.partnershipPriceCents === 0 ? (
-                        <div className="space-y-1">
-                          <p className="text-3xl font-bold text-green-600 animate-pulse">
-                            R$ 0,00
+                      <p className="text-2xl font-bold text-blue-600">
+                        {formatPrice(plan.partnershipPriceCents)}
+                      </p>
+                      {plan.planName === 'smart' && (
+                        <div className="bg-green-100 dark:bg-green-900 px-3 py-1 rounded-full">
+                          <p className="text-xs font-semibold text-green-700 dark:text-green-300">
+                            🎓 SERÁ GRATUITO APÓS CONFIRMAÇÃO
                           </p>
-                          <div className="bg-green-100 dark:bg-green-900 px-3 py-1 rounded-full">
-                            <p className="text-xs font-semibold text-green-700 dark:text-green-300">
-                              🎓 BENEFÍCIO ESTUDANTE
-                            </p>
-                          </div>
                         </div>
-                      ) : (
-                        <p className="text-2xl font-bold text-blue-600">
-                          {formatPrice(plan.partnershipPriceCents)}
-                        </p>
                       )}
                     </>
                   ) : (
