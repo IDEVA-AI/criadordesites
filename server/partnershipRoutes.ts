@@ -1,6 +1,9 @@
 import type { Express } from "express";
 import { partnershipService } from "./partnershipService";
 import { storage } from "./storage";
+import { alunos } from "@shared/schema";
+import { eq } from "drizzle-orm";
+import { db } from "./db";
 import bcrypt from "bcrypt";
 
 export function registerPartnershipRoutes(app: Express) {
@@ -84,7 +87,8 @@ export function registerPartnershipRoutes(app: Express) {
         name: validation.validatedName,
         email: validation.validatedEmail,
         password: password,
-        validationCode: "" // Campo obrigatório, mas não usado na parceria
+        validationCode: "", // Campo obrigatório, mas não usado na parceria
+        partnershipPlan: null // Será definido na confirmação do plano
       });
 
       // Marca validação como usada
@@ -157,6 +161,11 @@ export function registerPartnershipRoutes(app: Express) {
           error: "Plano não encontrado"
         });
       }
+
+      // Atualiza o usuário com o plano da parceria
+      await db.update(alunos)
+        .set({ partnershipPlan: planName })
+        .where(eq(alunos.id, userId));
 
       // Cria ou atualiza créditos do usuário
       await storage.createUserCredits({

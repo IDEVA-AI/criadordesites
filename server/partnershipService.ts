@@ -166,9 +166,9 @@ export class PartnershipService {
         {
           planName: "smart",
           creditsAmount: 200,
-          originalPriceCents: 3700, // R$ 37,00
-          partnershipPriceCents: 0, // Gratuito para parceria
-          description: "Plano Smart - Ideal para começar",
+          originalPriceCents: 3600, // R$ 36,00
+          partnershipPriceCents: 0, // GRATUITO para alunos parceiros
+          description: "Plano Smart - Ideal para começar • 200 créditos • 5 requisições",
           partnershipSource: "escola_negocios"
         },
         {
