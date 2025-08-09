@@ -68,9 +68,14 @@ The backend is built with Node.js and Express:
 - Strategic color application guidelines for CTAs and brand elements
 - Dynamic visual style generation combining user preferences with AI analysis
 
-### Content Generation Pipeline
+### Content Generation Pipeline (Refatorado: August 9, 2025)
 1. **Briefing Collection**: Strategic variables, business information, and user-selected colors
-2. **AI-Enhanced Content Generation**: GPT-4o Mini integration for high-quality section content creation with intelligent fallback to rule-based generation
+2. **AI-Enhanced Content Generation**: Sistema completamente reescrito com técnicas avançadas de copywriting
+   - **Briefings Profissionais**: Cada seção possui briefing específico com objetivo claro
+   - **Técnicas de Copywriting**: PAS (Problem-Agitate-Solution), storytelling, benefit-driven content
+   - **Instruções Estruturadas**: Frameworks específicos para Hero, Sobre, Serviços, Contato, Depoimentos
+   - **Especialização por Tipo**: Instruções customizadas para sites corporativos vs cursos online
+   - **Eliminação de Repetições**: Cada seção tem propósito único e conteúdo não redundante
 3. **Visual Style Analysis**: Intelligent branding analysis based on segment, brand voice, and user colors
 4. **Prompt Assembly**: Final prompt generation with personalized visual guidelines for website builders
 
@@ -171,6 +176,32 @@ The backend is built with Node.js and Express:
 - Cartographer plugin for code navigation
 - Runtime error overlay for better debugging
 - Development banner for Replit environment detection
+
+**MAJOR SYSTEM REFACTOR - August 9, 2025**
+**Sistema de Geração de Conteúdo IA - Auditoria e Otimização Completa**
+
+**Implementações Críticas:**
+1. **Refatoração Completa dos Prompts AI**: 
+   - Substituição de instruções básicas por briefings profissionais de copywriting
+   - Cada seção (Home, Sobre, Serviços, Contato, Depoimentos, etc.) possui estrutura específica
+   - Aplicação de técnicas avançadas: PAS, storytelling, benefit-driven content
+
+2. **Especialização por Contexto**:
+   - Instruções diferenciadas para sites corporativos vs cursos online
+   - Seções específicas: Problema, Solução, Benefícios, Oferta (para cursos)
+   - Adequação total ao segmento e público-alvo definidos no briefing
+
+3. **Otimização do Uso de Variáveis Estratégicas**:
+   - Aproveitamento máximo das 10 variáveis do briefing
+   - Eliminação de repetições entre seções
+   - Conteúdo específico e direcionado ao avatar do cliente
+
+4. **Upgrade do System Prompt**:
+   - Copywriter sênior especializado em mercado brasileiro
+   - Metodologia profissional com técnicas de neurociência aplicada
+   - Diretrizes rígidas para evitar conteúdo genérico
+
+**Impacto**: Sistema de geração de conteúdo agora produz textos profissionais com técnicas de copywriting avançadas, eliminando repetições e maximizando o uso das informações do briefing.
 
 The application is designed to be deployed on platforms like Replit, Railway, or any Node.js hosting service with PostgreSQL database support.
 

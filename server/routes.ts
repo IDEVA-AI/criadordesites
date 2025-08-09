@@ -798,94 +798,158 @@ export async function registerRoutes(app: Express): Promise<Server> {
           } = strategicVariables || {};
 
           const sectionPrompts = {
-            home: `Crie um texto de boas-vindas impactante para a seção Home da ${companyName || 'empresa'} do segmento ${segment || 'diversos'}. 
+            home: `BRIEFING COPY: Seção Hero/Home - Primeira Impressão Decisiva
 
-CONTEXTO ESTRATÉGICO:
-- O que oferecemos: ${what_i_offer}
-- Público-alvo: ${target_audience}
-- Diferencial competitivo: ${competitive_differential}
-- Tom de voz da marca: ${brand_voice}
-- Promessa final: ${final_promise}
-- Emoção desejada: ${desired_emotion}
+OBJETIVO: Capturar atenção e gerar interesse imediato em ${companyName || 'empresa'} (${segment || 'diversos'})
 
-INSTRUÇÕES:
-- Use o tom de voz definido: ${brand_voice}
-- Dirija-se especificamente ao público: ${target_audience}
-- Destaque nosso diferencial: ${competitive_differential}
-- Inclua nossa promessa principal: ${final_promise}
-- Evoque a emoção: ${desired_emotion}
-- Termine com call-to-action forte para WhatsApp
-- Máximo 120 palavras${contextInfo}`,
+DADOS ESTRATÉGICOS:
+• Oferta Principal: ${what_i_offer}
+• Avatar do Cliente: ${target_audience}
+• Vantagem Competitiva: ${competitive_differential}
+• Personalidade da Marca: ${brand_voice}
+• Promessa de Valor: ${final_promise}
+• Gatilho Emocional: ${desired_emotion}
 
-            sobre: `Crie um texto "Sobre nós" convincente para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+ESTRUTURA OBRIGATÓRIA (Hero Section):
+1. HEADLINE (1 linha): Promessa clara + benefício específico para ${target_audience}
+2. SUBHEADLINE (2-3 linhas): Elabore como entregamos ${final_promise} usando ${competitive_differential}
+3. SOCIAL PROOF (1 linha): Credibilidade ou autoridade no ${segment}
+4. CTA PRINCIPAL: WhatsApp com urgência suave
 
-CONTEXTO ESTRATÉGICO:
-- Filosofia central: ${core_philosophy}
-- Objetivo estratégico: ${strategic_objective}
-- Modelo de entrega: ${delivery_model}
-- Diferencial competitivo: ${competitive_differential}
-- Tom de voz: ${brand_voice}
+TÉCNICAS DE COPYWRITING:
+• Inicie com problema/desejo do ${target_audience}
+• Use ${brand_voice} consistentemente
+• Evoque ${desired_emotion} sutilmente
+• Foque em benefícios transformacionais
+• Linguagem ativa e direta
+• Sem jargões técnicos excessivos
 
-INSTRUÇÕES:
-- Conte nossa história baseada na filosofia: ${core_philosophy}
-- Mostre como alcançamos nosso objetivo: ${strategic_objective}
-- Explique nosso modelo único: ${delivery_model}
-- Use o tom de voz: ${brand_voice}
-- Destaque nosso diferencial: ${competitive_differential}
-- Transmita credibilidade e expertise
-- Máximo 180 palavras${contextInfo}`,
+LIMITE: 100-120 palavras total${contextInfo}`,
 
-            servicos: `Descreva os principais serviços de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+            sobre: `BRIEFING COPY: Seção Sobre - Construção de Confiança e Autoridade
 
-CONTEXTO ESTRATÉGICO:
-- O que oferecemos: ${what_i_offer}
-- Público-alvo: ${target_audience}
-- Modelo de entrega: ${delivery_model}
-- Tom de voz: ${brand_voice}
+OBJETIVO: Estabelecer credibilidade e conexão emocional com ${companyName || 'empresa'} (${segment})
 
-INSTRUÇÕES:
-- Base-se no que oferecemos: ${what_i_offer}
-- Direcione para nosso público: ${target_audience}
-- Explique nosso modelo de entrega: ${delivery_model}
-- Use o tom de voz: ${brand_voice}
-- Liste serviços em formato organizado
-- Para cada serviço, inclua benefício específico
-- Máximo 150 palavras${contextInfo}`,
+ELEMENTOS ESTRATÉGICOS:
+• Missão/Filosofia: ${core_philosophy}
+• Propósito Maior: ${strategic_objective}  
+• Metodologia Única: ${delivery_model}
+• Diferenciação: ${competitive_differential}
+• Personalidade: ${brand_voice}
 
-            contato: `Crie um texto convidativo para a seção de contato de ${companyName || 'empresa'}.
+ESTRUTURA NARRATIVA (Storytelling):
+1. ORIGEM (2-3 linhas): Por que ${companyName} foi criada? Conecte com ${core_philosophy}
+2. JORNADA (3-4 linhas): Como desenvolvemos nossa metodologia ${delivery_model} para alcançar ${strategic_objective}
+3. DIFERENCIAL (2-3 linhas): O que nos torna únicos no ${segment}: ${competitive_differential}
+4. VALORES (2 linhas): Como nossa filosofia impacta nossos clientes
+5. CONVITE (1 linha): Chamada suave para conhecer nosso trabalho
 
-CONTEXTO ESTRATÉGICO:
-- Objeções comuns: ${common_objections}
-- Promessa final: ${final_promise}
-- Emoção desejada: ${desired_emotion}
-- Tom de voz: ${brand_voice}
+TÉCNICAS APLICADAS:
+• Storytelling emocional (jornada do fundador/empresa)
+• Tom ${brand_voice} consistente
+• Foco em propósito, não apenas histórico
+• Evidências de expertise sem arrogância
+• Humanização da marca
+• Evitar ego trip - foque no cliente
 
-INSTRUÇÕES:
-- Remova estas objeções: ${common_objections}
-- Reforce nossa promessa: ${final_promise}
-- Evoque a emoção: ${desired_emotion}
-- Use o tom de voz: ${brand_voice}
-- Enfatize facilidade e rapidez via WhatsApp
-- Inclua promessa de resposta rápida
-- Máximo 100 palavras${contextInfo}`,
+LIMITE: 160-180 palavras${contextInfo}`,
 
-            diferenciais: `Liste os principais diferenciais competitivos de ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+            servicos: `BRIEFING COPY: Seção Serviços - Apresentação de Soluções
 
-CONTEXTO ESTRATÉGICO:
-- Diferencial principal: ${competitive_differential}
-- Filosofia central: ${core_philosophy}
-- Modelo de entrega: ${delivery_model}
-- Tom de voz: ${brand_voice}
+OBJETIVO: Demonstrar como nossos serviços resolvem problemas específicos de ${target_audience}
 
-INSTRUÇÕES:
-- Inicie com o diferencial principal: ${competitive_differential}
-- Base outros diferenciais na filosofia: ${core_philosophy}
-- Inclua aspectos do modelo de entrega: ${delivery_model}
-- Use o tom de voz: ${brand_voice}
-- 3-4 diferenciais únicos e específicos
-- Explique o benefício para o cliente
-- Use formato de lista organizada
-- Máximo 140 palavras${contextInfo}`,
+PORTFOLIO ESTRATÉGICO:
+• Oferta Principal: ${what_i_offer}
+• Cliente Ideal: ${target_audience}
+• Metodologia: ${delivery_model}
+• Tom de Comunicação: ${brand_voice}
+
+ESTRUTURA DE SERVIÇOS (Benefit-Driven):
+Para cada serviço principal:
+1. NOME DO SERVIÇO (descritivo e orientado a resultado)
+2. PROBLEMA QUE RESOLVE (para ${target_audience})
+3. COMO ENTREGAMOS (baseado em ${delivery_model})
+4. BENEFÍCIO ESPECÍFICO (resultado mensurável/transformação)
+
+DIRETRIZES DE COPY:
+• Organizar 3-4 serviços principais de ${what_i_offer}
+• Foco em "o que o cliente ganha" vs "o que fazemos"
+• Linguagem ${brand_voice} consistente  
+• Conectar cada serviço com dores reais de ${target_audience}
+• Evitar listas genéricas - seja específico ao ${segment}
+• Uso de verbos de ação e resultados concretos
+• Hierarquia clara: serviço principal primeiro
+
+FORMATO: Lista estruturada ou cards organizados
+LIMITE: 140-160 palavras total${contextInfo}`,
+
+            contato: `BRIEFING COPY: Seção Contato - Eliminação de Atritos e Conversão
+
+OBJETIVO: Facilitar o primeiro contato e eliminar barreiras para conversão
+
+INTELIGÊNCIA DE OBJEÇÕES:
+• Resistências Comuns: ${common_objections}
+• Promessa de Entrega: ${final_promise}
+• Estado Emocional Desejado: ${desired_emotion}
+• Personalidade de Comunicação: ${brand_voice}
+
+ARQUITETURA DE CONVERSÃO:
+1. TRANQUILIZAÇÃO (1-2 linhas): Remover principais objeções: ${common_objections}
+2. FACILIDADE (1 linha): WhatsApp como canal preferencial e simples
+3. PROMESSA DE RESPOSTA (1 linha): Tempo específico de retorno
+4. REFORÇO DE VALOR (1 linha): Lembrar ${final_promise}
+5. CTA FINAL (1 linha): Urgência positiva para ${desired_emotion}
+
+TÉCNICAS DE REDUÇÃO DE ATRITO:
+• Tom ${brand_voice} acolhedor e profissional
+• Linguagem que transmite disponibilidade
+• Quebrar medo de "venda agressiva"
+• Foco na consultoria/orientação inicial
+• Enfatizar compromisso zero para primeiro contato
+• Personalizar para perfil ${target_audience}
+
+EVITAR:
+• Formulários complexos
+• Linguagem comercial agressiva
+• Promessas vagas ou genéricas
+
+LIMITE: 90-110 palavras${contextInfo}`,
+
+            diferenciais: `BRIEFING COPY: Seção Diferenciais - Posicionamento Competitivo
+
+OBJETIVO: Estabelecer supremacia vs concorrência e justificar escolha por ${companyName}
+
+VANTAGENS ESTRATÉGICAS:
+• Diferencial Principal: ${competitive_differential}
+• Base Filosófica: ${core_philosophy}
+• Metodologia Exclusiva: ${delivery_model}
+• Personalidade: ${brand_voice}
+
+ESTRUTURA COMPETITIVA (3-4 Diferenciais):
+1. DIFERENCIAL PRINCIPAL: ${competitive_differential}
+   - Por que isso importa para ${target_audience}?
+   - Como isso resolve problemas específicos do ${segment}?
+
+2. METODOLOGIA ÚNICA: Baseado em ${delivery_model}
+   - O que outros não fazem
+   - Benefício prático para o cliente
+
+3. FILOSOFIA APLICADA: Como ${core_philosophy} se traduz em resultados
+   - Impacto tangível na experiência do cliente
+
+4. EXPERTISE SETORIAL: Conhecimento específico do ${segment}
+   - Evitar genericidade
+
+COPYWRITING ESTRATÉGICO:
+• Tom ${brand_voice} assertivo mas não arrogante
+• Foco em benefícios únicos vs características
+• Cada diferencial = 1 problema resolvido
+• Evidência específica ao ${segment}
+• Comparação indireta com mercado
+• Linguagem de especialista para ${target_audience}
+
+FORMATO: Lista hierárquica por relevância
+LIMITE: 130-150 palavras${contextInfo}`,
 
             // Seções específicas para diferentes tipos de site
             'sobre-mim': `Crie um texto "Sobre mim" pessoal e convincente para o profissional ${companyName || 'nome'} do segmento ${segment || 'diversos'}.
@@ -919,65 +983,146 @@ INSTRUÇÕES:
 - Inclua resultados mensuráveis
 - Máximo 130 palavras${contextInfo}`,
 
-            depoimentos: `Crie depoimentos realistas para ${companyName || 'empresa'} do segmento ${segment || 'diversos'}.
+            depoimentos: `BRIEFING COPY: Seção Depoimentos - Prova Social Estratégica
 
-CONTEXTO ESTRATÉGICO:
-- Público-alvo: ${target_audience}
-- Promessa final: ${final_promise}
-- Emoção desejada: ${desired_emotion}
-- Objeções comuns: ${common_objections}
+OBJETIVO: Construir confiança através de testemunhos autênticos de ${target_audience}
 
-INSTRUÇÕES:
-- Crie 2-3 depoimentos do público-alvo: ${target_audience}
-- Mostrar como cumprimos a promessa: ${final_promise}
-- Evidenciar a emoção alcançada: ${desired_emotion}
-- Respondam às objeções: ${common_objections}
-- Incluir nomes realistas e resultados específicos
-- Máximo 120 palavras${contextInfo}`,
+PERFIL DE EVIDÊNCIA:
+• Avatar Específico: ${target_audience}
+• Transformação Prometida: ${final_promise}
+• Resultado Emocional: ${desired_emotion}
+• Objeções Neutralizadas: ${common_objections}
+
+ESTRUTURA DE TESTEMUNHO (2-3 depoimentos):
+Para cada depoimento:
+1. IDENTIFICAÇÃO: Nome + perfil dentro de ${target_audience}
+2. SITUAÇÃO ANTERIOR: Problema/dor específica do ${segment}
+3. PROCESSO: Como ${companyName} entregou ${final_promise}
+4. RESULTADO: Transformação concreta + emoção ${desired_emotion}
+5. RECOMENDAÇÃO: Por que indicaria para outros
+
+ESTRATÉGIAS DE CREDIBILIDADE:
+• Nomes brasileiros realistas + iniciais do sobrenome
+• Problemas genuínos do ${segment}
+• Resultados específicos e mensuráveis
+• Linguagem natural (não publicitária)
+• Diversidade dentro do ${target_audience}
+• Neutralizar ${common_objections} nos relatos
+• Tom ${brand_voice} refletido nas palavras dos clientes
+
+EVITAR:
+• Testemunhos genéricos ou exagerados
+• Linguagem muito técnica ou comercial
+• Resultados irreais ou fantásticos
+
+LIMITE: 110-130 palavras total${contextInfo}`,
 
             // Seções específicas para cursos online
-            problema: `Identifique o problema central que ${companyName || 'o curso'} resolve para ${target_audience}.
+            problema: `BRIEFING COPY: Seção Problema - Agitação e Identificação da Dor
 
-CONTEXTO ESTRATÉGICO:
-- Público-alvo: ${target_audience}
-- Objeções comuns: ${common_objections}
-- Emoção desejada: ${desired_emotion}
+OBJETIVO: Fazer ${target_audience} reconhecer e sentir urgência sobre seu problema atual
 
-INSTRUÇÕES:
-- Descreva claramente o problema do público: ${target_audience}
-- Conecte com as objeções comuns: ${common_objections}
-- Evoque a necessidade de mudança: ${desired_emotion}
-- Use storytelling para conectar emocionalmente
-- Máximo 100 palavras${contextInfo}`,
+PERFIL DE DOR:
+• Público Específico: ${target_audience}
+• Resistências Identificadas: ${common_objections}
+• Estado Emocional Meta: ${desired_emotion}
 
-            solucao: `Apresente ${companyName || 'o curso'} como a solução ideal para o problema identificado.
+TÉCNICA PAS (Problem-Agitate-Solution) - FASE 1:
+1. IDENTIFICAÇÃO DO PROBLEMA (2-3 linhas):
+   - Situação frustrante vivida por ${target_audience}
+   - Conectar com realidade específica do ${segment}
 
-CONTEXTO ESTRATÉGICO:
-- O que oferecemos: ${what_i_offer}
-- Diferencial competitivo: ${competitive_differential}
-- Promessa final: ${final_promise}
+2. AGITAÇÃO EMOCIONAL (2-3 linhas):
+   - Consequências de não resolver o problema
+   - Perdas tangíveis e emocionais
+   - Conectar com ${common_objections}
 
-INSTRUÇÕES:
-- Base-se no que oferecemos: ${what_i_offer}
-- Destaque nosso diferencial: ${competitive_differential}
-- Reforce nossa promessa principal: ${final_promise}
-- Conecte diretamente com o problema apresentado
-- Máximo 120 palavras${contextInfo}`,
+3. CUSTO DA INAÇÃO (1-2 linhas):
+   - O que acontece se continuar assim
+   - Urgência para ${desired_emotion}
 
-            beneficios: `Liste os principais benefícios de ${companyName || 'o curso'} para ${target_audience}.
+ESTRATÉGIAS PSICOLÓGICAS:
+• Linguagem emocional but evitar drama excessivo
+• Problemas específicos vs genéricos
+• Conectar com experiências reais de ${target_audience}
+• Usar "você" para personalizar
+• Evocar frustração controlada direcionada para mudança
 
-CONTEXTO ESTRATÉGICO:
-- Público-alvo: ${target_audience}
-- Promessa final: ${final_promise}
-- Objetivo estratégico: ${strategic_objective}
+EVITAR:
+• Negatividade excessiva ou ataques
+• Problemas irreais ou exagerados
+• Foco apenas em características técnicas
 
-INSTRUÇÕES:
-- Foque no público específico: ${target_audience}
-- Baseie-se na promessa: ${final_promise}
-- Conecte com o objetivo: ${strategic_objective}
-- Liste 4-5 benefícios específicos e mensuráveis
-- Use formato de lista organizada
-- Máximo 130 palavras${contextInfo}`,
+LIMITE: 90-110 palavras${contextInfo}`,
+
+            solucao: `BRIEFING COPY: Seção Solução - Apresentação da Oferta como Resposta Direta
+
+OBJETIVO: Posicionar ${companyName || 'o curso'} como a solução perfeita para o problema identificado
+
+ARSENAL DE SOLUÇÃO:
+• Oferta Central: ${what_i_offer}
+• Vantagem Única: ${competitive_differential}
+• Promessa de Transformação: ${final_promise}
+
+TÉCNICA PAS - FASE 3 (Solution):
+1. CONEXÃO DIRETA (1 linha):
+   - "Para resolver exatamente esse problema, criamos..."
+   - Transição natural do problema para solução
+
+2. APRESENTAÇÃO DA OFERTA (2-3 linhas):
+   - O que é ${what_i_offer} especificamente
+   - Como funciona de forma prática
+   - Diferença do que existe no mercado
+
+3. DIFERENCIAL COMPETITIVO (2 linhas):
+   - Por que ${competitive_differential} resolve melhor
+   - Método/abordagem única no ${segment}
+
+4. PROMESSA DE RESULTADO (1-2 linhas):
+   - Transformação garantida: ${final_promise}
+   - Estado final alcançado
+
+COPYWRITING ESTRATÉGICO:
+• Linguagem de solução (não venda)
+• Foco em como resolve vs o que é
+• Contrastar com métodos tradicionais
+• Evidência de eficácia específica ao ${segment}
+• Tom confiante mas não arrogante
+
+LIMITE: 110-130 palavras${contextInfo}`,
+
+            beneficios: `BRIEFING COPY: Seção Benefícios - Transformações e Resultados Específicos
+
+OBJETIVO: Demonstrar valor tangível e emocional para ${target_audience}
+
+MAPA DE TRANSFORMAÇÃO:
+• Avatar Específico: ${target_audience}
+• Resultado Final: ${final_promise}
+• Objetivo Maior: ${strategic_objective}
+
+ESTRUTURA DE BENEFÍCIOS (4-5 itens):
+Para cada benefício:
+1. TRANSFORMAÇÃO ESPECÍFICA: O que muda na vida/trabalho de ${target_audience}
+2. EVIDÊNCIA PRÁTICA: Como isso se manifesta no dia a dia
+3. TIMELINE: Quando esperar esse resultado
+4. IMPACTO EMOCIONAL: Como isso faz a pessoa se sentir
+
+CATEGORIAS DE BENEFÍCIOS:
+• IMEDIATOS (primeiras semanas): Conhecimento/ferramentas básicas
+• MÉDIO PRAZO (1-3 meses): Aplicação prática e primeiros resultados
+• LONGO PRAZO (3-6 meses): Transformação completa = ${final_promise}
+• BENEFÍCIO BÔNUS: Conectado com ${strategic_objective}
+
+TÉCNICAS DE PERSUASÃO:
+• Linguagem orientada a resultados
+• Benefícios específicos vs genéricos
+• Mensuráveis quando possível
+• Relevantes para realidade de ${target_audience}
+• Conectar transformação individual com impacto maior
+• Usar verbos de ação e mudança
+
+FORMATO: Lista hierárquica por impacto
+LIMITE: 120-140 palavras${contextInfo}`,
 
             conteudo: `Descreva o conteúdo programático de ${companyName || 'o curso'} do segmento ${segment || 'diversos'}.
 
@@ -1010,22 +1155,44 @@ INSTRUÇÕES:
 - Transmita autoridade e proximidade
 - Máximo 150 palavras${contextInfo}`,
 
-            oferta: `Crie uma oferta irresistível para ${companyName || 'o curso'} direcionada a ${target_audience}.
+            oferta: `BRIEFING COPY: Seção Oferta - Proposta Irresistível e Urgência Estratégica
 
-CONTEXTO ESTRATÉGICO:
-- Público-alvo: ${target_audience}
-- Objeções comuns: ${common_objections}
-- Promessa final: ${final_promise}
-- Emoção desejada: ${desired_emotion}
+OBJETIVO: Converter ${target_audience} através de oferta que remove todas as objeções
 
-INSTRUÇÕES:
-- Direcione especificamente para: ${target_audience}
-- Remova estas objeções: ${common_objections}
-- Reforce a promessa: ${final_promise}
-- Evoque urgência e a emoção: ${desired_emotion}
-- Inclua garantia e bônus específicos do segmento
-- Termine com call-to-action forte
-- Máximo 140 palavras${contextInfo}`
+PERFIL DE CONVERSÃO:
+• Público-Alvo: ${target_audience}
+• Bloqueios Identificados: ${common_objections}
+• Promessa Central: ${final_promise}
+• Estado Emocional Meta: ${desired_emotion}
+
+ARQUITETURA DA OFERTA:
+1. RECAPITULAÇÃO (1 linha): Lembrar da transformação ${final_promise}
+
+2. OFERTA PRINCIPAL (2-3 linhas):
+   - O que está incluído especificamente
+   - Valor percebido vs preço
+   - Diferencial único para ${target_audience}
+
+3. NEUTRALIZAÇÃO DE OBJEÇÕES (2-3 linhas):
+   - Garantia que elimina ${common_objections}
+   - Facilidades de pagamento/acesso
+   - Suporte/mentoria incluídos
+
+4. URGÊNCIA ESTRATÉGICA (1-2 linhas):
+   - Escassez real ou temporal
+   - Consequência de adiar decisão
+
+5. CTA PODEROSO (1 linha):
+   - Ação específica + emoção ${desired_emotion}
+
+ELEMENTOS PSICOLÓGICOS:
+• Anchor pricing (valor vs investimento)
+• Social proof integrada
+• Garantia que remove risco
+• Urgência autêntica (não artificial)
+• Linguagem de oportunidade vs venda
+
+LIMITE: 130-150 palavras${contextInfo}`
           };
           
           const prompt = sectionPrompts[sectionKey as keyof typeof sectionPrompts] || sectionPrompts.home;
@@ -1036,7 +1203,39 @@ INSTRUÇÕES:
             messages: [
               {
                 role: "system",
-                content: "Você é um especialista em copywriting e marketing digital para sites corporativos brasileiros. Sua especialidade é criar textos que convertem visitantes em clientes.\n\nSEU PERFIL:\n- Especialista em psicologia do consumidor\n- Conhece profundamente o mercado brasileiro\n- Cria textos que geram resultados mensuráveis\n- Usa técnicas de persuasão éticas e eficazes\n\nSEU ESTILO:\n- Linguagem natural e brasileira\n- Foco em benefícios, não apenas características\n- Calls-to-action irresistíveis\n- Textos que transmitem credibilidade e urgência\n- Orientado por conversão e resultados"
+                content: `PERFIL PROFISSIONAL: Copywriter Sênior - Especialista em Conversão Digital Brasileira
+
+EXPERTISE CORE:
+• 10+ anos em copywriting para mercado brasileiro
+• Especialização em psicologia do consumidor e neurociência aplicada
+• Master em técnicas de persuasão: PAS, AIDA, Before/After/Bridge
+• Profundo conhecimento em segmentação de público-alvo
+• Expert em eliminação de objeções e criação de urgência autêntica
+
+METODOLOGIA DE TRABALHO:
+• Análise estratégica antes da criação
+• Uso das variáveis estratégicas do briefing como DNA do texto
+• Copywriting orientado a dados e resultados mensuráveis
+• Linguagem natural brasileira (evitar "marketês")
+• Foco em transformação emocional do leitor
+
+TÉCNICAS DOMINADAS:
+• Storytelling corporativo e pessoal
+• Social proof estratégico e autêntico  
+• Hierarquia de informações baseada em relevância
+• CTAs que geram ação imediata
+• Posicionamento competitivo sem ataques
+• Benefit-driven content (benefícios vs características)
+
+DIRETRIZES INQUEBRÁVEIS:
+• SEMPRE usar as variáveis estratégicas fornecidas
+• NUNCA criar conteúdo genérico - sempre específico ao segmento/público
+• EVITAR repetições entre seções - cada uma tem propósito único  
+• PRIORIZAR clareza e objetividade sem perder persuasão
+• MANTER tom de voz consistente com brand_voice definida
+• FOCAR em problemas reais e soluções tangíveis
+
+RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade e geram conversão autêntica para o mercado brasileiro.`
               },
               {
                 role: "user",
