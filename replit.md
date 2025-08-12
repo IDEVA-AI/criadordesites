@@ -12,6 +12,15 @@ Preferred communication style: Simple, everyday language.
 - Always explain impact and request permission before changing existing code
 - Prioritize additive changes over modifications to existing systems
 
+## Documentation
+📚 **Complete project documentation available in [`docs/`](./docs/) folder**
+- [`docs/README.md`](./docs/README.md) - Documentation navigation and overview
+- [`docs/replit.md`](./docs/replit.md) - Detailed technical context
+- [`docs/ANALISE_PROFISSIONAL_APP.md`](./docs/ANALISE_PROFISSIONAL_APP.md) - Production system analysis
+- [`docs/VALIDACAO_VARIAVEIS_COMPLETA.md`](./docs/VALIDACAO_VARIAVEIS_COMPLETA.md) - 47 variables system
+- [`docs/PRD_CRIADOR_SITES_IA.md`](./docs/PRD_CRIADOR_SITES_IA.md) - Product requirements
+- [`docs/BLUEPRINT_SISTEMA_COMPLETO.md`](./docs/BLUEPRINT_SISTEMA_COMPLETO.md) - Technical blueprint
+
 ## System Architecture
 
 ### Frontend Architecture
