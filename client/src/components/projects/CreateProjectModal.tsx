@@ -25,6 +25,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedSiteType, setSelectedSiteType] = useState<string>("");
   const [projectData, setProjectData] = useState<Partial<CreateProjectData & { businessSummary: string; businessProposal: string }>>({});
+  const [customSegment, setCustomSegment] = useState<string>("");
 
   // Função para calcular o número de linhas baseado no conteúdo
   const calculateRows = (text: string, minRows: number = 3, maxRows: number = 8): number => {
@@ -87,8 +88,16 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleCreateProject = async () => {
-    if (!projectData.companyName || !projectData.segment || !projectData.location || 
+    // Validação considerando segmento personalizado
+    const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
+    
+    if (!projectData.companyName || !finalSegment || !projectData.location || 
         !projectData.whatsapp || !projectData.businessProposal || !projectData.businessDescription || !projectData.siteObjectives) {
+      return;
+    }
+
+    // Validação específica para segmento personalizado
+    if (projectData.segment === "Outro" && !customSegment.trim()) {
       return;
     }
 
@@ -98,7 +107,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
         type: 'company_analysis', 
         context: { 
           companyName: projectData.companyName,
-          segment: projectData.segment,
+          segment: finalSegment,
           location: projectData.location,
           siteType: selectedSiteType,
           businessSummary: projectData.businessSummary,
@@ -112,6 +121,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
       // Use company name as both project name and client name
       const finalProjectData = {
         ...projectData,
+        segment: finalSegment, // Usar o segmento final (personalizado se "Outro")
         name: projectData.companyName,
         clientName: projectData.companyName,
         companyAnalysis: analysisResult.content
@@ -130,15 +140,17 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     setCurrentStep(1);
     setSelectedSiteType("");
     setProjectData({});
+    setCustomSegment("");
   };
 
   const handleGenerateBusinessProposal = async () => {
+    const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
         type: 'business_proposal', 
         context: { 
           companyName: projectData.companyName,
-          segment: projectData.segment,
+          segment: finalSegment,
           location: projectData.location,
           siteType: selectedSiteType,
           businessSummary: projectData.businessSummary
@@ -151,12 +163,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleGenerateBusinessDescription = async () => {
+    const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
         type: 'business_description', 
         context: { 
           companyName: projectData.companyName,
-          segment: projectData.segment,
+          segment: finalSegment,
           location: projectData.location,
           siteType: selectedSiteType,
           businessSummary: projectData.businessSummary,
@@ -170,13 +183,14 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleGenerateSiteObjectives = async () => {
+    const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
         type: 'site_objectives', 
         context: { 
           companyName: projectData.companyName,
           siteType: selectedSiteType, 
-          segment: projectData.segment,
+          segment: finalSegment,
           location: projectData.location,
           businessSummary: projectData.businessSummary,
           businessProposal: projectData.businessProposal,
@@ -190,12 +204,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleGenerateBusinessSummary = async () => {
+    const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
         type: 'business_summary', 
         context: { 
           companyName: projectData.companyName,
-          segment: projectData.segment,
+          segment: finalSegment,
           location: projectData.location,
           siteType: selectedSiteType,
           userInput: projectData.businessSummary
@@ -337,7 +352,15 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                 </div>
                 <div>
                   <Label htmlFor="segment">Segmento *</Label>
-                  <Select value={projectData.segment || ""} onValueChange={(value) => setProjectData(prev => ({ ...prev, segment: value }))}>
+                  <Select 
+                    value={projectData.segment || ""} 
+                    onValueChange={(value) => {
+                      setProjectData(prev => ({ ...prev, segment: value }));
+                      if (value !== "Outro") {
+                        setCustomSegment("");
+                      }
+                    }}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione o segmento" />
                     </SelectTrigger>
@@ -347,6 +370,20 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                       ))}
                     </SelectContent>
                   </Select>
+                  
+                  {/* Campo personalizado quando "Outro" for selecionado */}
+                  {projectData.segment === "Outro" && (
+                    <div className="mt-3">
+                      <Label htmlFor="customSegment">Especifique o segmento *</Label>
+                      <Input
+                        id="customSegment"
+                        placeholder="Digite o segmento da sua empresa"
+                        value={customSegment}
+                        onChange={(e) => setCustomSegment(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -404,7 +441,13 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     variant="outline"
                     className="h-7 bg-gradient-to-r from-green-500 to-blue-500 text-white hover:opacity-90 border-0"
                     onClick={handleGenerateBusinessSummary}
-                    disabled={generateAI.isPending || !projectData.companyName || !projectData.segment || !projectData.location}
+                    disabled={
+                      generateAI.isPending || 
+                      !projectData.companyName || 
+                      !projectData.segment || 
+                      !projectData.location ||
+                      (projectData.segment === "Outro" && !customSegment.trim())
+                    }
                   >
                     {generateAI.isPending ? (
                       <>
@@ -544,7 +587,14 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               onClick={handleNext}
               disabled={
                 (currentStep === 1 && !selectedSiteType) ||
-                (currentStep === 2 && (!projectData.companyName || !projectData.segment || !projectData.location || !projectData.whatsapp || !projectData.businessSummary)) ||
+                (currentStep === 2 && (
+                  !projectData.companyName || 
+                  !projectData.segment || 
+                  !projectData.location || 
+                  !projectData.whatsapp || 
+                  !projectData.businessSummary ||
+                  (projectData.segment === "Outro" && !customSegment.trim())
+                )) ||
                 (currentStep === 3 && (!projectData.businessProposal || !projectData.businessDescription || !projectData.siteObjectives)) ||
                 createProject.isPending
               }
