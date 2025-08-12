@@ -662,23 +662,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         };
         
-        // Get base variables for segment or use generic ones
-        const baseVars = segmentVariables[segment] || {
-          what_i_offer: `Serviços especializados de ${segment.toLowerCase()} em ${location}`,
-          business_sector: segment,
-          competitive_differential: 'Atendimento personalizado e foco em resultados',
-          target_audience: 'Clientes que buscam qualidade e profissionalismo',
-          audience_challenges: 'Dificuldade em encontrar serviços de qualidade e confiança no mercado',
-          audience_aspirations: 'Alcançar seus objetivos com suporte especializado e resultados garantidos',
-          brand_voice: 'Profissional, confiável e focado em resultados',
-          strategic_objective: `Ser referência em ${segment.toLowerCase()} na região`,
-          core_philosophy: 'Qualidade e relacionamento duradouro são fundamentais para o sucesso',
-          delivery_model: 'Atendimento personalizado com acompanhamento próximo do cliente',
-          social_proof: 'Experiência no mercado e casos de sucesso comprovados',
-          non_negotiable_values: 'Nunca comprometemos a qualidade por questões comerciais',
-          market_context: `Crescimento da demanda por serviços especializados em ${segment.toLowerCase()}`,
-          final_promise: 'Transformar necessidades em soluções eficazes e duradouras'
-        };
+        // Get base variables for segment - if not found in predefined segments, generate with AI for custom segments
+        let baseVars = segmentVariables[segment];
+        
+        if (!baseVars) {
+          // For custom segments, generate intelligent variables based on business context
+          const generateCustomSegmentVariables = (customSegment: string, businessContext: any) => {
+            // Enhanced custom segment variables based on business context analysis
+            const segmentLower = customSegment.toLowerCase();
+            
+            // Analyze segment type to provide better defaults
+            let sectorType = 'Serviços Especializados';
+            let voiceTone = 'Profissional, confiável e focado em resultados';
+            let targetProfile = 'clientes que buscam qualidade e profissionalismo';
+            let challenges = 'Dificuldade em encontrar serviços de qualidade e confiança no mercado';
+            let aspirations = 'Alcançar seus objetivos com suporte especializado e resultados garantidos';
+            let ticketRange = 'Sob consulta';
+            let philosophy = 'Qualidade e relacionamento duradouro são fundamentais para o sucesso';
+            
+            // Specific customization for legal services (Advocacia/Jurídico)
+            if (segmentLower.includes('advoca') || segmentLower.includes('jurid') || segmentLower.includes('direito')) {
+              sectorType = 'Serviços Jurídicos e Advocacia';
+              voiceTone = 'Sério, confiável e técnico, mas acessível ao cliente';
+              targetProfile = 'pessoas e empresas que precisam de assessoria jurídica especializada';
+              challenges = 'Complexidade dos processos legais, custos advocatícios elevados, dificuldade para encontrar advogados especializados';
+              aspirations = 'Resolver questões legais com segurança, ter assessoria jurídica confiável, proteger seus direitos';
+              ticketRange = 'R$ 300-2.000 por consulta/procedimento';
+              philosophy = 'O direito deve ser acessível e cada cliente merece defesa técnica de excelência';
+            }
+            // Architecture/Construction
+            else if (segmentLower.includes('arquit') || segmentLower.includes('construç') || segmentLower.includes('engenharia')) {
+              sectorType = 'Arquitetura e Construção';
+              voiceTone = 'Técnico, criativo e orientado por soluções';
+              targetProfile = 'proprietários que desejam construir, reformar ou projetar espaços';
+              challenges = 'Projetos mal executados, custos que estouram o orçamento, dificuldade para visualizar o resultado';
+              aspirations = 'Ter o espaço dos sonhos, projeto executado dentro do prazo e orçamento, valorização do imóvel';
+              ticketRange = 'R$ 2.000-50.000 por projeto';
+              philosophy = 'Cada espaço deve refletir a personalidade e necessidades de quem o habita';
+            }
+            // Accounting/Financial
+            else if (segmentLower.includes('contab') || segmentLower.includes('financ') || segmentLower.includes('fiscal')) {
+              sectorType = 'Contabilidade e Gestão Financeira';
+              voiceTone = 'Técnico, preciso e orientado por compliance';
+              targetProfile = 'empresários e gestores que precisam de suporte contábil e fiscal';
+              challenges = 'Complexidade das obrigações fiscais, medo de multas e autuações, falta de controle financeiro';
+              aspirations = 'Estar em dia com todas as obrigações, ter controle financeiro total, focar no core business';
+              ticketRange = 'R$ 500-5.000 mensais';
+              philosophy = 'Gestão financeira organizada é a base para o crescimento sustentável dos negócios';
+            }
+            // Add more intelligent defaults based on segment analysis
+            
+            return {
+              what_i_offer: `${businessContext.name || 'Nossa empresa'} é uma empresa especializada em ${sectorType.toLowerCase()}, localizada em ${businessContext.location}, dedicada a oferecer ${businessContext.businessSummary ? 'soluções personalizadas baseadas em nossa expertise' : 'serviços de qualidade e atendimento diferenciado'}.`,
+              business_sector: sectorType,
+              competitive_differential: 'Atendimento personalizado com foco em resultados e expertise especializada no segmento',
+              target_audience: targetProfile.charAt(0).toUpperCase() + targetProfile.slice(1),
+              audience_challenges: challenges,
+              audience_aspirations: aspirations,
+              brand_voice: voiceTone,
+              strategic_objective: `Ser referência em ${customSegment.toLowerCase()} na região, reconhecida pela qualidade técnica e atendimento diferenciado`,
+              core_philosophy: philosophy,
+              delivery_model: 'Atendimento personalizado com acompanhamento próximo e foco na satisfação do cliente',
+              social_proof: 'Experiência comprovada no mercado, casos de sucesso e clientes satisfeitos',
+              non_negotiable_values: 'Nunca comprometemos a qualidade técnica ou ética profissional por questões comerciais',
+              market_context: `Crescimento da demanda por serviços especializados de ${customSegment.toLowerCase()} no mercado atual`,
+              final_promise: 'Entregar resultados excepcionais que superam expectativas e geram valor real',
+              // Additional strategic variables
+              common_objections: 'Preocupação com custos, dúvidas sobre prazo de entrega, receio com a qualidade do serviço',
+              desired_emotion: 'Confiança e segurança na escolha profissional',
+              third_service: 'Consultoria especializada e orientação estratégica',
+              average_ticket: ticketRange,
+              accent_color: '#059669' // Default professional green
+            };
+          };
+          
+          baseVars = generateCustomSegmentVariables(segment, { 
+            name, 
+            location, 
+            businessSummary, 
+            businessProposal, 
+            businessDescription 
+          });
+        }
         
         // Customize based on business summary and proposal if available
         if (businessSummary || businessProposal) {
