@@ -241,10 +241,10 @@ export function CompactCreditStatus() {
           </div>
           <div className="text-right">
             <div className={`text-2xl font-bold ${colors.primary} leading-none`}>
-              {creditStatus.remainingCredits}
+              {formatNumber(creditStatus.remainingCredits)}
             </div>
             <div className="text-xs text-slate-500 mt-1">
-              de {creditStatus.totalCredits} créditos
+              de {formatNumber(creditStatus.totalCredits)} créditos
             </div>
           </div>
         </div>
@@ -262,7 +262,7 @@ export function CompactCreditStatus() {
             </div>
           </div>
           <div className="flex justify-between text-xs text-slate-500 mt-2">
-            <span>Usados: {creditStatus.usedCredits}</span>
+            <span>Usados: {formatNumber(creditStatus.usedCredits)}</span>
             <span>{percentage.toFixed(0)}% restante</span>
           </div>
         </div>
