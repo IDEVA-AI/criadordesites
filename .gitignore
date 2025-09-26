@@ -47,3 +47,13 @@ vite.config.ts.*
 .replit
 .breakpoints
 replit.nix
+
+# Project specific 
+tmp/
+attached_assets/
+cookies.txt
+temp_template_v2_coding.txt
+fix_templates.sql
+
+# Logs
+*.log
