@@ -14,6 +14,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useState } from 'react';
+import { formatNumber } from '@/lib/formatters';
 
 interface CreditStatusData {
   availableCredits: number;
@@ -101,7 +102,7 @@ export function CreditStatusFriendly() {
             </span>
           </div>
           <Badge variant={getCreditBadgeVariant(creditStatus.availableCredits)} className="px-3 py-1">
-            {creditStatus.availableCredits} créditos
+            {formatNumber(creditStatus.availableCredits)} créditos
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -110,7 +111,7 @@ export function CreditStatusFriendly() {
         {/* Main Credit Display */}
         <div className="text-center space-y-2">
           <div className={`text-3xl font-bold ${getCreditColor(creditStatus.availableCredits)}`}>
-            {creditStatus.availableCredits}
+            {formatNumber(creditStatus.availableCredits)}
           </div>
           <div className="text-sm text-gray-600">
             {getMotivationalMessage(creditStatus.availableCredits)}
@@ -120,8 +121,8 @@ export function CreditStatusFriendly() {
         {/* Progress Bar */}
         <div className="space-y-2">
           <div className="flex justify-between text-xs text-gray-600">
-            <span>Usado: {creditStatus.usedCredits}</span>
-            <span>Total: {creditStatus.totalCredits}</span>
+            <span>Usado: {formatNumber(creditStatus.usedCredits)}</span>
+            <span>Total: {formatNumber(creditStatus.totalCredits)}</span>
           </div>
           <Progress 
             value={100 - creditStatus.usagePercentage} 

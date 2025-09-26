@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Coins, CheckCircle2, AlertTriangle, Zap, ArrowUp, TrendingUp, Plus, Crown } from "lucide-react";
+import { formatNumber } from "@/lib/formatters";
 
 interface CreditStatus {
   totalCredits: number;
@@ -66,20 +67,20 @@ export function ModernCreditStatus() {
     if (remainingCredits <= 10) {
       return {
         title: "Créditos Baixos",
-        message: `Restam apenas ${remainingCredits} créditos este mês. Renovação automática no próximo ciclo.`,
+        message: `Restam apenas ${formatNumber(remainingCredits)} créditos este mês. Renovação automática no próximo ciclo.`,
         action: "Ver Detalhes"
       };
     }
     if (remainingCredits <= 25) {
       return {
         title: "Atenção aos Créditos",
-        message: `${remainingCredits} créditos restantes este mês. Use com moderação.`,
+        message: `${formatNumber(remainingCredits)} créditos restantes este mês. Use com moderação.`,
         action: "Gerenciar Uso"
       };
     }
     return {
       title: "Créditos Mensais Disponíveis",
-      message: `${remainingCredits} de 100 créditos disponíveis este mês para seus projetos.`,
+      message: `${formatNumber(remainingCredits)} de ${formatNumber(creditStatus.totalCredits)} créditos disponíveis este mês para seus projetos.`,
       action: "Usar Créditos"
     };
   };
@@ -95,7 +96,7 @@ export function ModernCreditStatus() {
               <Coins className="h-5 w-5" />
             </div>
             <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-              100 créditos
+              {formatNumber(creditStatus.totalCredits)} créditos
             </span>
           </CardTitle>
           {getStatusIcon()}
@@ -110,7 +111,7 @@ export function ModernCreditStatus() {
               Créditos Mensais
             </span>
             <Badge className="text-xs bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700">
-              {creditStatus.remainingCredits} disponíveis
+              {formatNumber(creditStatus.remainingCredits)} disponíveis
             </Badge>
           </div>
           
@@ -121,14 +122,14 @@ export function ModernCreditStatus() {
             />
             <div className="absolute inset-0 flex items-center justify-center">
               <span className="text-xs font-bold text-white drop-shadow-lg">
-                {creditStatus.remainingCredits} disponíveis
+                {formatNumber(creditStatus.remainingCredits)} disponíveis
               </span>
             </div>
           </div>
           
           <div className="flex justify-between text-xs text-slate-500 dark:text-slate-400">
             <span className="font-medium">0 créditos</span>
-            <span className="font-medium">{creditStatus.totalCredits} créditos</span>
+            <span className="font-medium">{formatNumber(creditStatus.totalCredits)} créditos</span>
           </div>
         </div>
 

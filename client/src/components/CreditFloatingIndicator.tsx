@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
+import { formatNumber } from '@/lib/formatters';
 
 interface CreditStatusData {
   availableCredits: number;
@@ -66,7 +67,7 @@ export function CreditFloatingIndicator({ show = true, onHide }: CreditFloatingI
                   variant={isLowCredits ? "destructive" : "secondary"}
                   className="text-xs px-2 py-0"
                 >
-                  {creditsLeft} restantes
+                  {formatNumber(creditsLeft)} restantes
                 </Badge>
               )}
             </div>

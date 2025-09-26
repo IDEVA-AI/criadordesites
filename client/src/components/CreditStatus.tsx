@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { CreditCard, Zap, TrendingUp, AlertTriangle } from 'lucide-react';
+import { formatNumber } from '@/lib/formatters';
 
 interface CreditStatusData {
   availableCredits: number;
@@ -87,19 +88,19 @@ export function CreditStatus() {
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-2xl font-bold text-green-600">
-              {creditStatus.availableCredits}
+              {formatNumber(creditStatus.availableCredits)}
             </div>
             <div className="text-xs text-muted-foreground">Disponíveis</div>
           </div>
           <div>
             <div className="text-2xl font-bold text-blue-600">
-              {creditStatus.usedCredits}
+              {formatNumber(creditStatus.usedCredits)}
             </div>
             <div className="text-xs text-muted-foreground">Utilizados</div>
           </div>
           <div>
             <div className="text-2xl font-bold text-gray-600">
-              {creditStatus.totalCredits}
+              {formatNumber(creditStatus.totalCredits)}
             </div>
             <div className="text-xs text-muted-foreground">Total</div>
           </div>
