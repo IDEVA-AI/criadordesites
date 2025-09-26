@@ -11,6 +11,7 @@ import {
   adminSettings,
   adminUsers,
   monthlyLimits,
+  partnershipPlans,
 
   type Aluno,
   type InsertAluno,
@@ -404,6 +405,22 @@ export class DatabaseStorage implements IStorage {
 
     // If user has a partnership plan, get credits from plan
     if (aluno.partnershipPlan) {
+      // Try to get credits from partnership_plans table first
+      try {
+        const [plan] = await db
+          .select({ creditsAmount: partnershipPlans.creditsAmount })
+          .from(partnershipPlans)
+          .where(eq(partnershipPlans.planName, aluno.partnershipPlan))
+          .limit(1);
+        
+        if (plan) {
+          return plan.creditsAmount;
+        }
+      } catch (error) {
+        console.error('Error fetching partnership plan credits:', error);
+      }
+
+      // Fallback to hardcoded values if database lookup fails
       switch (aluno.partnershipPlan) {
         case 'smart':
           return 200;
@@ -411,6 +428,8 @@ export class DatabaseStorage implements IStorage {
           return 576;
         case 'plus':
           return 1400;
+        case 'admin':
+          return 999999999;
         default:
           return 100;
       }
