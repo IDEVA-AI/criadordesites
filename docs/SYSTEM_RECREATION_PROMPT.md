@@ -15,6 +15,10 @@ Criar uma plataforma SaaS completa que coleta dados empresariais e gera prompts 
 - **50-100x mais barato** que agências tradicionais
 - **40-60x mais rápido** na entrega
 
+### ⚡ ATUALIZAÇÃO CRÍTICA - GITHUB ACTIONS (26/09/2025)
+**INSTRUÇÃO OBRIGATÓRIA NOS PROMPTS FINAIS:**
+Todos os templates V3.1 e V3.2 agora incluem automaticamente a instrução: "Criar projeto (site) com script solicitando a criação do diretório .github/workflows e o arquivo main.yml" como primeira etapa crítica. Esta funcionalidade é executada automaticamente pelos templates em produção.
+
 ## 🏗️ ARQUITETURA TÉCNICA OBRIGATÓRIA
 
 ### 🔧 Stack Tecnológico (Exato)
