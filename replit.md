@@ -43,6 +43,8 @@ Vite handles frontend builds, and esbuild bundles the backend. Development uses 
 ### Database Schema
 Key tables include `alunos` (user accounts), `projects`, `briefings`, `contentSections`, and `prompts`.
 
+**📁 Backup Completo do Banco:** `database_backup_complete.sql` - Script SQL completo que replica toda a estrutura e dados do sistema (criado em 26/09/2025).
+
 ## External Dependencies
 
 ### Frontend Dependencies
