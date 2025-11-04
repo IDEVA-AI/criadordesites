@@ -7,11 +7,14 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+const API_BASE = (import.meta as any)?.env?.VITE_API_BASE_URL || "";
+
 export async function apiRequest(
   url: string,
   options: RequestInit = {}
 ): Promise<Response> {
-  const res = await fetch(url, {
+  const finalUrl = url.startsWith("/api/") ? `${API_BASE}${url}` : url;
+  const res = await fetch(finalUrl, {
     method: 'GET',
     credentials: "include",
     ...options,
@@ -31,7 +34,9 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
+    const joined = queryKey.join("/") as string;
+    const finalUrl = joined.startsWith("/api/") ? `${API_BASE}${joined}` : joined;
+    const res = await fetch(finalUrl, {
       credentials: "include",
     });
 
