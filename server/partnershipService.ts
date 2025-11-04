@@ -1,6 +1,4 @@
 import { storage } from "./storage";
-import { partnershipValidations, partnershipPlans } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
 import { db } from "./db";
 
 export interface PartnershipValidationData {
@@ -79,17 +77,17 @@ export class PartnershipService {
       }
 
       // Verifica se já foi usado
-      const existingValidation = await db
-        .select()
-        .from(partnershipValidations)
-        .where(
-          and(
-            eq(partnershipValidations.validatedEmail, partnerData.email),
-            eq(partnershipValidations.isUsed, true)
-          )
-        );
+      const { data: existingValidation, error: existingError } = await db
+        .from('partnership_validations')
+        .select('id, validated_email, is_used')
+        .eq('validated_email', partnerData.email)
+        .eq('is_used', true)
+        .limit(1);
+      if (existingError) {
+        console.error('Erro ao verificar validação existente:', existingError.message);
+      }
 
-      if (existingValidation.length > 0) {
+      if (existingValidation && existingValidation.length > 0) {
         return {
           success: false,
           error: "Este email já foi utilizado para criar uma conta."
@@ -97,22 +95,28 @@ export class PartnershipService {
       }
 
       // Salva validação no banco
-      const validation = await db
-        .insert(partnershipValidations)
-        .values({
-          email: request.emailOrCpf,
-          cpf: request.emailOrCpf.includes('@') ? null : request.emailOrCpf,
-          validatedName: partnerData.name,
-          validatedEmail: partnerData.email,
-          partnershipSource: "escola_negocios",
-          isUsed: false,
-        })
-        .returning();
+      const insertPayload: any = {
+        email: request.emailOrCpf,
+        cpf: request.emailOrCpf.includes('@') ? null : request.emailOrCpf,
+        validated_name: partnerData.name,
+        validated_email: partnerData.email,
+        partnership_source: 'escola_negocios',
+        is_used: false,
+      };
+      const { data: validation, error: insertError } = await db
+        .from('partnership_validations')
+        .insert(insertPayload)
+        .select('*')
+        .limit(1);
+      if (insertError) {
+        console.error('Erro ao salvar validação:', insertError.message);
+        return { success: false, error: 'Erro interno do sistema. Tente novamente.' };
+      }
 
       return {
         success: true,
         data: {
-          validationId: validation[0].id,
+          validationId: validation?.[0]?.id,
           name: partnerData.name,
           email: partnerData.email
         }
@@ -128,32 +132,68 @@ export class PartnershipService {
   }
 
   async getValidation(validationId: number) {
-    const validation = await db
-      .select()
-      .from(partnershipValidations)
-      .where(eq(partnershipValidations.id, validationId));
-
-    return validation[0] || null;
+    const { data, error } = await db
+      .from('partnership_validations')
+      .select('*')
+      .eq('id', validationId)
+      .limit(1);
+    if (error) {
+      console.error('Erro ao buscar validação:', error.message);
+      return null;
+    }
+    const r = data?.[0];
+    if (!r) return null;
+    // Mapear para camelCase conforme uso no restante do código
+    return {
+      id: r.id,
+      email: r.email,
+      cpf: r.cpf,
+      validatedName: r.validated_name,
+      validatedEmail: r.validated_email,
+      partnershipSource: r.partnership_source,
+      isUsed: r.is_used,
+      usedByAlunoId: r.used_by_aluno_id,
+      validatedAt: r.validated_at ? new Date(r.validated_at) : null,
+      usedAt: r.used_at ? new Date(r.used_at) : null,
+    } as any;
   }
 
   async markValidationAsUsed(validationId: number, alunoId: number) {
-    await db
-      .update(partnershipValidations)
-      .set({
-        isUsed: true,
-        usedByAlunoId: alunoId,
-        usedAt: new Date(),
+    const { error } = await db
+      .from('partnership_validations')
+      .update({
+        is_used: true,
+        used_by_aluno_id: alunoId,
+        used_at: new Date().toISOString(),
       })
-      .where(eq(partnershipValidations.id, validationId));
+      .eq('id', validationId);
+    if (error) {
+      console.error('Erro ao marcar validação como usada:', error.message);
+      throw new Error('Falha ao atualizar validação');
+    }
   }
 
   async getPartnershipPlans() {
-    const plans = await db
-      .select()
-      .from(partnershipPlans)
-      .where(eq(partnershipPlans.isActive, true));
-
-    return plans;
+    const { data, error } = await db
+      .from('partnership_plans')
+      .select('*')
+      .eq('is_active', true);
+    if (error) {
+      console.error('Erro ao buscar planos da parceria:', error.message);
+      throw new Error('Falha ao buscar planos');
+    }
+    // Mapear para camelCase conforme uso no frontend
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      planName: r.plan_name,
+      creditsAmount: r.credits_amount,
+      originalPriceCents: r.original_price_cents,
+      partnershipPriceCents: r.partnership_price_cents,
+      description: r.description,
+      isActive: r.is_active,
+      partnershipSource: r.partnership_source,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+    }));
   }
 
   async initializePartnershipPlans() {
@@ -162,32 +202,41 @@ export class PartnershipService {
     
     if (existingPlans.length === 0) {
       // Cria planos padrão da parceria
-      await db.insert(partnershipPlans).values([
-        {
-          planName: "smart",
-          creditsAmount: 200,
-          originalPriceCents: 3600, // R$ 36,00
-          partnershipPriceCents: 2700, // R$ 27,00 (exibido durante seleção)
-          description: "Plano Smart - Ideal para começar • 200 créditos • 5 requisições",
-          partnershipSource: "escola_negocios"
-        },
-        {
-          planName: "pro",
-          creditsAmount: 600,
-          originalPriceCents: 6000, // R$ 60,00
-          partnershipPriceCents: 6000, // Preço normal (sem desconto inicial)
-          description: "Plano Pro - Para projetos maiores",
-          partnershipSource: "escola_negocios"
-        },
-        {
-          planName: "plus",
-          creditsAmount: 2000,
-          originalPriceCents: 10000, // R$ 100,00
-          partnershipPriceCents: 10000, // Preço normal (sem desconto inicial)
-          description: "Plano Plus - Para profissionais",
-          partnershipSource: "escola_negocios"
-        }
-      ]);
+      const { error } = await db
+        .from('partnership_plans')
+        .insert([
+          {
+            plan_name: 'smart',
+            credits_amount: 200,
+            original_price_cents: 3600,
+            partnership_price_cents: 2700,
+            description: 'Plano Smart - Ideal para começar • 200 créditos • 5 requisições',
+            is_active: true,
+            partnership_source: 'escola_negocios',
+          },
+          {
+            plan_name: 'pro',
+            credits_amount: 600,
+            original_price_cents: 6000,
+            partnership_price_cents: 6000,
+            description: 'Plano Pro - Para projetos maiores',
+            is_active: true,
+            partnership_source: 'escola_negocios',
+          },
+          {
+            plan_name: 'plus',
+            credits_amount: 2000,
+            original_price_cents: 10000,
+            partnership_price_cents: 10000,
+            description: 'Plano Plus - Para profissionais',
+            is_active: true,
+            partnership_source: 'escola_negocios',
+          },
+        ]);
+      if (error) {
+        console.error('Erro ao criar planos da parceria:', error.message);
+        // Não lançar para permitir continuidade; próxima chamada de getPartnershipPlans ainda será tentada
+      }
     }
   }
 }

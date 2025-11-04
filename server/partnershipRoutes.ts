@@ -88,7 +88,7 @@ export function registerPartnershipRoutes(app: Express) {
         email: validation.validatedEmail,
         password: password,
         validationCode: "", // Campo obrigatório, mas não usado na parceria
-        partnershipPlan: null // Será definido na confirmação do plano
+        partnershipPlan: undefined // Será definido na confirmação do plano
       });
 
       // Marca validação como usada
@@ -162,10 +162,18 @@ export function registerPartnershipRoutes(app: Express) {
         });
       }
 
-      // Atualiza o usuário com o plano da parceria
-      await db.update(alunos)
-        .set({ partnershipPlan: planName })
-        .where(eq(alunos.id, userId));
+      // Atualiza o usuário com o plano da parceria (Supabase)
+      const { error: updateError } = await db
+        .from('alunos')
+        .update({ partnership_plan: planName })
+        .eq('id', userId);
+      if (updateError) {
+        console.error('Erro ao atualizar plano do usuário:', updateError.message);
+        return res.status(500).json({
+          success: false,
+          error: 'Erro ao atualizar plano do usuário'
+        });
+      }
 
       // Para plano Smart de parceiros, aplicar benefício gratuito
       let finalCredits = selectedPlan.creditsAmount;
