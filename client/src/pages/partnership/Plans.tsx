@@ -7,13 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useNotification } from "@/hooks/use-notification";
 import { apiRequest } from "@/lib/queryClient";
 import { Loader2, Check, Crown, Zap, Rocket, ArrowLeft } from "lucide-react";
-
-// Badge component inline definition since it might not exist
-const Badge: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${className}`}>
-    {children}
-  </span>
-);
+import { Badge } from "@/components/ui/badge";
 
 interface Plan {
   id: number;
@@ -54,7 +48,7 @@ export default function PartnershipPlans() {
     } else {
       // Se não há dados do usuário, redireciona
       showError("Sessão expirada", "Faça o cadastro novamente.");
-      setLocation("/partnership/validation");
+      setLocation("/parceiros/validacao");
     }
   }, [setLocation, toast]);
 
@@ -81,7 +75,7 @@ export default function PartnershipPlans() {
           "Plano confirmado!",
           "Sua conta foi ativada com sucesso. Redirecionando para o login..."
         );
-        setTimeout(() => setLocation("/partnership/login"), 3000);
+        setTimeout(() => setLocation("/parceiros/login"), 3000);
       } else {
         showError("Erro ao confirmar plano", data.error);
       }
@@ -182,7 +176,21 @@ export default function PartnershipPlans() {
                 </CardTitle>
                 
                 <div className="space-y-1">
-                  {plan.partnershipPriceCents < plan.originalPriceCents ? (
+                  {plan.partnershipPriceCents === 0 && plan.planName === 'smart' ? (
+                    <>
+                      <p className="text-lg text-gray-500 line-through">
+                        {formatPrice(plan.originalPriceCents)}
+                      </p>
+                      <p className="text-3xl font-bold text-green-600 dark:text-green-400">
+                        GRATUITO
+                      </p>
+                      <div className="bg-green-100 dark:bg-green-900 px-3 py-1 rounded-full">
+                        <p className="text-xs font-semibold text-green-700 dark:text-green-300">
+                          🎓 Bolsa de Estudo Ativa
+                        </p>
+                      </div>
+                    </>
+                  ) : plan.partnershipPriceCents < plan.originalPriceCents ? (
                     <>
                       <p className="text-lg text-gray-500 line-through">
                         {formatPrice(plan.originalPriceCents)}
@@ -190,13 +198,6 @@ export default function PartnershipPlans() {
                       <p className="text-2xl font-bold text-blue-600">
                         {formatPrice(plan.partnershipPriceCents)}
                       </p>
-                      {plan.planName === 'smart' && (
-                        <div className="bg-green-100 dark:bg-green-900 px-3 py-1 rounded-full">
-                          <p className="text-xs font-semibold text-green-700 dark:text-green-300">
-                            🎓 SERÁ GRATUITO APÓS CONFIRMAÇÃO
-                          </p>
-                        </div>
-                      )}
                     </>
                   ) : (
                     <p className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -262,7 +263,7 @@ export default function PartnershipPlans() {
           <div>
             <Button
               variant="ghost"
-              onClick={() => setLocation("/partnership/register")}
+              onClick={() => setLocation("/parceiros/registro")}
               className="text-sm"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />

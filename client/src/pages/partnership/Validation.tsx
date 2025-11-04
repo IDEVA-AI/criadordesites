@@ -51,7 +51,7 @@ export default function PartnershipValidation() {
           `Bem-vindo(a), ${data.data.name}! Redirecionando para o cadastro...`
         );
         
-        setTimeout(() => setLocation("/partnership/register"), 3000);
+        setTimeout(() => setLocation("/parceiros/registro"), 3000);
       } else {
         showError("Validação falhou", data.error);
       }

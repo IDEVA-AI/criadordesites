@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -5,24 +6,26 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NotificationProvider } from "@/hooks/use-notification";
 import { useAuth } from "@/hooks/useAuth";
-import Landing from "@/pages/Landing";
-import Login from "@/pages/Login";
-import Register from "@/pages/Register";
-import ResetPassword from "@/pages/ResetPassword";
-import PartnershipValidation from "@/pages/partnership/Validation";
-import PartnershipRegister from "@/pages/partnership/Register";
-import PartnershipPlans from "@/pages/partnership/Plans";
-import PartnershipLogin from "@/pages/partnership/Login";
-import Dashboard from "@/pages/Dashboard";
-import Profile from "@/pages/Profile";
-import Settings from "@/pages/Settings";
-import Briefing from "@/pages/project/Briefing";
-import BriefingNew from "@/pages/project/BriefingNew";
-import Content from "@/pages/project/Content";
-import Prompt from "@/pages/project/Prompt";
-import NotFound from "@/pages/not-found";
-import MonthlyLimitsTest from "@/pages/MonthlyLimitsTest";
-import CreditTest from "@/pages/CreditTest";
+const Landing = React.lazy(() => import("@/pages/Landing"));
+const Login = React.lazy(() => import("@/pages/Login"));
+const Register = React.lazy(() => import("@/pages/Register"));
+const ResetPassword = React.lazy(() => import("@/pages/ResetPassword"));
+const PartnershipValidation = React.lazy(() => import("@/pages/partnership/Validation"));
+const PartnershipRegister = React.lazy(() => import("@/pages/partnership/Register"));
+const PartnershipPlans = React.lazy(() => import("@/pages/partnership/Plans"));
+const PartnershipLogin = React.lazy(() => import("@/pages/partnership/Login"));
+const Dashboard = React.lazy(() => import("@/pages/Dashboard"));
+const Profile = React.lazy(() => import("@/pages/Profile"));
+const Settings = React.lazy(() => import("@/pages/Settings"));
+const Briefing = React.lazy(() => import("@/pages/project/Briefing"));
+const BriefingNew = React.lazy(() => import("@/pages/project/BriefingNew"));
+const Content = React.lazy(() => import("@/pages/project/Content"));
+const Prompt = React.lazy(() => import("@/pages/project/Prompt"));
+const EditProject = React.lazy(() => import("@/pages/project/Edit"));
+const NotFound = React.lazy(() => import("@/pages/not-found"));
+const MonthlyLimitsTest = React.lazy(() => import("@/pages/MonthlyLimitsTest"));
+const CreditTest = React.lazy(() => import("@/pages/CreditTest"));
+import { Spinner } from "@/components/ui/spinner";
 
 function Router() {
   const { isAuthenticated, isLoading, aluno } = useAuth();
@@ -40,12 +43,13 @@ function Router() {
   }
 
   return (
-    <Switch>
+    <Suspense fallback={<div className="p-4"><Spinner /></div>}>
+      <Switch>
       {/* Partnership routes - always accessible */}
-      <Route path="/partnership/validation" component={PartnershipValidation} />
-      <Route path="/partnership/register" component={PartnershipRegister} />
-      <Route path="/partnership/plans" component={PartnershipPlans} />
-      <Route path="/partnership/login" component={PartnershipLogin} />
+      <Route path="/parceiros/validacao" component={PartnershipValidation} />
+      <Route path="/parceiros/registro" component={PartnershipRegister} />
+      <Route path="/parceiros/planos" component={PartnershipPlans} />
+      <Route path="/parceiros/login" component={PartnershipLogin} />
       
       {/* Authenticated users should not see login/register pages */}
       {!isAuthenticated && (
@@ -65,6 +69,7 @@ function Router() {
           <Route path="/register" component={Dashboard} />
           <Route path="/profile" component={Profile} />
           <Route path="/settings" component={Settings} />
+          <Route path="/projeto/:id/editar" component={EditProject} />
           <Route path="/projeto/:id/briefing" component={Briefing} />
           <Route path="/projeto/:id/conteudo" component={Content} />
           <Route path="/projeto/:id/prompt" component={Prompt} />
@@ -81,7 +86,8 @@ function Router() {
       )}
       
       <Route component={NotFound} />
-    </Switch>
+      </Switch>
+    </Suspense>
   );
 }
 

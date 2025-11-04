@@ -58,6 +58,10 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     return (step / 3) * 100;
   };
 
+  const handleEdit = () => {
+    setLocation(`/projeto/${project.id}/editar`);
+  };
+
   const handleContinue = () => {
     const stepRoutes = {
       1: 'briefing',
@@ -96,7 +100,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleContinue}>
+              <DropdownMenuItem onClick={handleEdit}>
                 <Edit className="mr-2 h-4 w-4" />
                 Editar
               </DropdownMenuItem>
@@ -145,7 +149,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           >
             {isCompleted ? 'Ver Prompt' : 'Continuar'}
           </Button>
-          <Button variant="outline" onClick={handleContinue}>
+          <Button variant="outline" onClick={handleEdit}>
             <Edit className="w-4 h-4" />
           </Button>
         </div>

@@ -24,7 +24,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   const [, setLocation] = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedSiteType, setSelectedSiteType] = useState<string>("");
-  const [projectData, setProjectData] = useState<Partial<CreateProjectData & { businessSummary: string; businessProposal: string }>>({});
+  const [projectData, setProjectData] = useState<Partial<CreateProjectData>>({});
   const [customSegment, setCustomSegment] = useState<string>("");
 
   // Função para calcular o número de linhas baseado no conteúdo
@@ -124,8 +124,10 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
         segment: finalSegment, // Usar o segmento final (personalizado se "Outro")
         name: projectData.companyName,
         clientName: projectData.companyName,
+        businessSummary: projectData.businessSummary,
+        businessProposal: projectData.businessProposal,
         companyAnalysis: analysisResult.content
-      } as CreateProjectData & { businessProposal: string; companyAnalysis: string };
+      } as CreateProjectData & { companyAnalysis: string };
 
       const newProject = await createProject.mutateAsync(finalProjectData);
       onOpenChange(false);
@@ -144,6 +146,11 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleGenerateBusinessProposal = async () => {
+    // Não sobrescrever se o usuário já preencheu manualmente
+    if (projectData.businessProposal && projectData.businessProposal.trim()) {
+      return;
+    }
+    
     const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
@@ -162,7 +169,12 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     }
   };
 
-  const handleGenerateBusinessDescription = async () => {
+  const handleGenerateBusinessDescription = async (force = false) => {
+    // Não sobrescrever se o usuário já preencheu manualmente (exceto se forçado pelo botão)
+    if (!force && projectData.businessDescription && projectData.businessDescription.trim()) {
+      return;
+    }
+    
     const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
@@ -182,7 +194,12 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
     }
   };
 
-  const handleGenerateSiteObjectives = async () => {
+  const handleGenerateSiteObjectives = async (force = false) => {
+    // Não sobrescrever se o usuário já preencheu manualmente (exceto se forçado pelo botão)
+    if (!force && projectData.siteObjectives && projectData.siteObjectives.trim()) {
+      return;
+    }
+    
     const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
@@ -204,6 +221,9 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
   };
 
   const handleGenerateBusinessSummary = async () => {
+    // Salvar o input do usuário antes de gerar
+    const userInput = projectData.businessSummary;
+    
     const finalSegment = projectData.segment === "Outro" ? customSegment : projectData.segment;
     try {
       const result = await generateAI.mutateAsync({ 
@@ -213,7 +233,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
           segment: finalSegment,
           location: projectData.location,
           siteType: selectedSiteType,
-          userInput: projectData.businessSummary
+          userInput: userInput
         } 
       });
       setProjectData(prev => ({ ...prev, businessSummary: result.content }));
@@ -288,16 +308,19 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
               {SITE_TYPES.map((siteType) => {
                 const Icon = getIcon(siteType.icon);
                 const isSelected = selectedSiteType === siteType.id;
+                const isBlocked = siteType.id === 'curso_online';
                 
                 return (
                   <Card 
                     key={siteType.id}
-                    className={`cursor-pointer transition-all duration-200 ${
-                      isSelected 
-                        ? 'border-primary bg-primary/5 shadow-md' 
-                        : 'border-gray-200 hover:border-primary/30 hover:bg-primary/5'
+                    className={`transition-all duration-200 ${
+                      isBlocked 
+                        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed' 
+                        : isSelected 
+                          ? 'border-primary bg-primary/5 shadow-md cursor-pointer' 
+                          : 'border-gray-200 hover:border-primary/30 hover:bg-primary/5 cursor-pointer'
                     }`}
-                    onClick={() => handleSiteTypeSelect(siteType.id)}
+                    onClick={() => !isBlocked && handleSiteTypeSelect(siteType.id)}
                   >
                     <CardContent className="p-6">
                       <div className="flex items-start space-x-4">
@@ -311,7 +334,14 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                           }`} />
                         </div>
                         <div className="flex-1">
-                          <h5 className="font-semibold text-gray-900 mb-1">{siteType.title}</h5>
+                          <div className="flex items-center gap-2 mb-1">
+                            <h5 className="font-semibold text-gray-900">{siteType.title}</h5>
+                            {isBlocked && (
+                              <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200">
+                                Em breve
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-sm text-gray-600 mb-2">{siteType.subtitle}</p>
                           <p className="text-gray-600 mb-3">{siteType.description}</p>
                           <div className="flex flex-wrap gap-1">
@@ -515,7 +545,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     size="sm"
                     variant="outline"
                     className="h-7 bg-gradient-to-r from-green-500 to-blue-500 text-white hover:opacity-90 border-0"
-                    onClick={handleGenerateBusinessDescription}
+                    onClick={() => handleGenerateBusinessDescription(true)}
                     disabled={generateAI.isPending}
                   >
                     {generateAI.isPending ? (
@@ -523,7 +553,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar com IA
+                    {projectData.businessDescription ? 'Regerar' : 'Gerar com IA'}
                   </Button>
                 </div>
                 <Textarea
@@ -545,7 +575,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     size="sm"
                     variant="outline"
                     className="h-7 bg-gradient-to-r from-orange-500 to-red-500 text-white hover:opacity-90 border-0"
-                    onClick={handleGenerateSiteObjectives}
+                    onClick={() => handleGenerateSiteObjectives(true)}
                     disabled={generateAI.isPending}
                   >
                     {generateAI.isPending ? (
@@ -553,7 +583,7 @@ export default function CreateProjectModal({ open, onOpenChange }: CreateProject
                     ) : (
                       <Zap className="w-3 h-3 mr-1" />
                     )}
-                    Gerar com IA
+                    {projectData.siteObjectives ? 'Regerar' : 'Gerar com IA'}
                   </Button>
                 </div>
                 <Textarea

@@ -1,0 +1,52 @@
+═══════════════════════════════════════════════════════════════════
+
+   🚀 CRIADOR DE SITES IA - Migração para TRAE IDE
+
+═══════════════════════════════════════════════════════════════════
+
+📋 TUDO PRONTO PARA MIGRAÇÃO!
+
+Arquivos criados:
+✅ mcp-server.js - Servidor MCP
+✅ MIGRACAO_PARA_TRAE.md - Guia completo
+✅ README-MIGRACAO.md - Guia rápido
+✅ export-para-trae.sh - Script de exportação
+✅ .env.example - Template atualizado
+
+═══════════════════════════════════════════════════════════════════
+
+⚡ EXPORTAR AGORA (1 comando):
+
+    bash export-para-trae.sh
+
+Isso criará um ZIP com o projeto completo!
+
+═══════════════════════════════════════════════════════════════════
+
+📚 LEIA PRIMEIRO:
+
+1. README-MIGRACAO.md → Início rápido (3 min)
+2. MIGRACAO_PARA_TRAE.md → Guia completo detalhado
+
+═══════════════════════════════════════════════════════════════════
+
+🔑 CREDENCIAIS NECESSÁRIAS:
+
+DATABASE_URL - Execute: echo $DATABASE_URL
+OPENAI_API_KEY - Execute: echo $OPENAI_API_KEY
+
+Copie esses valores antes de migrar!
+
+═══════════════════════════════════════════════════════════════════
+
+🎯 PASSOS APÓS BAIXAR:
+
+1. Extrair ZIP
+2. Abrir no TRAE IDE
+3. npm install
+4. Criar .env com credenciais
+5. npm run dev
+
+═══════════════════════════════════════════════════════════════════
+
+Boa migração! 🚀

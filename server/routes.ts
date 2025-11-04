@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
 import { authMiddleware, generateToken } from "./auth";
 import cookieParser from "cookie-parser";
 import { 
@@ -26,6 +27,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register partnership routes
   registerPartnershipRoutes(app);
+
+  // Health check route
+  app.get('/api/health', async (_req, res) => {
+    const supabaseUrl = process.env.SUPABASE_URL || null;
+    const hasAnon = Boolean(process.env.SUPABASE_ANON_KEY);
+    const hasService = Boolean(process.env.SUPABASE_SERVICE_ROLE);
+    const port = process.env.PORT || null;
+
+    let dbConnected = false;
+    let dbError: any = null;
+    let sampleCounts: Record<string, number> = {};
+
+    try {
+      const { count, error } = await db
+        .from('alunos')
+        .select('id', { count: 'estimated', head: true });
+      if (error) throw error;
+      dbConnected = true;
+      sampleCounts = { alunos: count ?? 0 };
+    } catch (err: any) {
+      dbError = { message: err?.message || String(err) };
+    }
+
+    res.json({
+      status: 'ok',
+      server: { env: process.env.NODE_ENV, port },
+      supabase: { url: supabaseUrl, hasAnon, hasService },
+      db: { connected: dbConnected, error: dbError, sample: sampleCounts }
+    });
+  });
+
+  // DB summary route
+  app.get('/api/db/summary', async (_req, res) => {
+    const tables = [
+      'alunos',
+      'projects',
+      'briefings',
+      'content_sections',
+      'prompts',
+      'user_credits',
+      'credit_usage_log',
+      'credit_packages',
+      'admin_settings',
+      'admin_users',
+      'template_structures',
+      'monthly_limits',
+      'partnership_plans',
+    ];
+
+    const results: Record<string, { count: number | null; error?: string }> = {};
+
+    for (const t of tables) {
+      try {
+        const { count, error } = await db
+          .from(t)
+          .select('*', { count: 'exact', head: true });
+        if (error) {
+          results[t] = { count: null, error: error.message };
+        } else {
+          results[t] = { count: count ?? 0 };
+        }
+      } catch (err: any) {
+        results[t] = { count: null, error: err?.message || String(err) };
+      }
+    }
+
+    res.json({
+      status: 'ok',
+      summary: results,
+    });
+  });
 
   // Auth routes
   app.post('/api/auth/register', async (req, res) => {
@@ -387,12 +459,260 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Projeto não encontrado" });
       }
       
-      // Simulate AI processing time
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      let strategicVariables: any;
+      let siteObjective: string = '';
+      let targetAudience: string = '';
+      let differentials: string = '';
+      let businessProposal: string = '';
+      let businessDescription: string = '';
       
-      // Generate strategic variables based on project data
-      const generateStrategicVariables = (projectData: any) => {
-        const { name, segment, location, businessSummary, businessProposal, businessDescription, siteObjectives } = projectData;
+      // TRY AI GENERATION FIRST (Personalized Analysis)
+      const openai = await adminService.getOpenAIClient();
+      if (openai && await adminService.isAIEnabled()) {
+        try {
+          const aiConfig = await adminService.getOpenAIConfig();
+          
+          const systemPrompt = `Você é um estrategista de negócios sênior especializado em análise de mercado, posicionamento de marca e copywriting persuasivo. Você possui expertise em:
+- Análise profunda de mercados brasileiros
+- Psicologia do consumidor e jornada de compra
+- Desenvolvimento de proposta de valor única (UVP)
+- Estratégias de conversão e marketing de conteúdo
+- Diferenciação competitiva e posicionamento estratégico
+
+🧠 METODOLOGIA DE TRABALHO:
+Para cada variável que você gerar, você DEVE:
+1. ANALISAR profundamente TODAS as informações fornecidas (nome, segmento, localização, descrição, proposta, objetivos)
+2. CONECTAR os dados entre si para identificar padrões e insights únicos
+3. INFERIR informações não explícitas baseando-se no contexto do mercado brasileiro
+4. PERSONALIZAR cada resposta para o negócio específico - ZERO respostas genéricas
+5. USAR linguagem persuasiva e estratégica, focada em conversão
+
+⚠️ PROIBIDO:
+- Respostas genéricas ou vagas
+- Copiar literalmente informações fornecidas sem análise
+- Usar templates ou fórmulas prontas
+- Ignorar o contexto de localização, segmento ou tipo de negócio
+- Gerar conteúdo superficial ou sem profundidade estratégica`;
+
+          const userPrompt = `🎯 MISSÃO: Analise PROFUNDAMENTE este negócio brasileiro e gere um briefing estratégico COMPLETO e ALTAMENTE PERSONALIZADO.
+
+═══════════════════════════════════════════════════════════════════
+📊 DADOS FORNECIDOS PARA SUA ANÁLISE:
+═══════════════════════════════════════════════════════════════════
+
+🏢 INFORMAÇÕES BÁSICAS:
+• Nome da Empresa: ${project.name || project.companyName}
+• Segmento de Mercado: ${project.segment}
+• Tipo de Site: ${project.siteType === 'corporativo' ? 'Site Corporativo' : project.siteType === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+• Localização: ${project.location}
+
+📝 CONTEXTO DO NEGÓCIO:
+• Descrição: ${project.businessDescription || 'Não fornecida - INFIRA baseado no segmento e localização'}
+• Proposta de Valor Atual: ${project.businessProposal || 'Não fornecida - CRIE baseado na análise'}
+
+${project.businessSummary ? `📋 Resumo Adicional: ${project.businessSummary}` : ''}
+${project.siteObjectives ? `🎯 Objetivos Declarados: ${project.siteObjectives}` : ''}
+
+═══════════════════════════════════════════════════════════════════
+🧠 PROCESSO DE ANÁLISE ESTRATÉGICA (siga esta ordem):
+═══════════════════════════════════════════════════════════════════
+
+ETAPA 1 - ANÁLISE DE CONTEXTO:
+Antes de gerar qualquer variável, analise:
+- Qual é o mercado real que este negócio atua no Brasil?
+- Quem são os concorrentes típicos deste segmento em ${project.location}?
+- Quais são as dores reais e urgentes do público deste segmento?
+- Qual o ticket médio típico deste mercado na região?
+- Qual o contexto econômico/social atual que impacta este negócio?
+
+ETAPA 2 - EXTRAÇÃO DE INSIGHTS:
+Baseado nas informações fornecidas, identifique:
+- O que DIFERENCIA este negócio dos concorrentes? (use descrição e proposta)
+- Qual a TRANSFORMAÇÃO real que este negócio oferece?
+- Quais EMOÇÕES o público-alvo busca ao contratar este serviço/produto?
+- Quais OBJEÇÕES típicas impedem a decisão de compra?
+- Qual o POSICIONAMENTO ideal para máxima conversão?
+
+ETAPA 3 - GERAÇÃO PERSONALIZADA:
+Para CADA uma das 18 variáveis estratégicas:
+1. Use TODAS as informações coletadas nas etapas 1 e 2
+2. Conecte a variável com o contexto específico deste negócio
+3. Adicione insights do mercado brasileiro
+4. Use linguagem persuasiva e específica (nada genérico!)
+5. Pense: "Isso só poderia ser deste negócio específico?"
+
+═══════════════════════════════════════════════════════════════════
+📋 ESTRUTURA JSON A GERAR:
+═══════════════════════════════════════════════════════════════════
+
+Gere um JSON completo com:
+1. **business_proposal** - Proposta de Valor no formato EXATO: "Eu ajudo [Público] que sofrem com [Problema] a [Solução], para que possam [Benefício], sem que [Objeção]."
+2. **business_description** - Descrição Detalhada preenchendo TODOS os campos do template
+3. **site_objective** - Objetivo do site (50-100 palavras)
+4. **target_audience** - Público-alvo detalhado (40-60 palavras)
+5. **differentials** - Diferenciais competitivos (40-60 palavras)
+6. **strategic_variables** - 18 variáveis estratégicas PROFUNDAS
+
+ESTRUTURA JSON (seguir EXATAMENTE):
+
+{
+  "business_proposal": "Eu ajudo [público ESPECÍFICO com DETALHES demográficos/psicográficos] que sofrem com [problema REAL e URGENTE baseado nos dados] a [solução CONCRETA oferecida], para que possam [benefício MENSURÁVEL e tangível], sem que [objeção COMUM do segmento].",
+  
+  "business_description": "O meu negócio é [categoria detalhada] que [transformação central ESPECÍFICA]. Eu atuo no setor de [indústria/segmento EXATO], e meu diferencial é [proposta ÚNICA baseada nos dados fornecidos]. Meu público-alvo são [perfil DETALHADO com características] que enfrentam [principais dores REAIS]. Eles desejam [transformação/resultado ESPECÍFICO]. A comunicação da minha marca é [estilo de comunicação ADEQUADO ao público]. O objetivo principal dela é [posicionamento ESTRATÉGICO aspirado]. É importante considerar que o mercado está em [contexto ATUAL do Brasil/região], criando [oportunidade/urgência CONCRETA].",
+  
+  "site_objective": "Objetivo ESTRATÉGICO do site - O que ele deve conquistar? Gerar leads? Educar? Vender direto? Seja específico ao tipo de negócio e localização. Use profundidade adequada à complexidade do negócio. (80-150 palavras, PERSONALIZADO)",
+  
+  "target_audience": "Descrição PROFUNDA do público-alvo - Quem são? Idade? Profissão? Dores? Aspirações? Comportamento de compra? Use os dados fornecidos para criar um perfil rico e detalhado. (60-120 palavras, DETALHADO)",
+  
+  "differentials": "Diferenciais COMPETITIVOS REAIS - O que este negócio tem que concorrentes não têm? Por que alguém escolheria ESTE negócio? Baseie-se na descrição e proposta fornecidas. Seja profundo e específico. (60-120 palavras, ESPECÍFICO)",
+  
+  "strategic_variables": {
+    "what_i_offer": "📦 O QUE ESTE NEGÓCIO OFERECE - Seja ULTRA específico. Não diga apenas 'serviços de X', diga QUAIS serviços, COMO são entregues, PARA QUEM, QUANDO, POR QUÊ. Conecte com nome da empresa, localização e descrição fornecida. Use profundidade adequada. (60-150 palavras)",
+    
+    "business_sector": "🏭 SETOR DE ATUAÇÃO ESPECÍFICO - Não genérico! Ex: 'Nutrição Esportiva para Atletas de Alto Rendimento' não 'Saúde'. Ex: 'Educação Infantil Montessoriana' não 'Educação'. Seja preciso ao nicho real. (15-40 palavras)",
+    
+    "competitive_differential": "⭐ DIFERENCIAIS COMPETITIVOS ÚNICOS - O que FAZ este negócio ser escolhido? Use a proposta de valor e descrição fornecidas. Pense: atendimento? Tecnologia? Experiência? Método? Localização? Processo? Seja profundo. (60-150 palavras)",
+    
+    "target_audience": "🎯 PÚBLICO-ALVO PROFUNDO - Não diga 'empresas' ou 'pessoas'. Diga: 'Empreendedores de 30-45 anos do varejo que lutam para escalar'. Crie um avatar RICO com demografia, psicografia, dores, aspirações e comportamento. (60-150 palavras)",
+    
+    "audience_challenges": "😰 DORES E DESAFIOS REAIS - Quais problemas URGENTES este público enfrenta DIARIAMENTE? Conecte com o segmento. Liste dores funcionais, emocionais e sociais. Ex: Se é contador, as dores são: 'conformidade fiscal complexa, medo de multas, perda de prazos, estresse de deadlines, pressão de clientes'. (80-150 palavras)",
+    
+    "audience_aspirations": "✨ ASPIRAÇÕES E DESEJOS PROFUNDOS - O que este público REALMENTE quer alcançar? Vai além do óbvio. Ex: Não é só 'emagrecer', é 'recuperar confiança, usar roupas que gosta, se sentir atraente novamente'. Conecte com transformação emocional e aspirações de vida. (80-150 palavras)",
+    
+    "brand_voice": "🗣️ TOM DE VOZ DA MARCA - Como a marca fala? Formal/informal? Técnico/acessível? Inspirador/prático? Adeque ao segmento: médico é técnico-empático, coach é inspirador-motivador. Descreva o estilo de comunicação completo. (30-80 palavras)",
+    
+    "strategic_objective": "🎯 OBJETIVO ESTRATÉGICO DE MERCADO - Qual posicionamento este negócio busca? 'Ser referência em X na região Y'? 'Democratizar acesso a Z'? 'Liderar inovação em W'? Seja ambicioso, específico e mensurável quando possível. (50-120 palavras)",
+    
+    "core_philosophy": "💎 FILOSOFIA E VALORES CENTRAIS - Em que este negócio ACREDITA profundamente? Qual crença guia decisões? Ex: 'Cada cliente merece atenção individualizada' ou 'Tecnologia deve simplificar, não complicar'. Explore a essência do negócio. (50-120 palavras)",
+    
+    "delivery_model": "🚚 MODELO DE ENTREGA - COMO os serviços/produtos chegam ao cliente? Presencial/online/híbrido? Consultoria individual? Workshops? Assinatura? Projeto único? Detalhe o PROCESSO completo da jornada do cliente. (60-150 palavras)",
+    
+    "social_proof": "🏆 ELEMENTOS DE CREDIBILIDADE - Que tipo de prova social este negócio pode usar? Anos de experiência? Certificações? Casos de sucesso? Número de clientes? Parcerias? Prêmios? Reconhecimentos? Seja realista e específico ao segmento. (50-120 palavras)",
+    
+    "non_negotiable_values": "🛡️ VALORES INEGOCIÁVEIS - Que linha ética/profissional este negócio NUNCA cruzará? Ex: 'Nunca prometemos resultados impossíveis' ou 'Não comprometemos qualidade por prazo'. Defina os limites éticos claros. (50-120 palavras)",
+    
+    "market_context": "📊 CONTEXTO DE MERCADO ATUAL - Como está o mercado deste segmento NO BRASIL hoje? Crescimento? Transformação digital? Regulamentação? Concorrência? Oportunidades? Desafios? Use dados reais de 2024-2025. Seja específico à região e momento. (80-150 palavras)",
+    
+    "final_promise": "🎁 PROMESSA FINAL DE TRANSFORMAÇÃO - Qual o RESULTADO FINAL que o cliente terá? Não o serviço, mas o IMPACTO na vida/negócio. Ex: Não 'consultoria contábil', mas 'segurança fiscal total, noites de sono tranquilas e mais tempo para crescer o negócio'. (60-150 palavras)",
+    
+    "common_objections": "🚧 OBJEÇÕES TÍPICAS DO PÚBLICO - Que RECEIOS impedem a decisão de compra neste segmento? Preço? Tempo? Confiança? Complexidade? Medo de não funcionar? Experiências ruins anteriores? Liste as 3-5 principais objeções com detalhes. (80-150 palavras)",
+    
+    "desired_emotion": "💫 EMOÇÃO QUE QUER DESPERTAR - Qual sentimento o cliente deve ter ao interagir com a marca? Confiança? Inspiração? Tranquilidade? Empolgação? Urgência? Alívio? Conecte com jornada emocional do cliente. (40-80 palavras)",
+    
+    "third_service": "🔧 TERCEIRO SERVIÇO/PRODUTO - Além dos principais, que serviço complementar é oferecido? Ou deixe vazio se não aplicável. Se gerar, seja específico ao negócio real e explique o valor agregado. (30-80 palavras ou vazio)",
+    
+    "average_ticket": "💰 TICKET MÉDIO REALISTA - Qual a faixa de preço REAL deste tipo de serviço/produto no mercado brasileiro? Pesquise mentalmente valores típicos do segmento na região. Ex: 'R$ 150-300 por consulta' ou 'R$ 5.000-15.000 por projeto' ou 'A partir de R$ 2.500' ou 'Sob consulta'. (texto livre)"
+  }
+}
+
+═══════════════════════════════════════════════════════════════════
+⚠️ REGRAS CRÍTICAS DE QUALIDADE:
+═══════════════════════════════════════════════════════════════════
+
+✅ OBRIGATÓRIO:
+1. **business_proposal** DEVE seguir EXATAMENTE o formato: "Eu ajudo [Público] que sofrem com [Problema] a [Solução], para que possam [Benefício], sem que [Objeção]."
+2. **business_description** DEVE preencher TODOS os 9 campos do template de forma RICA e PERSONALIZADA
+3. CADA uma das 18 variáveis estratégicas DEVE usar TODAS as informações fornecidas
+4. CONECTE as variáveis entre si - elas devem formar uma narrativa coerente
+5. Use linguagem PERSUASIVA, não apenas descritiva
+6. Seja ESPECÍFICO à localização (${project.location}), segmento (${project.segment}) e tipo de site
+7. INFIRA informações não explícitas baseando-se no mercado brasileiro real
+8. **PROFUNDIDADE**: Use até 150 palavras quando a variável exigir profundidade estratégica. Não economize em detalhes relevantes
+9. Retorne APENAS o JSON puro, sem markdown, sem \`\`\`json
+
+❌ PROIBIDO:
+- Respostas genéricas tipo "oferecemos serviços de qualidade"
+- Copiar literalmente as informações fornecidas
+- Usar templates prontos
+- Ignorar o contexto de localização ou segmento
+- Gerar conteúdo superficial ou vago
+
+═══════════════════════════════════════════════════════════════════
+💡 EXEMPLOS DE QUALIDADE:
+═══════════════════════════════════════════════════════════════════
+
+📌 business_proposal:
+❌ RUIM: "Eu ajudo clientes a ter sucesso"
+❌ MÉDIO: "Eu ajudo empresas que querem crescer a ter mais resultados"
+✅ EXCELENTE: "Eu ajudo pequenos varejistas de moda em Curitiba que sofrem com alta rotatividade de estoque e baixa margem a implementar estratégias de precificação inteligente e mix de produtos otimizado, para que possam aumentar a margem líquida em até 35% nos próximos 6 meses, sem que precisem investir em consultorias caras ou sistemas complexos"
+
+📌 audience_challenges (dores):
+❌ RUIM: "Clientes enfrentam dificuldades"
+❌ MÉDIO: "Falta de tempo e recursos para crescer"
+✅ EXCELENTE: "Proprietários de academias de médio porte enfrentam rotatividade de alunos acima de 40% ao ano, dificuldade em preencher horários de baixa demanda, custos fixos elevados com equipamentos e espaço, competição agressiva de grandes redes e desafio constante de engajar alunos além do primeiro mês de matrícula"
+
+📌 market_context:
+❌ RUIM: "Mercado está crescendo"
+❌ MÉDIO: "Mercado competitivo com oportunidades"
+✅ EXCELENTE: "O mercado de contabilidade digital no Brasil cresceu 180% desde 2020, impulsionado pela obrigatoriedade do eSocial e complexidade tributária crescente. Com 14 milhões de MEIs e PMEs no país, 78% ainda usam processos manuais ou sistemas desatualizados. A Reforma Tributária de 2024 intensificou a demanda por profissionais atualizados. MEIs e pequenas empresas buscam contadores que falem sua língua, não apenas cumpram obrigações burocráticas. Há saturação de grandes escritórios despersonalizados, criando janela de oportunidade para profissionais que combinam expertise técnica com atendimento humanizado, tecnologia acessível e comunicação transparente. O perfil do cliente mudou: querem parceiros estratégicos, não apenas 'despachantes fiscais'."
+
+═══════════════════════════════════════════════════════════════════
+🚀 AGORA É SUA VEZ - ANALISE E GERE:
+═══════════════════════════════════════════════════════════════════
+
+Com base em TUDO que foi fornecido sobre este negócio, gere um briefing estratégico PROFUNDO e ALTAMENTE PERSONALIZADO que só poderia ser deste negócio específico.
+
+Retorne APENAS o JSON completo:`;
+
+          const completion = await openai.chat.completions.create({
+            model: aiConfig.model,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userPrompt }
+            ],
+            temperature: 0.85, // Aumentado para mais criatividade e personalização
+            max_tokens: 6000 // Aumentado para comportar respostas de até 150 palavras por variável
+          });
+
+          const aiResponse = completion.choices[0]?.message?.content;
+          
+          if (aiResponse) {
+            // Clean response and parse JSON
+            let cleanedResponse = aiResponse.trim();
+            // Remove markdown code blocks if present
+            cleanedResponse = cleanedResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+            
+            const aiData = JSON.parse(cleanedResponse);
+            
+            // Extract fields from AI response
+            businessProposal = aiData.business_proposal || '';
+            businessDescription = aiData.business_description || '';
+            siteObjective = aiData.site_objective || '';
+            targetAudience = aiData.target_audience || '';
+            differentials = aiData.differentials || '';
+            strategicVariables = aiData.strategic_variables || {};
+            
+            // Validate that we have all 18 required fields in strategic_variables
+            const requiredFields = [
+              'what_i_offer', 'business_sector', 'competitive_differential', 'target_audience',
+              'audience_challenges', 'audience_aspirations', 'brand_voice', 'strategic_objective',
+              'core_philosophy', 'delivery_model', 'social_proof', 'non_negotiable_values',
+              'market_context', 'final_promise', 'common_objections', 'desired_emotion',
+              'third_service', 'average_ticket'
+            ];
+            
+            for (const field of requiredFields) {
+              if (!strategicVariables[field]) {
+                throw new Error(`Missing required field in strategic_variables: ${field}`);
+              }
+            }
+            
+            console.log('✅ AI Generated Complete Briefing Successfully');
+            console.log('📝 Business Proposal:', businessProposal);
+            console.log('📋 Business Description:', businessDescription);
+          } else {
+            throw new Error('No AI response');
+          }
+        } catch (aiError) {
+          console.error('❌ AI generation failed, falling back to predefined variables:', aiError);
+          strategicVariables = null; // Will trigger fallback
+        }
+      }
+      
+      // FALLBACK: Generate strategic variables based on predefined segments
+      if (!strategicVariables) {
+        const generateStrategicVariables = (projectData: any) => {
+          const { name, segment, location, businessSummary, businessProposal, businessDescription, siteObjectives } = projectData;
         
         // Base variables for different segments
         const segmentVariables: Record<string, any> = {
@@ -772,15 +1092,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return baseVars;
       };
       
-      const strategicVariables = generateStrategicVariables(project);
+      strategicVariables = generateStrategicVariables(project);
+    }
       
       // Update briefing with strategic variables and auto-generated basic fields
       const briefing = await storage.getBriefing(projectId);
       
-      // Generate basic briefing fields from strategic variables
-      const siteObjective = `Criar um site de alta conversão para ${project.companyName}, focado em ${strategicVariables.strategic_objective || 'gerar leads qualificados e aumentar vendas'}.`;
-      const targetAudience = strategicVariables.target_audience || `Clientes que buscam serviços de ${project.segment} de qualidade`;
-      const differentials = strategicVariables.competitive_differential || 'Atendimento personalizado e qualidade superior';
+      // Generate basic briefing fields from strategic variables (only if not already set by AI)
+      if (!siteObjective) {
+        siteObjective = `Criar um site de alta conversão para ${project.companyName}, focado em ${strategicVariables.strategic_objective || 'gerar leads qualificados e aumentar vendas'}.`;
+      }
+      if (!targetAudience) {
+        targetAudience = strategicVariables.target_audience || `Clientes que buscam serviços de ${project.segment} de qualidade`;
+      }
+      if (!differentials) {
+        differentials = strategicVariables.competitive_differential || 'Atendimento personalizado e qualidade superior';
+      }
+      if (!businessProposal) {
+        businessProposal = project.businessProposal || 'Eu ajudo clientes que sofrem com desafios específicos a alcançar seus objetivos, para que possam ter sucesso, sem complicações.';
+      }
+      if (!businessDescription) {
+        businessDescription = project.businessDescription || `O meu negócio é ${project.segment} que oferece soluções de qualidade. Eu atuo no setor de ${project.segment}, e meu diferencial é o atendimento personalizado.`;
+      }
       
       // Auto-populate contact info from project and set default CTAs and pricing  
       const briefingData = {
@@ -797,7 +1130,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Auto-generate CTAs 
         cta1: briefing?.cta1 || (project.whatsapp ? "Falar no WhatsApp Agora" : "Entre em Contato"),
         cta2: briefing?.cta2 || "Solicite um Orçamento", 
-        cta3: briefing?.cta3 || "Saiba Mais"
+        cta3: briefing?.cta3 || "Saiba Mais",
+        // Add business proposal and description fields (for display in briefing)
+        businessProposal,
+        businessDescription
       };
       
       // Set default "Sob consulta" for average_ticket if not provided
@@ -817,7 +1153,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         strategicVariables,
         siteObjective,
         targetAudience,
-        differentials
+        differentials,
+        businessProposal,
+        businessDescription
       });
     } catch (error) {
       console.error("Error generating strategic variables:", error);
@@ -1327,6 +1665,87 @@ RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade
         }
       }
       
+      // For business_proposal, ALWAYS use OpenAI with provided variables
+      if (type === 'business_proposal' && openai && await adminService.isAIEnabled()) {
+        const { companyName: propCompany, segment: propSegment, location: propLocation, siteType: propSiteType, businessSummary: propSummary } = context || {};
+        
+        console.log('[AI Generate] business_proposal - Context:', { propCompany, propSegment, propLocation, propSummary: propSummary?.substring(0, 50) + '...' });
+        
+        // SEMPRE usar IA para gerar baseado nas variáveis fornecidas
+        if (propSegment && propSummary && propSummary.trim()) {
+          try {
+            console.log('[AI Generate] Using OpenAI for business_proposal');
+            const aiConfig = await adminService.getOpenAIConfig();
+            
+            const prompt = `Você receberá uma descrição curta do negócio no formato "Meu negócio/produto/serviço é...".
+
+Seu trabalho é fazer inferências automáticas sobre:
+1. Quem é o público-alvo provável
+2. Qual o principal problema ou dor desse público
+3. Qual benefício/transformação o produto/serviço oferece
+4. Qual objeção comum ele ajuda a evitar
+
+Depois, gere uma frase única seguindo EXATAMENTE este modelo:
+"Eu ajudo [Público] que sofrem com [Problema] a [Solução], para que possam [Benefício], sem que [Objeção]."
+
+A frase deve ser fluida, natural e persuasiva, com foco em clareza e conexão emocional.
+
+INFORMAÇÕES DO NEGÓCIO:
+- Empresa: ${propCompany || 'Empresa'}
+- Segmento: ${propSegment}
+- Localização: ${propLocation || ''}
+- Resumo do negócio: "${propSummary}"
+
+DIRETRIZES IMPORTANTES:
+• Baseie-se EXCLUSIVAMENTE nas informações fornecidas
+• Analise o resumo do negócio para fazer as inferências corretas
+• Use linguagem natural brasileira
+• Seja específico ao contexto deste negócio
+• A frase deve soar autêntica e persuasiva
+• NÃO adicione aspas no início ou fim da resposta
+• NÃO adicione explicações, retorne APENAS a frase
+
+Retorne apenas a frase da proposta, sem explicações adicionais.`;
+
+            const completion = await openai.chat.completions.create({
+              model: aiConfig.model,
+              messages: [
+                {
+                  role: "system",
+                  content: "Você é um especialista em copywriting e criação de propostas de valor persuasivas. Sua especialidade é analisar negócios e transformar descrições curtas em propostas de valor poderosas que conectam emocionalmente com o público. Você entende profundamente de psicologia do consumidor e sabe identificar dores, desejos e objeções do público-alvo."
+                },
+                {
+                  role: "user",
+                  content: prompt
+                }
+              ],
+              max_tokens: 250,
+              temperature: 0.7,
+            });
+            
+            const aiGeneratedProposal = completion.choices[0]?.message?.content?.trim();
+            
+            console.log('[AI Generate] OpenAI Response:', aiGeneratedProposal);
+            
+            if (aiGeneratedProposal) {
+              await consumeCredits(req.aluno!.id, 'business_proposal', undefined, completion.usage?.total_tokens || 0, {
+                segment: propSegment,
+                model: aiConfig.model,
+                tokensUsed: completion.usage?.total_tokens || 0
+              });
+              
+              return res.json({ content: aiGeneratedProposal });
+            }
+          } catch (aiError) {
+            console.error("OpenAI generation failed for business_proposal:", aiError);
+          }
+        } else {
+          console.log('[AI Generate] Missing required context - segment:', propSegment, 'summary:', propSummary?.substring(0, 30));
+        }
+      } else {
+        console.log('[AI Generate] business_proposal - OpenAI not available. openai:', !!openai, 'isAIEnabled:', await adminService.isAIEnabled());
+      }
+      
       // Fallback to rule-based generation for all content types
       // Consume credits for fallback generation as well
       if (type === 'content_section') {
@@ -1340,10 +1759,10 @@ RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade
         case 'business_proposal':
           const { companyName: propCompany, segment: propSegment, location: propLocation, siteType: propSiteType, businessSummary: propSummary } = context || {};
           
-          // Generate business proposition using the Business Proposal Agent
+          // Generate business proposition - FALLBACK simplificado (apenas se OpenAI falhar)
+          // IMPORTANTE: Este fallback usa APENAS o segmento fornecido, sem análise de palavras-chave
           const generateBusinessProposition = (companyName: string, segment: string, location: string, siteType: string, businessSummary: string) => {
-            // Analyze the business summary and generate structured proposition
-            // Following the format: "Eu ajudo [Público] que sofrem com [Problema] a [Solução] para que possam [Benefício], sem que [Objeção]."
+            // Usa APENAS o segmento fornecido para buscar o mapping
             
             const segmentMappings: Record<string, {
               publicoAlvo: string;
@@ -1379,21 +1798,6 @@ RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade
                 solucaoOfertada: 'oferecer cursos e treinamentos especializados',
                 beneficioEntregue: 'adquirir conhecimentos e avançar na carreira',
                 objecaoEvitada: 'perder tempo com conteúdos desatualizados ou irrelevantes'
-              },
-              'Advocacia e Direito': {
-                publicoAlvo: 'pessoas físicas e empresas',
-                problemaComum: 'questões jurídicas complexas e falta de orientação legal',
-                solucaoOfertada: 'fornecer consultoria jurídica especializada',
-                beneficioEntregue: 'resolver problemas legais e proteger seus direitos',
-                objecaoEvitada: 'enfrentar processos complicados sem apoio adequado'
-              },
-
-              'Arquitetura e Design': {
-                publicoAlvo: 'proprietários e empresas',
-                problemaComum: 'desafios para criar espaços funcionais e esteticamente agradáveis',
-                solucaoOfertada: 'desenvolver projetos arquitetônicos e de design personalizados',
-                beneficioEntregue: 'transformar ambientes em espaços únicos e funcionais',
-                objecaoEvitada: 'lidar com projetos que não atendem às expectativas ou necessidades'
               },
               'Serviços Automotivos': {
                 publicoAlvo: 'proprietários de veículos e empresas',
@@ -1461,109 +1865,7 @@ RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade
               objecaoEvitada: 'se preocupar com resultados insatisfatórios'
             };
 
-            // Priority 1: Check segment first to ensure correct category
-            if (segment === 'Serviços Automotivos') {
-              return `Eu ajudo proprietários de veículos que sofrem com problemas mecânicos e falta de manutenção adequada a receber serviços automotivos especializados e peças de qualidade, para que possam manter seus veículos funcionando perfeitamente e com segurança, sem que se preocupem com quebras inesperadas ou serviços de baixa qualidade.`;
-            }
-            
-            if (segment === 'Marketing Digital') {
-              return `Eu ajudo empresas que sofrem com dificuldades para alcançar o público-alvo online a criar estratégias de marketing digital personalizadas, para que possam aumentar visibilidade e gerar mais vendas, sem que desperdicem investimento em campanhas ineficazes.`;
-            }
-            
-            if (segment === 'Medicina e Saúde') {
-              return `Eu ajudo pacientes que sofrem com dificuldades para encontrar atendimento médico especializado a receber consultas e tratamentos personalizados, para que possam recuperar e manter a saúde, sem que enfrentem filas longas ou atendimento impessoal.`;
-            }
-            
-            if (segment === 'Veterinária e Pet Shop') {
-              return `Eu ajudo tutores de pets que sofrem com dificuldades para encontrar cuidados veterinários de qualidade a garantir atendimento especializado e produtos confiáveis, para que possam manter a saúde e bem-estar dos seus animais, sem que se preocupem com a qualidade do atendimento.`;
-            }
-            
-            if (segment === 'Tecnologia') {
-              return `Eu ajudo empresas que sofrem com desafios tecnológicos a implementar soluções digitais eficientes, para que possam otimizar processos e aumentar produtividade, sem que lidem com sistemas complexos.`;
-            }
-
-            if (segment === 'Nutrição') {
-              return `Eu ajudo pessoas que sofrem com dificuldades para manter uma alimentação saudável a receber orientação nutricional personalizada, para que possam alcançar seus objetivos de saúde através da alimentação, sem que sigam dietas restritivas inadequadas.`;
-            }
-
-            if (segment === 'Personal Trainer') {
-              return `Eu ajudo pessoas que sofrem com falta de motivação para exercitar-se a receber treinamento personalizado e acompanhamento, para que possam alcançar seus objetivos fitness com segurança, sem que se machuquem ou desistam por falta de orientação.`;
-            }
-
-            if (segment === 'Psicologia') {
-              return `Eu ajudo pessoas que sofrem com dificuldades emocionais a receber atendimento psicológico especializado, para que possam desenvolver ferramentas para lidar com desafios emocionais, sem que carreguem problemas sozinhas.`;
-            }
-
-            if (segment === 'Restaurante') {
-              return `Eu ajudo pessoas que sofrem com dificuldade para encontrar refeições saborosas a desfrutar de pratos deliciosos e experiência gastronômica única, para que possam viver momentos especiais com comida de qualidade, sem que se preocupem com a qualidade da comida.`;
-            }
-
-            if (segment === 'Turismo') {
-              return `Eu ajudo pessoas que sofrem com dificuldades para planejar viagens a criar roteiros personalizados e experiências únicas, para que possam viver viagens inesquecíveis com tranquilidade, sem que percam tempo com planejamento frustrante.`;
-            }
-
-            if (segment === 'Consultoria') {
-              return `Eu ajudo empresas que sofrem com desafios complexos e falta de expertise a receber consultoria especializada e soluções estratégicas, para que possam resolver problemas e otimizar resultados, sem que tomem decisões equivocadas.`;
-            }
-
-            if (segment === 'Educação') {
-              return `Eu ajudo profissionais que sofrem com falta de capacitação adequada a adquirir conhecimentos através de cursos especializados, para que possam avançar na carreira, sem que percam tempo com conteúdos desatualizados.`;
-            }
-            
-            // Priority 2: If businessSummary contains specific information, try to adapt the mapping
-            if (businessSummary && businessSummary.length > 10) {
-              // Customize based on business summary content
-              const summaryLower = businessSummary.toLowerCase();
-              
-              if (summaryLower.includes('pet') || summaryLower.includes('animal') || summaryLower.includes('veterinár')) {
-                return `Eu ajudo tutores de pets que sofrem com dificuldades para encontrar cuidados veterinários de qualidade a garantir atendimento especializado e produtos confiáveis, para que possam manter a saúde e bem-estar dos seus animais, sem que se preocupem com a qualidade do atendimento.`;
-              }
-              
-              if (summaryLower.includes('tecnologia') || summaryLower.includes('software') || summaryLower.includes('digital')) {
-                return `Eu ajudo empresas que sofrem com desafios tecnológicos a implementar soluções digitais eficientes, para que possam otimizar processos e aumentar produtividade, sem que lidem com sistemas complexos.`;
-              }
-              
-              if (summaryLower.includes('saúde') || summaryLower.includes('médic') || summaryLower.includes('clínic')) {
-                return `Eu ajudo pacientes que sofrem com dificuldades para encontrar atendimento médico especializado a receber consultas e tratamentos personalizados, para que possam recuperar e manter a saúde, sem que enfrentem filas longas ou atendimento impessoal.`;
-              }
-              
-              if (summaryLower.includes('educação') || summaryLower.includes('curso') || summaryLower.includes('ensino')) {
-                return `Eu ajudo profissionais que sofrem com falta de capacitação adequada a adquirir conhecimentos através de cursos especializados, para que possam avançar na carreira, sem que percam tempo com conteúdos desatualizados.`;
-              }
-              
-              if (summaryLower.includes('automotiv') || summaryLower.includes('carro') || summaryLower.includes('veículo') || summaryLower.includes('mecânic') || summaryLower.includes('suspensão') || summaryLower.includes('alinhamento') || summaryLower.includes('auto peça') || summaryLower.includes('automecânica') || summaryLower.includes('premier')) {
-                return `Eu ajudo proprietários de veículos que sofrem com problemas mecânicos e falta de manutenção adequada a receber serviços automotivos especializados e peças de qualidade, para que possam manter seus veículos funcionando perfeitamente e com segurança, sem que se preocupem com quebras inesperadas ou serviços de baixa qualidade.`;
-              }
-              
-              if (summaryLower.includes('marketing') || summaryLower.includes('digital') || summaryLower.includes('publicidade')) {
-                return `Eu ajudo empresas que sofrem com dificuldades para alcançar o público-alvo online a criar estratégias de marketing digital personalizadas, para que possam aumentar visibilidade e gerar mais vendas, sem que desperdicem investimento em campanhas ineficazes.`;
-              }
-              
-              if (summaryLower.includes('nutrição') || summaryLower.includes('nutric') || summaryLower.includes('alimentação')) {
-                return `Eu ajudo pessoas que sofrem com dificuldades para manter uma alimentação saudável a receber orientação nutricional personalizada, para que possam alcançar seus objetivos de saúde através da alimentação, sem que sigam dietas restritivas inadequadas.`;
-              }
-              
-              if (summaryLower.includes('personal') || summaryLower.includes('fitness') || summaryLower.includes('exercício')) {
-                return `Eu ajudo pessoas que sofrem com falta de motivação para exercitar-se a receber treinamento personalizado e acompanhamento, para que possam alcançar seus objetivos fitness com segurança, sem que se machuquem ou desistam por falta de orientação.`;
-              }
-              
-              if (summaryLower.includes('psicolog') || summaryLower.includes('terapia') || summaryLower.includes('mental')) {
-                return `Eu ajudo pessoas que sofrem com dificuldades emocionais a receber atendimento psicológico especializado, para que possam desenvolver ferramentas para lidar com desafios emocionais, sem que carreguem problemas sozinhas.`;
-              }
-              
-              if (summaryLower.includes('restaurante') || summaryLower.includes('gastronomia') || summaryLower.includes('comida')) {
-                return `Eu ajudo pessoas que sofrem com dificuldade para encontrar refeições saborosas a desfrutar de pratos deliciosos e experiência gastronômica única, para que possam viver momentos especiais com comida de qualidade, sem que se preocupem com a qualidade da comida.`;
-              }
-              
-              if (summaryLower.includes('turismo') || summaryLower.includes('viagem') || summaryLower.includes('roteiro')) {
-                return `Eu ajudo pessoas que sofrem com dificuldades para planejar viagens a criar roteiros personalizados e experiências únicas, para que possam viver viagens inesquecíveis com tranquilidade, sem que percam tempo com planejamento frustrante.`;
-              }
-              
-              if (summaryLower.includes('consultoria') || summaryLower.includes('consultor') || summaryLower.includes('estratégia')) {
-                return `Eu ajudo empresas que sofrem com desafios complexos e falta de expertise a receber consultoria especializada e soluções estratégicas, para que possam resolver problemas e otimizar resultados, sem que tomem decisões equivocadas.`;
-              }
-            }
-
+            // SEMPRE usar formato "Eu ajudo..." independente do tipo de site
             return `Eu ajudo ${mapping.publicoAlvo} que sofrem com ${mapping.problemaComum} a ${mapping.solucaoOfertada}, para que possam ${mapping.beneficioEntregue}, sem que ${mapping.objecaoEvitada}.`;
           };
           
@@ -1579,13 +1881,82 @@ RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade
         case 'business_description':
           const { companyName, segment, location, siteType, businessSummary, businessProposal } = context || {};
           
+          // Try OpenAI generation first for business_description
+          if (openai && await adminService.isAIEnabled()) {
+            try {
+              const aiConfig = await adminService.getOpenAIConfig();
+              
+              const descriptionPrompt = `Crie uma descrição detalhada e profissional do negócio com base em todas as informações fornecidas.
+
+INFORMAÇÕES COMPLETAS DO NEGÓCIO:
+- Nome da Empresa: ${companyName || 'Não informado'}
+- Segmento: ${segment || 'Não informado'}
+- Localização: ${location || 'Não informado'}
+- Tipo de Site: ${siteType === 'corporativo' ? 'Corporativo' : siteType === 'servicos' ? 'Profissional/Serviços' : 'Curso Online'}
+- Resumo do Negócio: ${businessSummary || 'Não fornecido'}
+- Proposta de Valor: ${businessProposal || 'Não fornecido'}
+
+INSTRUÇÕES:
+1. Crie uma descrição COMPLETA e DETALHADA (120-160 palavras)
+2. Comece apresentando a empresa, localização e segmento de atuação
+3. Desenvolva ESPECIFICAMENTE os serviços/produtos oferecidos baseado no segmento ${segment}
+4. Integre naturalmente o RESUMO DO NEGÓCIO e a PROPOSTA DE VALOR fornecidos
+5. Mencione diferenciais competitivos específicos do segmento
+6. Inclua informações sobre equipe/metodologia/infraestrutura quando relevante
+7. Finalize com missão/compromisso com o cliente
+8. Use linguagem profissional adequada ao tipo de site
+9. Seja ESPECÍFICO ao segmento - evite descrições genéricas
+10. NÃO invente informações não fornecidas - use o contexto do segmento
+
+Retorne apenas o texto da descrição, sem explicações adicionais.`;
+
+              const completion = await openai.chat.completions.create({
+                model: aiConfig.model,
+                messages: [
+                  {
+                    role: "system",
+                    content: "Você é um redator especializado em criar descrições empresariais detalhadas e persuasivas para websites brasileiros. Analise todas as informações fornecidas e crie uma descrição rica em detalhes específicos do segmento, integrando naturalmente os dados do resumo e proposta de valor."
+                  },
+                  {
+                    role: "user",
+                    content: descriptionPrompt
+                  }
+                ],
+                max_tokens: 350,
+                temperature: 0.7,
+              });
+              
+              const aiDescription = completion.choices[0]?.message?.content?.trim();
+              
+              if (aiDescription) {
+                await consumeCredits(req.aluno!.id, 'business_description', undefined, completion.usage?.total_tokens || 0, {
+                  segment: segment,
+                  model: aiConfig.model,
+                  tokensUsed: completion.usage?.total_tokens || 0
+                });
+                
+                return res.json({ content: aiDescription });
+              }
+            } catch (aiError) {
+              console.log("OpenAI generation failed for business_description, falling back to rule-based:", aiError);
+            }
+          }
+          
           // Generate detailed business description using previous agent data
           const generateDetailedDescription = (name: string, segment: string, location: string, siteType: string, summary: string, proposal: string) => {
             const segmentDetails: Record<string, string> = {
               'Veterinária e Pet Shop': `A ${name} é uma clínica veterinária completa localizada em ${location}, dedicada ao cuidado integral de animais de estimação. Oferecemos consultas veterinárias especializadas, exames diagnósticos modernos, cirurgias, vacinação e tratamentos preventivos. Nossa equipe de profissionais qualificados utiliza tecnologia de ponta para garantir o melhor atendimento. Além dos serviços clínicos, contamos com uma pet shop completa com produtos premium, rações especializadas, medicamentos e acessórios para pets.`,
               'Tecnologia': `A ${name} é uma empresa de tecnologia sediada em ${location}, especializada em desenvolvimento de soluções digitais inovadoras. Oferecemos serviços de desenvolvimento de software personalizado, consultoria em TI, automação de processos e transformação digital. Nossa equipe técnica experiente trabalha com as mais modernas tecnologias para entregar soluções eficientes e escaláveis que atendem às necessidades específicas de cada cliente.`,
               'Medicina e Saúde': `A ${name} é uma clínica médica localizada em ${location}, focada em oferecer atendimento médico especializado e humanizado. Contamos com profissionais qualificados, equipamentos modernos e uma abordagem integral da saúde. Nossos serviços incluem consultas especializadas, exames diagnósticos, tratamentos personalizados e acompanhamento médico contínuo, sempre priorizando o bem-estar e a qualidade de vida dos nossos pacientes.`,
-              'Educação': `A ${name} é uma instituição educacional situada em ${location}, comprometida com a excelência no ensino e desenvolvimento profissional. Oferecemos cursos especializados, treinamentos corporativos e programas de capacitação com metodologias inovadoras. Nossa equipe de educadores experientes proporciona um ambiente de aprendizado dinâmico, focado no desenvolvimento de competências práticas e conhecimentos atualizados para o mercado de trabalho.`
+              'Educação': `A ${name} é uma instituição educacional situada em ${location}, comprometida com a excelência no ensino e desenvolvimento profissional. Oferecemos cursos especializados, treinamentos corporativos e programas de capacitação com metodologias inovadoras. Nossa equipe de educadores experientes proporciona um ambiente de aprendizado dinâmico, focado no desenvolvimento de competências práticas e conhecimentos atualizados para o mercado de trabalho.`,
+              'Serviços Automotivos': `A ${name} é uma oficina automotiva especializada localizada em ${location}, dedicada à manutenção e reparos de veículos com excelência técnica. Oferecemos serviços completos de mecânica, diagnóstico computadorizado, troca de peças, manutenção preventiva e corretiva. Nossa equipe de mecânicos certificados utiliza equipamentos modernos e peças de qualidade para garantir o melhor desempenho e segurança do seu veículo.`,
+              'Marketing Digital': `A ${name} é uma agência de marketing digital sediada em ${location}, especializada em estratégias digitais que geram resultados reais. Oferecemos serviços de gestão de redes sociais, anúncios online, SEO, criação de conteúdo e campanhas de performance. Nossa equipe de especialistas trabalha com dados e métricas para otimizar cada investimento e maximizar o retorno dos nossos clientes.`,
+              'Nutrição': `A ${name} é um consultório de nutrição localizado em ${location}, dedicado a transformar vidas através da alimentação consciente. Oferecemos consultas nutricionais personalizadas, planos alimentares individualizados, acompanhamento contínuo e educação nutricional. Nossa abordagem combina ciência, praticidade e respeito ao estilo de vida de cada paciente para alcançar resultados sustentáveis.`,
+              'Personal Trainer': `A ${name} é um serviço de personal training em ${location}, focado em transformação física através de treinos personalizados. Oferecemos avaliação física completa, treinos individualizados, acompanhamento profissional e orientação nutricional básica. Nossa metodologia combina técnica, motivação e respeito aos limites individuais para garantir resultados seguros e duradouros.`,
+              'Psicologia': `A ${name} é um consultório de psicologia localizado em ${location}, dedicado ao cuidado da saúde mental e bem-estar emocional. Oferecemos atendimento psicológico individual, terapia de casal, orientação familiar e grupos terapêuticos. Nossa abordagem humanizada respeita a singularidade de cada pessoa, promovendo autoconhecimento, desenvolvimento pessoal e qualidade de vida.`,
+              'Restaurante': `O ${name} é um restaurante localizado em ${location}, dedicado a proporcionar experiências gastronômicas memoráveis. Oferecemos pratos autorais preparados com ingredientes frescos e selecionados, ambiente acolhedor e atendimento diferenciado. Nossa cozinha combina técnica, criatividade e paixão pela gastronomia para criar momentos especiais para cada cliente.`,
+              'Turismo': `A ${name} é uma agência de turismo situada em ${location}, especializada em criar experiências de viagem autênticas e inesquecíveis. Oferecemos roteiros personalizados, passeios exclusivos, guias especializados e suporte completo durante toda a viagem. Nossa expertise local e parcerias estratégicas garantem que cada experiência seja única e conecte verdadeiramente os viajantes aos destinos.`,
+              'Consultoria': `A ${name} é uma consultoria empresarial localizada em ${location}, dedicada a impulsionar o crescimento de empresas através de soluções estratégicas. Oferecemos diagnóstico empresarial, planejamento estratégico, otimização de processos e mentoria executiva. Nossa experiência comprovada e metodologia prática transformam desafios em oportunidades de crescimento sustentável.`
             };
             
             const baseDescription = segmentDetails[segment] || `A ${name} é uma empresa líder em ${segment}, localizada em ${location}, dedicada a oferecer soluções de qualidade e atendimento personalizado.`;
@@ -1612,45 +1983,76 @@ RESULTADO ESPERADO: Textos que conectam emocionalmente, transmitem credibilidade
           const siteContext = context || {};
           const { companyName: company, segment: seg, siteType: type, location: loc, businessSummary: businessSum, businessProposal: businessProp, businessDescription: businessDesc } = siteContext;
           
-          // Use the structured prompt format for site objectives
-          const objectivesPrompt = `Você é um consultor de estratégia digital. Defina os objetivos principais que o site da empresa "${company || 'nossa empresa'}" deve alcançar.
+          // Try OpenAI generation first for site_objectives
+          if (openai && await adminService.isAIEnabled()) {
+            try {
+              const aiConfig = await adminService.getOpenAIConfig();
+              
+              const objectivesAIPrompt = `Você é um consultor de estratégia digital. Defina os objetivos principais que o site deve alcançar com base em TODAS as informações fornecidas.
 
-INFORMAÇÕES DA EMPRESA:
-- [Nome da Empresa]: ${company || 'Nossa Empresa'}
-- [Segmento]: ${seg || 'Diversos Setores'}
-- [Localização]: ${loc || 'Nossa Região'}
-- [Tipo de site]: ${type === 'corporativo' ? 'Site corporativo' : type === 'servicos' ? 'Site de serviços' : type === 'curso_online' ? 'Site de curso online' : 'Site corporativo'}
-- [Resumo do Negócio]: ${businessSum || 'Informações não fornecidas'}
-- [Proposta do Negócio]: ${businessProp || 'Não disponível'}
-- [Descrição Completa]: ${businessDesc || 'Não disponível'}
+CONTEXTO COMPLETO DO NEGÓCIO:
+- Nome da Empresa: ${company || 'Não informado'}
+- Segmento: ${seg || 'Não informado'}
+- Localização: ${loc || 'Não informado'}
+- Tipo de Site: ${type === 'corporativo' ? 'Site Corporativo' : type === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+- Resumo do Negócio: ${businessSum || 'Não fornecido'}
+- Proposta de Valor: ${businessProp || 'Não fornecido'}
+- Descrição Detalhada: ${businessDesc || 'Não fornecido'}
 
 INSTRUÇÕES:
-0. [Busque os dados e descrição do negócio para gerar]
-1. Escreva entre 60-100 palavras
-2. Foque em objetivos práticos e mensuráveis
-3. Priorize: Apresentação da marca, facilitar contato via whatsapp, mostrar credibilidade
-4. Mencione integração com WhatsApp se aplicável
-5. Use linguagem direta e orientada a resultados
-6. Gere insights
-7. Evite gerar formulários`;
+1. Analise TODOS os dados fornecidos (resumo, proposta, descrição) para criar objetivos estratégicos.
+2. Escreva entre 60-100 palavras em linguagem direta, orientada a resultados.
+3. SEMPRE inclua os três objetivos abaixo, nesta ordem, independentemente do negócio:
+   1) Apresentar a marca como referência, destacando o que o cliente ideal leva como diferencial e essencial.
+   2) Facilitar contato direto via WhatsApp para consultas e orçamentos.
+   3) Demonstrar resultados através de cases e depoimentos que comprovem nossa capacidade de entregar soluções eficazes.
+4. Adapte o tom ao tipo de site (corporativo, serviços, curso) e mencione o segmento ${seg} quando relevante.
+5. NÃO mencione formulários de contato; o WhatsApp é o canal principal.
+
+Retorne apenas o texto dos objetivos, sem explicações adicionais.`;
+
+              const completion = await openai.chat.completions.create({
+                model: aiConfig.model,
+                messages: [
+                  {
+                    role: "system",
+                    content: "Você é um consultor de estratégia digital especializado em definir objetivos claros e mensuráveis para websites brasileiros. Analise todas as informações do negócio e crie objetivos estratégicos que direcionam todo o desenvolvimento do site para resultados concretos."
+                  },
+                  {
+                    role: "user",
+                    content: objectivesAIPrompt
+                  }
+                ],
+                max_tokens: 250,
+                temperature: 0.7,
+              });
+              
+              const aiObjectives = completion.choices[0]?.message?.content?.trim();
+              
+              if (aiObjectives) {
+                await consumeCredits(req.aluno!.id, 'site_objectives', undefined, completion.usage?.total_tokens || 0, {
+                  segment: seg,
+                  model: aiConfig.model,
+                  tokensUsed: completion.usage?.total_tokens || 0
+                });
+                
+                return res.json({ content: aiObjectives });
+              }
+            } catch (aiError) {
+              console.log("OpenAI generation failed for site_objectives, falling back to rule-based:", aiError);
+            }
+          }
           
-          // Generate objectives following the structured prompt guidelines
-          const generateSiteObjectives = (name: string, segment: string, siteType: string, location: string) => {
-            const typeObjectives = {
-              'corporativo': `Apresentar a marca ${name} como referência no mercado de ${segment}, destacando credibilidade e expertise. Facilitar contato direto via WhatsApp para consultas e orçamentos. Demonstrar resultados através de cases e depoimentos que comprovem nossa capacidade de entregar soluções eficazes.`,
-              'servicos': `Posicionar ${name} como especialista confiável em ${segment}, mostrando portfólio e metodologia de trabalho. Gerar leads qualificados através de WhatsApp para conversas personalizadas. Construir autoridade no mercado através de conteúdo relevante e resultados comprovados.`,
-              'curso_online': `Estabelecer ${name} como plataforma educacional de referência em ${segment}. Atrair estudantes interessados através de conteúdo de valor e depoimentos. Facilitar matrículas e esclarecimentos via WhatsApp, criando relacionamento próximo com futuros alunos.`
-            };
-            
-            return typeObjectives[siteType as keyof typeof typeObjectives] || 
-              `Fortalecer presença digital da ${name}, gerar leads qualificados no segmento de ${segment} e facilitar contato via WhatsApp para conversões efetivas.`;
+          // Fallback determinístico: lógica universal independente do negócio
+          const generateSiteObjectives = (name: string, segment: string) => {
+            const refName = name || 'nossa marca';
+            const refSeg = segment || 'nosso segmento';
+            return `Apresentar a marca ${refName} como referência no mercado de ${refSeg}, destacando o que o cliente ideal leva como diferencial e essencial. Facilitar contato direto via WhatsApp para consultas e orçamentos. Demonstrar resultados através de cases e depoimentos que comprovem nossa capacidade de entregar soluções eficazes.`;
           };
           
           generatedContent = generateSiteObjectives(
-            company || 'nossa empresa', 
-            seg || 'atuação', 
-            type || 'corporativo',
-            loc || 'nossa região'
+            company || 'nossa empresa',
+            seg || 'Diversos Setores'
           );
           break;
           
@@ -1838,6 +2240,65 @@ INSTRUÇÕES:
             userInput: summaryUserInput
           } = summaryContext;
 
+          // Try OpenAI generation first for business_summary
+          if (openai && await adminService.isAIEnabled()) {
+            try {
+              const aiConfig = await adminService.getOpenAIConfig();
+              
+              const summaryPrompt = `Crie um resumo profissional do negócio com base nas informações fornecidas.
+
+INFORMAÇÕES DO NEGÓCIO:
+- Nome da Empresa: ${summaryCompany || 'Não informado'}
+- Segmento: ${summarySegment || 'Não informado'}
+- Localização: ${summaryLocation || 'Não informado'}
+- Tipo de Site: ${summarySiteType === 'corporativo' ? 'Corporativo' : summarySiteType === 'servicos' ? 'Profissional/Serviços' : 'Curso Online'}
+- Input do Usuário: ${summaryUserInput || 'Não fornecido'}
+
+INSTRUÇÕES:
+1. Se o usuário forneceu input, ENRIQUEÇA e OTIMIZE esse texto mantendo a essência
+2. Se NÃO forneceu input, crie um resumo profissional baseado no segmento e tipo de site
+3. Escreva entre 60-100 palavras
+4. Use linguagem profissional e direta
+5. Foque em: o que a empresa faz, como faz, e para quem faz
+6. Mencione localização se relevante
+7. Adapte o tom ao tipo de site (corporativo = institucional, serviços = pessoal, curso = educacional)
+8. NÃO use clichês genéricos ou frases vazias
+9. Seja específico ao segmento ${summarySegment}
+
+Retorne apenas o texto do resumo, sem explicações adicionais.`;
+
+              const completion = await openai.chat.completions.create({
+                model: aiConfig.model,
+                messages: [
+                  {
+                    role: "system",
+                    content: "Você é um consultor de negócios especializado em criar resumos empresariais concisos e impactantes para o mercado brasileiro. Analise as informações fornecidas e crie um resumo profissional que capture a essência do negócio de forma clara e persuasiva."
+                  },
+                  {
+                    role: "user",
+                    content: summaryPrompt
+                  }
+                ],
+                max_tokens: 250,
+                temperature: 0.7,
+              });
+              
+              const aiSummary = completion.choices[0]?.message?.content?.trim();
+              
+              if (aiSummary) {
+                await consumeCredits(req.aluno!.id, 'business_summary', undefined, completion.usage?.total_tokens || 0, {
+                  segment: summarySegment,
+                  model: aiConfig.model,
+                  tokensUsed: completion.usage?.total_tokens || 0
+                });
+                
+                return res.json({ content: aiSummary });
+              }
+            } catch (aiError) {
+              console.log("OpenAI generation failed for business_summary, falling back to rule-based:", aiError);
+            }
+          }
+
           // Generate enhanced business summary combining user input with company data
           const generateBusinessSummary = (
             companyName: string,
@@ -1912,26 +2373,568 @@ INSTRUÇÕES:
             segment: segmentN, 
             siteType: siteTypeN, 
             businessDescription: businessDesc2,
+            businessProposal: businessProp2,
+            siteObjectives: siteObj,
             strategicVariables 
           } = contentContext;
           
-          // Generate personalized content based on strategic variables and company context
-          const generateSectionContent = (section: string, company: string, segment: string, siteType: string, description: string, variables: any) => {
-            // Extract strategic variables for enhanced content generation
-            const whatOffer = variables?.what_i_offer || `soluções de ${segment}`;
-            const competitive = variables?.competitive_differential || 'atendimento personalizado e qualidade excepcional';
-            const targetAudience = variables?.target_audience || 'clientes que buscam excelência';
-            const challenges = variables?.audience_challenges || 'necessidades específicas do mercado';
-            const aspirations = variables?.audience_aspirations || 'alcançar seus objetivos';
-            const brandVoice = variables?.brand_voice || 'profissional e acolhedor';
-            const strategicObjective = variables?.strategic_objective || 'gerar resultados excepcionais';
-            const philosophy = variables?.core_philosophy || 'compromisso com a excelência';
-            const deliveryModel = variables?.delivery_model || 'atendimento personalizado';
-            const socialProof = variables?.social_proof || 'experiência comprovada no mercado';
-            const values = variables?.non_negotiable_values || 'qualidade e transparência';
-            const marketContext = variables?.market_context || 'mercado competitivo atual';
-            const finalPromise = variables?.final_promise || 'resultados que superam expectativas';
+          // Extract all 18 strategic variables
+          // CORE BUSINESS (1-6)
+          const whatOffer = strategicVariables?.what_i_offer || `soluções de ${segmentN}`;
+          const businessSector = strategicVariables?.business_sector || segmentN || 'setor especializado';
+          const competitive = strategicVariables?.competitive_differential || 'atendimento personalizado e qualidade excepcional';
+          const targetAudience = strategicVariables?.target_audience || 'clientes que buscam excelência';
+          const challenges = strategicVariables?.audience_challenges || 'necessidades específicas do mercado';
+          const aspirations = strategicVariables?.audience_aspirations || 'alcançar seus objetivos';
+          
+          // BRAND IDENTITY (7-12)
+          const brandVoice = strategicVariables?.brand_voice || 'profissional e acolhedor';
+          const strategicObjective = strategicVariables?.strategic_objective || 'gerar resultados excepcionais';
+          const philosophy = strategicVariables?.core_philosophy || 'compromisso com a excelência';
+          const deliveryModel = strategicVariables?.delivery_model || 'atendimento personalizado';
+          const socialProof = strategicVariables?.social_proof || 'experiência comprovada no mercado';
+          const values = strategicVariables?.non_negotiable_values || 'qualidade e transparência';
+          
+          // MARKET POSITIONING (13-18)
+          const marketContext = strategicVariables?.market_context || 'mercado competitivo atual';
+          const finalPromise = strategicVariables?.final_promise || 'resultados que superam expectativas';
+          const commonObjections = strategicVariables?.common_objections || 'dúvidas sobre qualidade e compromisso';
+          const desiredEmotion = strategicVariables?.desired_emotion || 'confiança e segurança';
+          const thirdService = strategicVariables?.third_service || '';
+          const averageTicket = strategicVariables?.average_ticket || 'valores competitivos';
 
+          // Try OpenAI generation first for content sections
+          if (openai && await adminService.isAIEnabled()) {
+            try {
+              const aiConfig = await adminService.getOpenAIConfig();
+              
+              // Build prompt based on section type
+              const sectionPrompts = {
+                home: {
+                  system: `Você é um copywriter especializado em criar seções HOME para sites profissionais brasileiros. Sua especialidade é criar conteúdo persuasivo que captura atenção imediatamente, usando técnicas de copywriting como AIDA e PAS.`,
+                  user: `Crie o conteúdo da seção HOME (Hero/Principal) do site.
+
+CONTEXTO COMPLETO DO NEGÓCIO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+- Proposta de Valor: ${businessProp2}
+- Descrição: ${businessDesc2}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- O que oferece: ${whatOffer}
+- Diferenciais competitivos: ${competitive}
+- Público-alvo: ${targetAudience}
+- Desafios do público: ${challenges}
+- Aspirações do público: ${aspirations}
+- Tom de voz: ${brandVoice}
+- Promessa final: ${finalPromise}
+- Prova social: ${socialProof}
+- Emoção desejada: ${desiredEmotion}
+- Objeções comuns: ${commonObjections}
+
+O QUE VOCÊ DEVE GERAR (80-120 palavras):
+
+ESTRUTURA OBRIGATÓRIA:
+1. GANCHO EMOCIONAL (15-20 palavras): Conecte com o desafio/dor do público (${challenges}) de forma direta
+2. HEADLINE IMPACTANTE (20-30 palavras): Apresente ${companyN} + o diferencial competitivo (${competitive}) como solução única
+3. PROMESSA DE TRANSFORMAÇÃO (25-35 palavras): Mostre como ${whatOffer} leva ${targetAudience} de ${challenges} para ${aspirations}, despertando ${desiredEmotion}
+4. PROVA SOCIAL (10-15 palavras): Integre ${socialProof} naturalmente para gerar credibilidade
+5. CTA DIRETO (15-20 palavras): Convite urgente e claro para WhatsApp, superando sutilmente ${commonObjections}
+
+TÉCNICA: Use AIDA (Atenção, Interesse, Desejo, Ação)
+TOM: ${brandVoice}
+FOCO: ${siteTypeN === 'corporativo' ? 'Autoridade institucional e credibilidade corporativa' : siteTypeN === 'servicos' ? 'Expertise pessoal e confiabilidade do profissional' : 'Transformação urgente e oportunidade educacional'}
+
+IMPORTANTE: Cada frase deve vender através de conexão emocional, NÃO apenas informar.
+
+Retorne apenas o texto da seção HOME, sem títulos, marcadores ou explicações.`
+                },
+                sobre: {
+                  system: `Você é um storyteller especializado em criar seções SOBRE para sites profissionais brasileiros. Você domina a arte de contar histórias que constroem confiança e conexão emocional.`,
+                  user: `Crie o conteúdo da seção SOBRE (Sobre a Empresa/Sobre Nós) do site.
+
+CONTEXTO COMPLETO DO NEGÓCIO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+- Descrição: ${businessDesc2}
+- Proposta de Valor: ${businessProp2}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- O que oferece: ${whatOffer}
+- Filosofia central: ${philosophy}
+- Valores inegociáveis: ${values}
+- Prova social: ${socialProof}
+- Promessa final: ${finalPromise}
+- Contexto de mercado: ${marketContext}
+- Tom de voz: ${brandVoice}
+- Emoção desejada: ${desiredEmotion}
+
+O QUE VOCÊ DEVE GERAR (100-140 palavras):
+
+ESTRUTURA OBRIGATÓRIA:
+1. PROPÓSITO E ORIGEM (30-40 palavras): Conte POR QUE ${companyN} existe. Conecte com o contexto de mercado (${marketContext}) que motivou a criação
+2. FILOSOFIA EM AÇÃO (30-40 palavras): Mostre como ${philosophy} e ${values} se traduzem em ${whatOffer} concreto, não apenas palavras bonitas
+3. JORNADA E CREDIBILIDADE (25-35 palavras): Integre ${socialProof} dentro da narrativa histórica, mostrando evolução e conquistas
+4. DIFERENCIAL NO MERCADO (20-30 palavras): Explique o que torna ${companyN} única no contexto de ${marketContext}
+5. MISSÃO EMOCIONAL (15-25 palavras): Finalize com a promessa (${finalPromise}) conectada à emoção (${desiredEmotion})
+
+TIPO: ${siteTypeN === 'corporativo' ? 'História institucional com missão clara' : siteTypeN === 'servicos' ? 'Trajetória profissional autêntica com especialização' : 'Origem do programa com metodologia inovadora'}
+TOM: ${brandVoice}
+
+IMPORTANTE: Narrativa autêntica que constrói confiança, NÃO cronologia corporativa chata.
+
+Retorne apenas o texto da seção SOBRE, sem títulos, marcadores ou explicações.`
+                },
+                'sobre-mim': {
+                  system: `Você é um ghostwriter especializado em criar seções SOBRE MIM para profissionais brasileiros. Você cria narrativas pessoais autênticas que constroem autoridade e conexão.`,
+                  user: `Crie o conteúdo da seção SOBRE MIM (perfil pessoal do profissional) do site.
+
+CONTEXTO COMPLETO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Descrição: ${businessDesc2}
+- Proposta: ${businessProp}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- Especialização: ${whatOffer}
+- Filosofia: ${philosophy}
+- Valores: ${values}
+- Prova social: ${socialProof}
+- Objetivo estratégico: ${strategicObjective}
+- Modelo de entrega: ${deliveryModel}
+- Promessa: ${finalPromise}
+- Tom de voz: ${brandVoice}
+- Emoção desejada: ${desiredEmotion}
+
+O QUE VOCÊ DEVE GERAR (100-140 palavras em PRIMEIRA PESSOA):
+
+ESTRUTURA OBRIGATÓRIA:
+1. HISTÓRIA PESSOAL VULNERÁVEL (25-35 palavras): Comece com o momento/experiência que levou você a se especializar em ${whatOffer}. Seja humano e autêntico
+2. ESPECIALIZAÇÃO E CREDIBILIDADE (25-35 palavras): Mostre expertise em ${businessSector} através de ${socialProof}, sem arrogância
+3. FILOSOFIA E METODOLOGIA (25-35 palavras): Explique como trabalha baseado em ${philosophy}, usando ${deliveryModel}. Mostre seu jeito único
+4. COMPROMISSO EMOCIONAL (15-25 palavras): Conecte ${values} com ${desiredEmotion}, mostrando seu compromisso pessoal
+5. PROMESSA FINAL (10-20 palavras): Finalize com sua garantia/missão pessoal (${finalPromise}) para cada cliente
+
+ESSENCIAL: História inspiradora que constrói conexão E autoridade, não currículo frio.
+TOM: ${brandVoice} (mas sempre em primeira pessoa)
+
+IMPORTANTE: Seja vulnerável SEM perder credibilidade. Seja expert SEM ser arrogante.
+
+Retorne apenas o texto da seção SOBRE MIM, sem títulos, marcadores ou explicações.`
+                },
+                servicos: {
+                  system: `Você é um copywriter especializado em criar seções de SERVIÇOS para sites profissionais brasileiros. Você apresenta ofertas de forma clara, persuasiva e orientada a resultados.`,
+                  user: `Crie o conteúdo da seção SERVIÇOS do site.
+
+CONTEXTO COMPLETO DO NEGÓCIO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+- Descrição: ${businessDesc2}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- O que oferece: ${whatOffer}
+- Diferenciais competitivos: ${competitive}
+- Modelo de entrega: ${deliveryModel}
+- Prova social: ${socialProof}
+- Promessa final: ${finalPromise}
+- Público-alvo: ${targetAudience}
+- Tom de voz: ${brandVoice}
+- Serviço adicional: ${thirdService || 'N/A'}
+- Ticket médio: ${averageTicket}
+
+O QUE VOCÊ DEVE GERAR (100-130 palavras orientadas a RESULTADOS):
+
+ESTRUTURA OBRIGATÓRIA:
+1. OFERTA CLARA (20-30 palavras): Apresente ${whatOffer} focando em TRANSFORMAÇÃO, não em features. O que o cliente ALCANÇA?
+2. BENEFÍCIOS TANGÍVEIS (30-40 palavras): Para ${targetAudience}, mostre como ${whatOffer} transforma ${challenges} em resultados concretos
+3. METODOLOGIA DIFERENCIADA (25-35 palavras): Explique ${deliveryModel} destacando ${competitive}. Como você entrega de forma única?
+4. ${thirdService ? `BÔNUS ESTRATÉGICO (15-20 palavras): Apresente ${thirdService} como valor adicional que amplifica resultados` : 'VALOR AGREGADO (15-20 palavras): Mostre o que torna esta oferta completa e diferenciada'}
+5. PROVA + INVESTIMENTO (20-25 palavras): Integre ${socialProof} + comunique ${averageTicket} de forma estratégica (valor, não preço)
+6. CTA DIRETO (10-15 palavras): Convite claro para WhatsApp
+
+FOCO: ${siteTypeN === 'corporativo' ? 'Resultados empresariais mensuráveis' : siteTypeN === 'servicos' ? 'Transformação personalizada e especializada' : 'Evolução educacional acelerada'}
+TOM: ${brandVoice}
+
+IMPORTANTE: Venda RESULTADOS e BENEFÍCIOS, NÃO apenas lista de serviços.
+
+Retorne apenas o texto da seção SERVIÇOS, sem títulos, marcadores ou explicações.`
+                },
+                portfolio: {
+                  system: `Você é um copywriter especializado em criar seções de PORTFOLIO/CASOS para sites profissionais brasileiros. Você apresenta trabalhos realizados de forma persuasiva e orientada a resultados.`,
+                  user: `Crie o conteúdo introdutório da seção PORTFOLIO/TRABALHOS REALIZADOS do site.
+
+CONTEXTO COMPLETO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- O que oferece: ${whatOffer}
+- Diferenciais: ${competitive}
+- Modelo de entrega: ${deliveryModel}
+- Prova social: ${socialProof}
+- Promessa final: ${finalPromise}
+- Tom de voz: ${brandVoice}
+- Emoção desejada: ${desiredEmotion}
+
+O QUE VOCÊ DEVE GERAR (70-100 palavras que criam EXPECTATIVA):
+
+ESTRUTURA OBRIGATÓRIA:
+1. GANCHO DE RESULTADOS (20-25 palavras): Comece destacando RESULTADOS e TRANSFORMAÇÕES alcançadas, não "veja nossos trabalhos"
+2. DIFERENCIAL EM AÇÃO (20-30 palavras): Mostre como ${competitive} se manifesta nos projetos através de ${deliveryModel}
+3. PROVA SOCIAL CONTEXTUALIZADA (15-25 palavras): Integre ${socialProof} mostrando impacto real e ${desiredEmotion} gerada
+4. PROMESSA ANTECIPADA (15-20 palavras): Finalize criando expectativa - cada trabalho demonstra ${finalPromise}
+
+TIPO: ${siteTypeN === 'corporativo' ? 'Demonstração de expertise institucional através de projetos' : siteTypeN === 'servicos' ? 'Portfólio que comprova experiência e resultados' : 'Casos de transformação real de alunos'}
+TOM: ${brandVoice}
+
+IMPORTANTE: Crie DESEJO de ver os trabalhos focando em RESULTADOS, não em descrição técnica.
+
+Retorne apenas o texto introdutório do PORTFOLIO, sem títulos, marcadores ou explicações.`
+                },
+                depoimentos: {
+                  system: `Você é um copywriter especializado em criar seções de DEPOIMENTOS para sites profissionais brasileiros. Você cria introduções persuasivas que valorizam a prova social.`,
+                  user: `Crie o conteúdo introdutório da seção DEPOIMENTOS do site.
+
+CONTEXTO COMPLETO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- Diferenciais: ${competitive}
+- Valores: ${values}
+- Prova social: ${socialProof}
+- Promessa final: ${finalPromise}
+- Público-alvo: ${targetAudience}
+- Tom de voz: ${brandVoice}
+- Emoção desejada: ${desiredEmotion}
+
+O QUE VOCÊ DEVE GERAR (50-80 palavras que VALORIZAM a voz do cliente):
+
+ESTRUTURA OBRIGATÓRIA:
+1. VALIDAÇÃO INICIAL (15-25 palavras): Posicione depoimentos como PROVA REAL, não propaganda. Mostre que ${targetAudience} real alcançou ${finalPromise}
+2. DIFERENCIAIS VALIDADOS (15-25 palavras): Mencione que clientes destacam especificamente ${competitive} e ${values}
+3. CONVITE À IDENTIFICAÇÃO (15-25 palavras): Conecte ${desiredEmotion} - "veja como outros como você conquistaram..." criando identificação
+4. ANTECIPAÇÃO (5-10 palavras): Convite curto para ler as histórias reais
+
+TIPO: ${siteTypeN === 'corporativo' ? 'Validação institucional através de cases empresariais' : siteTypeN === 'servicos' ? 'Prova de satisfação e resultados de clientes' : 'Transformações reais e inspiradoras de alunos'}
+TOM: ${brandVoice}
+
+IMPORTANTE: Valorize a VOZ DO CLIENTE, não auto-promoção disfarçada.
+
+Retorne apenas o texto introdutório dos DEPOIMENTOS, sem títulos, marcadores ou explicações.`
+                },
+                contato: {
+                  system: `Você é um copywriter especializado em criar seções de CONTATO para sites profissionais brasileiros. Você cria CTAs persuasivos que maximizam conversões via WhatsApp.`,
+                  user: `Crie o conteúdo da seção CONTATO do site.
+
+CONTEXTO COMPLETO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- O que oferece: ${whatOffer}
+- Prova social: ${socialProof}
+- Promessa final: ${finalPromise}
+- Objetivo estratégico: ${strategicObjective}
+- Tom de voz: ${brandVoice}
+- Emoção desejada: ${desiredEmotion}
+- Objeções comuns: ${commonObjections}
+
+O QUE VOCÊ DEVE GERAR (50-80 palavras ULTRA-PERSUASIVAS):
+
+ESTRUTURA OBRIGATÓRIA:
+1. GANCHO URGENTE (10-15 palavras): ${siteTypeN === 'corporativo' ? 'Convite direto para consulta/orçamento' : siteTypeN === 'servicos' ? 'Convite para conversa personalizada imediata' : 'Chamada para matrícula/esclarecimento agora'}. Crie urgência sutil
+2. SUPERAÇÃO DE OBJEÇÃO (15-25 palavras): Antecipe e dissolva ${commonObjections} de forma natural - "Muitos hesitam por [OBJEÇÃO], mas garantimos [SOLUÇÃO]"
+3. REFORÇO EMOCIONAL (15-20 palavras): Conecte ${desiredEmotion} com ${finalPromise} - mostre o que acontece APÓS o contato
+4. CTA ZERO FRICÇÃO (10-15 palavras): Instrução clara, urgente e específica para WhatsApp. Remova TODA fricção
+
+ESSENCIAL: Cada palavra deve REDUZIR resistência e AUMENTAR desejo de ação imediata.
+TOM: ${brandVoice} (mas com urgência)
+
+IMPORTANTE: CTA que converte através de segurança emocional + urgência, NÃO pressão agressiva.
+
+Retorne apenas o texto da seção CONTATO, sem títulos, marcadores ou explicações.`
+                },
+                diferenciais: {
+                  system: `Você é um copywriter especializado em criar seções de DIFERENCIAIS para sites profissionais brasileiros. Você destaca pontos únicos de forma persuasiva e credível.`,
+                  user: `Crie o conteúdo da seção DIFERENCIAIS do site.
+
+CONTEXTO COMPLETO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Tipo de Site: ${siteTypeN === 'corporativo' ? 'Site Corporativo' : siteTypeN === 'servicos' ? 'Site de Serviços Profissionais' : 'Site de Curso Online'}
+
+VARIÁVEIS ESTRATÉGICAS (18 VARIÁVEIS):
+- Setor de atuação: ${businessSector}
+- Diferenciais competitivos: ${competitive}
+- O que oferece: ${whatOffer}
+- Valores inegociáveis: ${values}
+- Prova social: ${socialProof}
+- Promessa final: ${finalPromise}
+- Filosofia: ${philosophy}
+- Tom de voz: ${brandVoice}
+- Objeções comuns: ${commonObjections}
+- Emoção desejada: ${desiredEmotion}
+
+O QUE VOCÊ DEVE GERAR (90-120 palavras focadas em DIFERENCIAÇÃO REAL):
+
+ESTRUTURA OBRIGATÓRIA:
+1. ABERTURA IMPACTANTE (15-20 palavras): "O que nos torna únicos no setor de ${businessSector}:" - estabeleça diferenciação clara
+2. DIFERENCIAIS TANGÍVEIS (30-40 palavras): Liste 3-4 diferenciais CONCRETOS de ${competitive}. Use estrutura "Enquanto outros [COMUM], nós [DIFERENCIAL]"
+3. VALORES EM AÇÃO (20-30 palavras): Mostre como ${values} e ${philosophy} se traduzem em vantagens reais para o cliente
+4. SUPERAÇÃO DE OBJEÇÕES (15-25 palavras): Dissolva ${commonObjections} mostrando como seus diferenciais eliminam essas preocupações
+5. PROVA + PROMESSA (15-25 palavras): Valide com ${socialProof} e finalize com ${finalPromise}, conectando ${desiredEmotion}
+
+FOCO: ${siteTypeN === 'corporativo' ? 'Credibilidade institucional e expertise comprovada' : siteTypeN === 'servicos' ? 'Especialização única e atendimento personalizado' : 'Metodologia exclusiva e resultados acelerados'}
+TOM: ${brandVoice}
+
+IMPORTANTE: Diferenciais REAIS que justificam escolha, NÃO claims vazios.
+
+Retorne apenas o texto da seção DIFERENCIAIS, sem títulos, marcadores ou explicações.`
+                },
+                
+                // ===== SEÇÕES ESPECÍFICAS PARA CURSO ONLINE =====
+                problema: {
+                  system: `Você é um copywriter especializado em landing pages para cursos online. Você domina a técnica de agitar a DOR para criar urgência e conexão emocional.`,
+                  user: `Crie o conteúdo da seção PROBLEMA (agitação da dor) para a landing page do curso.
+
+CONTEXTO COMPLETO DO CURSO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- Descrição: ${businessDesc2}
+- Proposta de Valor: ${businessProp2}
+
+VARIÁVEIS ESTRATÉGICAS:
+- Público-alvo: ${targetAudience}
+- Desafios/Dores: ${challenges}
+- Aspirações: ${aspirations}
+- Objeções comuns: ${commonObjections}
+- Emoção desejada: ${desiredEmotion}
+- Tom de voz: ${brandVoice}
+
+O QUE VOCÊ DEVE GERAR (80-110 palavras de AGITAÇÃO DA DOR):
+
+ESTRUTURA OBRIGATÓRIA:
+1. IDENTIFICAÇÃO DA DOR (20-30 palavras): Conecte diretamente com ${challenges} que ${targetAudience} enfrenta AGORA
+2. AMPLIFICAÇÃO (25-35 palavras): Mostre as CONSEQUÊNCIAS de continuar com o problema. Crie urgência emocional
+3. FRUSTRAÇÃO COMUM (20-25 palavras): Mencione tentativas anteriores que falharam, conectando com ${commonObjections}
+4. GANCHO PARA SOLUÇÃO (15-20 palavras): "E se existisse uma forma de..." - transição para esperança
+
+TÉCNICA: PAS (Problem, Agitate, Solve) - foco no P e A
+TOM: ${brandVoice} (mas com empatia e urgência)
+
+IMPORTANTE: Agite a dor SEM desespero, crie identificação SEM manipulação.
+
+Retorne apenas o texto da seção PROBLEMA, sem títulos, marcadores ou explicações.`
+                },
+                solucao: {
+                  system: `Você é um copywriter especializado em landing pages para cursos online. Você apresenta soluções de forma clara, empoderadora e inspiradora.`,
+                  user: `Crie o conteúdo da seção SOLUÇÃO (apresentação do curso) para a landing page.
+
+CONTEXTO COMPLETO DO CURSO:
+- Nome: ${companyN}
+- Segmento: ${segmentN}
+- O que oferece: ${whatOffer}
+- Proposta de Valor: ${businessProp2}
+
+VARIÁVEIS ESTRATÉGICAS:
+- Diferenciais: ${competitive}
+- Metodologia: ${deliveryModel}
+- Promessa final: ${finalPromise}
+- Prova social: ${socialProof}
+- Emoção desejada: ${desiredEmotion}
+- Tom de voz: ${brandVoice}
+
+O QUE VOCÊ DEVE GERAR (90-120 palavras de APRESENTAÇÃO DA SOLUÇÃO):
+
+ESTRUTURA OBRIGATÓRIA:
+1. APRESENTAÇÃO IMPACTANTE (20-30 palavras): Introduza ${whatOffer} como A solução definitiva. Use ${desiredEmotion} como gancho
+2. METODOLOGIA EXCLUSIVA (30-40 palavras): Explique ${deliveryModel} destacando ${competitive} - mostre POR QUE funciona
+3. PROMESSA DE TRANSFORMAÇÃO (25-35 palavras): Conecte curso com ${finalPromise}, mostrando o "antes vs depois"
+4. VALIDAÇÃO (15-20 palavras): Integre ${socialProof} como prova de que funciona
+
+TÉCNICA: PAS (Problem, Agitate, Solve) - foco no S
+TOM: ${brandVoice}
+
+IMPORTANTE: Apresente solução com CLAREZA e EMPODERAMENTO, não promessas vazias.
+
+Retorne apenas o texto da seção SOLUÇÃO, sem títulos, marcadores ou explicações.`
+                },
+                beneficios: {
+                  system: `Você é um copywriter especializado em landing pages para cursos online. Você lista benefícios de forma tangível, específica e inspiradora.`,
+                  user: `Crie o conteúdo da seção BENEFÍCIOS (o que o aluno vai conquistar) para a landing page.
+
+CONTEXTO COMPLETO DO CURSO:
+- Nome: ${companyN}
+- O que oferece: ${whatOffer}
+- Público-alvo: ${targetAudience}
+
+VARIÁVEIS ESTRATÉGICAS:
+- Aspirações do público: ${aspirations}
+- Promessa final: ${finalPromise}
+- Diferenciais: ${competitive}
+- Emoção desejada: ${desiredEmotion}
+- Tom de voz: ${brandVoice}
+
+O QUE VOCÊ DEVE GERAR (80-110 palavras focadas em TRANSFORMAÇÃO):
+
+ESTRUTURA OBRIGATÓRIA:
+1. INTRODUÇÃO (15-20 palavras): "Ao concluir ${companyN}, você vai..." - crie expectativa
+2. BENEFÍCIOS TANGÍVEIS (40-50 palavras): Liste 4-5 benefícios CONCRETOS conectados a ${aspirations}. Use formato "Você vai [AÇÃO] para [RESULTADO]"
+3. IMPACTO EMOCIONAL (15-25 palavras): Mostre como ${desiredEmotion} se manifesta na vida real após o curso
+4. DIFERENCIAL (10-15 palavras): Finalize com o que SÓ este curso entrega (${competitive})
+
+FOCO: Benefícios = RESULTADOS na vida do aluno, não conteúdo do curso
+TOM: ${brandVoice}
+
+IMPORTANTE: Benefícios TANGÍVEIS e ESPECÍFICOS, não genéricos.
+
+Retorne apenas o texto da seção BENEFÍCIOS, sem títulos, marcadores ou explicações.`
+                },
+                conteudo: {
+                  system: `Você é um copywriter especializado em landing pages para cursos online. Você apresenta conteúdo programático de forma envolvente e orientada a valor.`,
+                  user: `Crie o conteúdo da seção CONTEÚDO PROGRAMÁTICO (o que será ensinado) para a landing page.
+
+CONTEXTO COMPLETO DO CURSO:
+- Nome: ${companyN}
+- O que oferece: ${whatOffer}
+- Metodologia: ${deliveryModel}
+
+VARIÁVEIS ESTRATÉGICAS:
+- Diferenciais: ${competitive}
+- Promessa final: ${finalPromise}
+- Tom de voz: ${brandVoice}
+
+O QUE VOCÊ DEVE GERAR (90-120 palavras sobre O QUE SERÁ ENSINADO):
+
+ESTRUTURA OBRIGATÓRIA:
+1. INTRODUÇÃO ESTRATÉGICA (20-25 palavras): Posicione o conteúdo como JORNADA de transformação, não lista de aulas
+2. ESTRUTURA DO CURSO (40-50 palavras): Apresente a metodologia ${deliveryModel} mostrando a progressão lógica. Mencione ${whatOffer} de forma estruturada
+3. DIFERENCIAIS PEDAGÓGICOS (20-30 palavras): Destaque ${competitive} aplicado ao aprendizado - o que torna ESTE curso diferente
+4. RESULTADO FINAL (10-15 palavras): Conecte conteúdo com ${finalPromise}
+
+FOCO: Conteúdo como CAMINHO para transformação, não currículo acadêmico
+TOM: ${brandVoice}
+
+IMPORTANTE: Mostre VALOR do conteúdo, não apenas tópicos.
+
+Retorne apenas o texto da seção CONTEÚDO, sem títulos, marcadores ou explicações.`
+                },
+                instrutor: {
+                  system: `Você é um ghostwriter especializado em criar seções de INSTRUTOR para landing pages de cursos. Você constrói autoridade e conexão emocional.`,
+                  user: `Crie o conteúdo da seção INSTRUTOR (quem ensina) para a landing page do curso.
+
+CONTEXTO COMPLETO:
+- Nome do instrutor/curso: ${companyN}
+- Segmento: ${segmentN}
+- O que ensina: ${whatOffer}
+
+VARIÁVEIS ESTRATÉGICAS:
+- Prova social: ${socialProof}
+- Filosofia: ${philosophy}
+- Valores: ${values}
+- Promessa final: ${finalPromise}
+- Tom de voz: ${brandVoice}
+
+O QUE VOCÊ DEVE GERAR (90-120 palavras em PRIMEIRA PESSOA):
+
+ESTRUTURA OBRIGATÓRIA:
+1. APRESENTAÇÃO AUTÊNTICA (20-30 palavras): "Sou [NOME]..." - história pessoal que conecta com a missão do curso
+2. CREDIBILIDADE (25-35 palavras): Estabeleça autoridade através de ${socialProof} SEM arrogância. Mostre especialização em ${whatOffer}
+3. FILOSOFIA DE ENSINO (25-30 palavras): Explique como ensina baseado em ${philosophy} e ${values}. Mostre seu jeito único
+4. COMPROMISSO PESSOAL (20-25 palavras): Finalize com promessa pessoal (${finalPromise}) para cada aluno
+
+ESSENCIAL: Autoridade + vulnerabilidade = conexão real
+TOM: ${brandVoice} (primeira pessoa)
+
+IMPORTANTE: Construa CONFIANÇA através de autenticidade, não ego.
+
+Retorne apenas o texto da seção INSTRUTOR, sem títulos, marcadores ou explicações.`
+                },
+                oferta: {
+                  system: `Você é um copywriter especializado em landing pages para cursos online. Você cria seções de OFERTA irresistíveis com urgência e valor.`,
+                  user: `Crie o conteúdo da seção OFERTA (call-to-action final) para a landing page do curso.
+
+CONTEXTO COMPLETO DO CURSO:
+- Nome: ${companyN}
+- O que oferece: ${whatOffer}
+- Ticket médio: ${averageTicket}
+
+VARIÁVEIS ESTRATÉGICAS:
+- Promessa final: ${finalPromise}
+- Objeções comuns: ${commonObjections}
+- Prova social: ${socialProof}
+- Emoção desejada: ${desiredEmotion}
+- Tom de voz: ${brandVoice}
+
+O QUE VOCÊ DEVE GERAR (70-100 palavras de CTA FINAL):
+
+ESTRUTURA OBRIGATÓRIA:
+1. RECAPITULAÇÃO DE VALOR (15-25 palavras): Resuma a transformação (${finalPromise}) que o aluno vai conquistar
+2. OFERTA CLARA (20-30 palavras): Apresente ${averageTicket} comunicando VALOR, não preço. Mencione bônus/garantias se houver
+3. SUPERAÇÃO FINAL DE OBJEÇÕES (15-25 palavras): Dissolva ${commonObjections} com garantias e ${socialProof}
+4. CTA URGENTE (15-25 palavras): Convite claro para WhatsApp/matrícula com urgência sutil. Conecte com ${desiredEmotion}
+
+TÉCNICA: Valor > Preço. Urgência > Pressão.
+TOM: ${brandVoice} (mas com urgência)
+
+IMPORTANTE: Oferta IRRESISTÍVEL através de valor claro, não desconto desesperado.
+
+Retorne apenas o texto da seção OFERTA, sem títulos, marcadores ou explicações.`
+                }
+              };
+
+              const sectionPrompt = sectionPrompts[sectionKey as keyof typeof sectionPrompts] || sectionPrompts.home;
+              
+              const completion = await openai.chat.completions.create({
+                model: aiConfig.model,
+                messages: [
+                  {
+                    role: "system",
+                    content: sectionPrompt.system
+                  },
+                  {
+                    role: "user",
+                    content: sectionPrompt.user
+                  }
+                ],
+                max_tokens: 400,
+                temperature: 0.8,
+              });
+              
+              const aiContent = completion.choices[0]?.message?.content?.trim();
+              
+              if (aiContent) {
+                await consumeCredits(req.aluno!.id, 'content_section', undefined, completion.usage?.total_tokens || 0, {
+                  section: sectionKey,
+                  segment: segmentN,
+                  siteType: siteTypeN,
+                  model: aiConfig.model,
+                  tokensUsed: completion.usage?.total_tokens || 0
+                });
+                
+                return res.json({ content: aiContent });
+              }
+            } catch (aiError) {
+              console.log(`OpenAI generation failed for content_section (${sectionKey}), falling back to template:`, aiError);
+            }
+          }
+
+          // Fallback to template-based generation
+          const generateSectionContentFallback = (section: string, company: string, segment: string, siteType: string) => {
             const templates = {
               home: {
                 corporativo: `Bem-vindos à ${company}! ${competitive}. ${socialProof}. Entre em contato via WhatsApp.`,
@@ -1943,10 +2946,25 @@ INSTRUÇÕES:
                 servicos: `Profissional especializado em ${whatOffer}. Experiência: ${socialProof}. Trabalho baseado em ${philosophy} e ${values}. Cada projeto é desenvolvido para garantir ${finalPromise}.`,
                 curso_online: `Programa educacional especializado em ${whatOffer}. Nossa metodologia: ${competitive}. Histórico: ${socialProof}. Objetivo: ${finalPromise} para cada aluno.`
               },
+              'sobre-mim': {
+                corporativo: `Minha trajetória profissional é baseada em ${philosophy}. Especialização: ${whatOffer}. ${socialProof}. Trabalho com ${values} e foco em ${finalPromise}.`,
+                servicos: `Minha história começou com a missão de ${strategicObjective}. Especialização: ${whatOffer}. ${socialProof}. Meu compromisso: ${values} em cada atendimento. Metodologia: ${deliveryModel}.`,
+                curso_online: `Sou ${company}, especialista em ${whatOffer}. ${socialProof}. Criei este programa baseado em ${philosophy}, com o objetivo de ${finalPromise} para cada aluno.`
+              },
               servicos: {
                 corporativo: `Nossos Serviços: ${whatOffer}. Metodologia: ${deliveryModel} com ${competitive}. ${socialProof}. Entre em contato via WhatsApp.`,
                 servicos: `Serviços: ${whatOffer} com ${competitive}. Metodologia: ${deliveryModel} personalizado. ${socialProof}. Vamos conversar no WhatsApp!`,
                 curso_online: `Programa: ${whatOffer} com metodologia prática. Diferenciais: ${competitive}. ${socialProof}. Matricule-se via WhatsApp!`
+              },
+              portfolio: {
+                corporativo: `Nosso Portfólio: Projetos em ${whatOffer} que demonstram ${competitive}. ${socialProof}. Cada projeto é desenvolvido com ${deliveryModel} para garantir ${finalPromise}.`,
+                servicos: `Trabalhos Realizados: Experiência em ${whatOffer}. Diferenciais: ${competitive}. Metodologia: ${deliveryModel}. ${socialProof}. Resultados: ${finalPromise}.`,
+                curso_online: `Casos de Sucesso: Alunos que conquistaram ${finalPromise} através do programa ${whatOffer}. ${socialProof}. Metodologia: ${competitive}.`
+              },
+              depoimentos: {
+                corporativo: `"${socialProof}" - Nossos clientes destacam ${competitive} e ${values}. Resultados: ${finalPromise}.`,
+                servicos: `Depoimento de Cliente: "Profissional especializado em ${whatOffer}. ${competitive}. ${socialProof}. Recomendo totalmente!"`,
+                curso_online: `Depoimento de Aluno: "O programa ${whatOffer} transformou minha carreira. ${competitive}. ${socialProof}. Alcancei ${finalPromise}!"`
               },
               contato: {
                 corporativo: `Entre em contato com a ${company}! ${socialProof}. Clique no WhatsApp e vamos conversar agora mesmo!`,
@@ -1957,15 +2975,47 @@ INSTRUÇÕES:
                 corporativo: `Nossos Diferenciais: ${competitive}. Valores: ${values}. ${socialProof}. Nossa missão: ${finalPromise}.`,
                 servicos: `Meus Diferenciais: ${competitive}. Especialidade: ${whatOffer} personalizado. ${socialProof}. Valores: ${values}.`,
                 curso_online: `Diferenciais do Programa: ${competitive}. Especialização: ${whatOffer}. ${socialProof}. Garantia: ${finalPromise}.`
+              },
+              
+              // ===== SEÇÕES ESPECÍFICAS PARA CURSO ONLINE =====
+              problema: {
+                corporativo: `Desafios: ${challenges}. Muitas empresas enfrentam ${commonObjections}. E se existisse uma solução?`,
+                servicos: `Você está enfrentando ${challenges}? ${commonObjections} é comum. Existe uma forma melhor!`,
+                curso_online: `Você está lutando com ${challenges}? Já tentou de tudo mas continua enfrentando ${commonObjections}? E se existisse um caminho diferente para alcançar ${aspirations}?`
+              },
+              solucao: {
+                corporativo: `Solução: ${whatOffer} com ${competitive}. Nossa metodologia: ${deliveryModel}. ${socialProof}. Resultado: ${finalPromise}.`,
+                servicos: `A solução: ${whatOffer} através de ${deliveryModel}. Diferenciais: ${competitive}. ${socialProof}. Promessa: ${finalPromise}.`,
+                curso_online: `Apresentamos ${whatOffer} - a solução definitiva para ${desiredEmotion}. Metodologia exclusiva: ${deliveryModel} com ${competitive}. ${socialProof}. Transformação garantida: ${finalPromise}.`
+              },
+              beneficios: {
+                corporativo: `Benefícios: Alcançar ${aspirations}, superar ${challenges}. Com ${competitive}, você conquista ${finalPromise}.`,
+                servicos: `O que você conquista: ${aspirations}. Supere ${challenges}. Diferencial: ${competitive}. Resultado: ${finalPromise}.`,
+                curso_online: `Ao concluir ${company}, você vai: conquistar ${aspirations}, superar ${challenges}, dominar ${whatOffer}. Sentir ${desiredEmotion} através de ${competitive}. Resultado final: ${finalPromise}.`
+              },
+              conteudo: {
+                corporativo: `Conteúdo: ${whatOffer} estruturado com ${deliveryModel}. Diferenciais: ${competitive}. Objetivo: ${finalPromise}.`,
+                servicos: `O que você aprende: ${whatOffer} através de ${deliveryModel}. Metodologia diferenciada: ${competitive}. Meta: ${finalPromise}.`,
+                curso_online: `Jornada de transformação em ${whatOffer}. Metodologia: ${deliveryModel} com estrutura progressiva. Diferenciais pedagógicos: ${competitive}. Ao final: ${finalPromise}.`
+              },
+              instrutor: {
+                corporativo: `Equipe especializada em ${whatOffer}. ${socialProof}. Trabalhamos com ${philosophy} e ${values}. Compromisso: ${finalPromise}.`,
+                servicos: `Sou especialista em ${whatOffer}. ${socialProof}. Minha filosofia: ${philosophy} com ${values}. Minha promessa: ${finalPromise} para cada cliente.`,
+                curso_online: `Sou ${company}, especialista em ${whatOffer}. ${socialProof}. Ensino baseado em ${philosophy} e ${values}. Meu compromisso: ${finalPromise} para cada aluno.`
+              },
+              oferta: {
+                corporativo: `Pronto para ${finalPromise}? ${socialProof}. Superamos ${commonObjections}. Entre em contato via WhatsApp agora!`,
+                servicos: `Conquiste ${finalPromise}! ${socialProof}. Muitos hesitam por ${commonObjections}, mas garantimos resultados. Vamos conversar no WhatsApp!`,
+                curso_online: `Conquiste ${finalPromise} através de ${whatOffer}. Investimento: ${averageTicket}. ${socialProof}. Superamos ${commonObjections} com garantia total. Matricule-se agora via WhatsApp e sinta ${desiredEmotion}!`
               }
             };
             
-            const sectionTemplates = templates[section as 'home' | 'sobre' | 'servicos' | 'contato' | 'diferenciais'];
+            const sectionTemplates = templates[section as keyof typeof templates];
             return sectionTemplates?.[siteType as 'corporativo' | 'servicos' | 'curso_online'] || 
                    `Conteúdo personalizado da ${company} sobre ${segment}. Entre em contato via WhatsApp e saiba mais sobre nossos serviços especializados.`;
           };
           
-          generatedContent = generateSectionContent(sectionKey, companyN || 'nossa empresa', segmentN || 'nossos serviços', siteTypeN || 'corporativo', businessDesc2 || '', strategicVariables);
+          generatedContent = generateSectionContentFallback(sectionKey, companyN || 'nossa empresa', segmentN || 'nossos serviços', siteTypeN || 'corporativo');
           break;
         default:
           generatedContent = 'Conteúdo gerado pela inteligência artificial.';
@@ -2202,7 +3252,8 @@ INSTRUÇÕES:
         return res.status(400).json({ message: "Chave e valor são obrigatórios" });
       }
 
-      await adminService.updateSetting(key, value, category || 'general');
+      // Use o ID do usuário como modificador para registrar quem alterou a configuração
+      await adminService.updateSetting(key, value, req.aluno!.id);
       
       res.json({ 
         message: "Configuração atualizada com sucesso",

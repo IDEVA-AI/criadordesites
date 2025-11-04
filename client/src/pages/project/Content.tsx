@@ -218,6 +218,7 @@ export default function ContentPage() {
           segment: (project as any)?.segment || "",
           siteType: (project as any)?.siteType || "",
           businessDescription: (project as any)?.businessDescription || "",
+          businessProposal: (project as any)?.businessProposal || "",
           strategicVariables: (briefing as any)?.strategicVariables || {}
         }
       });
@@ -245,6 +246,7 @@ export default function ContentPage() {
             segment: (project as any)?.segment || "",
             siteType: (project as any)?.siteType || "",
             businessDescription: (project as any)?.businessDescription || "",
+            businessProposal: (project as any)?.businessProposal || "",
             strategicVariables: (briefing as any)?.strategicVariables || {}
           }
         });

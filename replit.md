@@ -21,6 +21,11 @@ Preferred communication style: Simple, everyday language.
 - [`docs/PRD_CRIADOR_SITES_IA.md`](./docs/PRD_CRIADOR_SITES_IA.md) - Product requirements
 - [`docs/BLUEPRINT_SISTEMA_COMPLETO.md`](./docs/BLUEPRINT_SISTEMA_COMPLETO.md) - Technical blueprint
 
+📄 **Latest technical documentation (root folder)**
+- [`MAPEAMENTO_COMPLETO_VARIAVEIS.md`](./MAPEAMENTO_COMPLETO_VARIAVEIS.md) - Complete mapping of all 47 system variables
+- [`VALIDACAO_VARIAVEIS_BRIEFING.md`](./VALIDACAO_VARIAVEIS_BRIEFING.md) - Data flow validation for briefing variables
+- [`ANALISE_IA_BRIEFING_ESTRATEGICO.md`](./ANALISE_IA_BRIEFING_ESTRATEGICO.md) - AI-powered strategic briefing analysis system
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -35,7 +40,7 @@ Vite handles frontend builds, and esbuild bundles the backend. Development uses 
 ### Key Features
 - **Advanced Authentication System**: JWT-based with HTTP-only cookies, secure user registration/login, and protected routes with session management.
 - **Intelligent Project Management**: 4-phase workflow with 47 variables total, real-time progress tracking, advanced CRUD operations, and intelligent auto-generation.
-- **AI-Powered Strategic Intelligence**: 16 core strategic variables with dynamic segment adaptation (20+ niches + intelligent fallbacks), contextual business analysis, and professional copywriter persona integration.
+- **AI-Powered Strategic Intelligence**: 18 strategic variables with **intelligent AI analysis** of pre-briefing data. System analyzes 6 basic business variables (name, segment, type, location, description, proposal) using OpenAI GPT-4o Mini to generate deeply personalized strategic variables instead of generic templates. Includes robust fallback system with 20+ predefined segments and intelligent inference for custom niches.
 - **Professional Content Generation Pipeline**: Specialized AI copywriter using PAS/AIDA/storytelling techniques, segment-specific content adaptation, and complete website section generation (Hero, About, Services, Testimonials, Contact, Differentials).
 - **Operational Credit System**: 200 monthly credits with granular tracking, complete project workflows (20 credits), and detailed usage analytics with real-time monitoring.
 - **Validated Partnership System**: Real Supabase integration for educational validation, 3-tier subscription model (Smart R$27, Pro R$49, Plus R$97), and 15+ confirmed active partnerships.

@@ -94,9 +94,9 @@ export default function BriefingNewPage() {
   // Generate strategic variables with AI
   const generateStrategicVariables = useMutation({
     mutationFn: async () => {
-      return apiRequest(`/api/projects/${projectId}/generate-strategic-variables`, {
-        method: "POST",
-      });
+      const url = `/api/projects/${projectId}/generate-strategic-variables`;
+      console.log('Attempting to POST to:', url);
+      return apiRequest(url, { method: "POST" });
     },
     onSuccess: (data: any) => {
       setBriefingData(prev => ({
@@ -585,12 +585,31 @@ export default function BriefingNewPage() {
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {[
-                    { key: 'primary', label: 'Cor Primária', value: primaryColor, setter: setPrimaryColor },
-                    { key: 'secondary', label: 'Cor Secundária', value: secondaryColor, setter: setSecondaryColor },
-                    { key: 'accent', label: 'Cor Accent', value: accentColor, setter: setAccentColor },
-                  ].map(({ key, label, value, setter }) => (
+                    { 
+                      key: 'primary', 
+                      label: 'Cor Primária', 
+                      description: 'Cor principal da marca - usada em botões, títulos e elementos de destaque',
+                      value: primaryColor, 
+                      setter: setPrimaryColor 
+                    },
+                    { 
+                      key: 'secondary', 
+                      label: 'Cor Secundária', 
+                      description: 'Cor de apoio - usada em subtítulos, ícones e elementos complementares',
+                      value: secondaryColor, 
+                      setter: setSecondaryColor 
+                    },
+                    { 
+                      key: 'accent', 
+                      label: 'Cor de Destaque', 
+                      description: 'Cor para chamar atenção - usada em promoções, badges e elementos especiais',
+                      value: accentColor, 
+                      setter: setAccentColor 
+                    },
+                  ].map(({ key, label, description, value, setter }) => (
                     <div key={key}>
-                      <Label className="text-sm font-semibold text-gray-900 mb-3 block">{label}</Label>
+                      <Label className="text-sm font-semibold text-gray-900 mb-1 block">{label}</Label>
+                      <p className="text-xs text-gray-600 mb-3">{description}</p>
                       <div className="flex items-center space-x-3">
                         <Popover>
                           <PopoverTrigger asChild>

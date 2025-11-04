@@ -1,18 +1,4 @@
 import {
-  alunos,
-  projects,
-  briefings,
-  contentSections,
-  prompts,
-  templateStructures,
-  userCredits,
-  creditUsageLog,
-  creditPackages,
-  adminSettings,
-  adminUsers,
-  monthlyLimits,
-  partnershipPlans,
-
   type Aluno,
   type InsertAluno,
   type Project,
@@ -39,7 +25,6 @@ import {
   type RegisterData,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, gte, sql } from "drizzle-orm";
 import bcrypt from "bcrypt";
 
 export interface IStorage {
@@ -111,90 +96,291 @@ export class DatabaseStorage implements IStorage {
   // Authentication operations
   async registerAluno(data: RegisterData & { partnershipPlan?: string }): Promise<Aluno> {
     const hashedPassword = await bcrypt.hash(data.password, 12);
-    const [aluno] = await db
-      .insert(alunos)
-      .values({
-        email: data.email,
-        password: hashedPassword,
-        name: data.name,
-        partnershipPlan: data.partnershipPlan || null,
-      })
-      .returning();
-    return aluno;
+    
+    // Check if email already exists
+    const { data: existing, error: existingError } = await db
+      .from('alunos')
+      .select('id')
+      .eq('email', data.email)
+      .limit(1);
+    if (existingError) throw new Error(`Failed to check existing aluno: ${existingError.message}`);
+    if (existing && existing.length > 0) {
+      throw new Error('Email já cadastrado');
+    }
+
+    const insertPayload = {
+      email: data.email,
+      password: hashedPassword,
+      name: data.name,
+      partnership_plan: data.partnershipPlan || null,
+    };
+
+    const { data: created, error } = await db
+      .from('alunos')
+      .insert(insertPayload)
+      .select('*')
+      .limit(1);
+    if (error) throw new Error(`Failed to register aluno: ${error.message}`);
+    const r = created?.[0];
+    return {
+      id: r.id,
+      email: r.email,
+      password: r.password,
+      name: r.name,
+      profilePhotoUrl: r.profile_photo_url ?? null,
+      partnershipPlan: r.partnership_plan ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as Aluno;
   }
 
   async loginAluno(data: LoginData): Promise<Aluno | null> {
     const aluno = await this.getAlunoByEmail(data.email);
     if (!aluno) return null;
-    
     const isValid = await bcrypt.compare(data.password, aluno.password);
     return isValid ? aluno : null;
   }
 
   async getAluno(id: number): Promise<Aluno | undefined> {
-    const [aluno] = await db.select().from(alunos).where(eq(alunos.id, id));
-    return aluno;
+    const { data, error } = await db
+      .from('alunos')
+      .select('*')
+      .eq('id', id)
+      .single();
+    if (error && error.code !== 'PGRST116') throw new Error(`Failed to get aluno: ${error.message}`);
+    if (!data) return undefined;
+    return {
+      id: data.id,
+      email: data.email,
+      password: data.password,
+      name: data.name,
+      profilePhotoUrl: data.profile_photo_url ?? null,
+      partnershipPlan: data.partnership_plan ?? null,
+      createdAt: data.created_at ? new Date(data.created_at) : null,
+      updatedAt: data.updated_at ? new Date(data.updated_at) : null,
+    } as Aluno;
   }
 
   async getAlunoByEmail(email: string): Promise<Aluno | undefined> {
-    const [aluno] = await db.select().from(alunos).where(eq(alunos.email, email));
-    return aluno;
+    const { data, error } = await db
+      .from('alunos')
+      .select('*')
+      .eq('email', email)
+      .limit(1);
+    if (error) throw new Error(`Failed to get aluno by email: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      email: r.email,
+      password: r.password,
+      name: r.name,
+      profilePhotoUrl: r.profile_photo_url ?? null,
+      partnershipPlan: r.partnership_plan ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as Aluno;
   }
 
   // Project operations
   async getAlunoProjects(alunoId: number): Promise<Project[]> {
-    return await db
-      .select()
-      .from(projects)
-      .where(eq(projects.alunoId, alunoId))
-      .orderBy(desc(projects.updatedAt));
+    const { data, error } = await db
+      .from('projects')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .order('updated_at', { ascending: false });
+    if (error) throw new Error(`Failed to fetch projects: ${error.message}`);
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      alunoId: r.aluno_id,
+      name: r.name,
+      clientName: r.client_name,
+      companyName: r.company_name,
+      siteType: r.site_type,
+      segment: r.segment,
+      location: r.location,
+      email: r.email ?? null,
+      whatsapp: r.whatsapp,
+      businessSummary: r.business_summary ?? null,
+      businessProposal: r.business_proposal ?? null,
+      businessDescription: r.business_description ?? null,
+      siteObjectives: r.site_objectives ?? null,
+      companyAnalysis: r.company_analysis ?? null,
+      status: r.status,
+      currentStep: r.current_step,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      completedAt: r.completed_at ? new Date(r.completed_at) : null,
+    } as Project));
   }
 
   async createProject(project: InsertProject): Promise<Project> {
-    const [newProject] = await db
-      .insert(projects)
-      .values(project)
-      .returning();
-    return newProject;
+    const payload: any = {
+      aluno_id: (project as any).alunoId,
+      name: (project as any).name,
+      client_name: (project as any).clientName,
+      company_name: (project as any).companyName,
+      site_type: (project as any).siteType,
+      segment: (project as any).segment,
+      location: (project as any).location,
+      email: (project as any).email ?? null,
+      whatsapp: (project as any).whatsapp,
+      business_summary: (project as any).businessSummary ?? null,
+      business_proposal: (project as any).businessProposal ?? null,
+      business_description: (project as any).businessDescription ?? null,
+      site_objectives: (project as any).siteObjectives ?? null,
+      company_analysis: (() => {
+        const ca = (project as any).companyAnalysis;
+        if (!ca) return null;
+        if (typeof ca === 'string') {
+          try {
+            return JSON.parse(ca);
+          } catch {
+            return null; // evita inserir string inválida em jsonb
+          }
+        }
+        return ca;
+      })(),
+      status: (project as any).status ?? 'briefing',
+      current_step: Number((project as any).currentStep ?? 1),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await db
+      .from('projects')
+      .insert(payload)
+      .select('*')
+      .limit(1);
+    if (error) throw new Error(`Failed to create project: ${error.message}`);
+    const r = data?.[0];
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      name: r.name,
+      clientName: r.client_name,
+      companyName: r.company_name,
+      siteType: r.site_type,
+      segment: r.segment,
+      location: r.location,
+      email: r.email ?? null,
+      whatsapp: r.whatsapp,
+      businessSummary: r.business_summary ?? null,
+      businessProposal: r.business_proposal ?? null,
+      businessDescription: r.business_description ?? null,
+      siteObjectives: r.site_objectives ?? null,
+      companyAnalysis: r.company_analysis ?? null,
+      status: r.status,
+      currentStep: r.current_step,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      completedAt: r.completed_at ? new Date(r.completed_at) : null,
+    } as Project;
   }
 
   async getProject(id: number, alunoId: number): Promise<Project | undefined> {
-    const [project] = await db
-      .select()
-      .from(projects)
-      .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)));
-    return project;
+    const { data, error } = await db
+      .from('projects')
+      .select('*')
+      .eq('id', id)
+      .eq('aluno_id', alunoId)
+      .limit(1);
+    if (error) throw new Error(`Failed to get project: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      name: r.name,
+      clientName: r.client_name,
+      companyName: r.company_name,
+      siteType: r.site_type,
+      segment: r.segment,
+      location: r.location,
+      email: r.email ?? null,
+      whatsapp: r.whatsapp,
+      businessSummary: r.business_summary ?? null,
+      businessProposal: r.business_proposal ?? null,
+      businessDescription: r.business_description ?? null,
+      siteObjectives: r.site_objectives ?? null,
+      companyAnalysis: r.company_analysis ?? null,
+      status: r.status,
+      currentStep: r.current_step,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      completedAt: r.completed_at ? new Date(r.completed_at) : null,
+    } as Project;
   }
 
   async updateProject(id: number, alunoId: number, updates: Partial<Project>): Promise<Project | undefined> {
-    const [project] = await db
-      .update(projects)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)))
-      .returning();
-    return project;
+    const payload: any = {
+      updated_at: new Date().toISOString(),
+    };
+    const map = (k: keyof Partial<Project>, v: any) => {
+      switch (k) {
+        case 'name': return { name: v };
+        case 'clientName': return { client_name: v };
+        case 'companyName': return { company_name: v };
+        case 'siteType': return { site_type: v };
+        case 'segment': return { segment: v };
+        case 'location': return { location: v };
+        case 'email': return { email: v ?? null };
+        case 'whatsapp': return { whatsapp: v };
+        case 'businessSummary': return { business_summary: v ?? null };
+        case 'businessProposal': return { business_proposal: v ?? null };
+        case 'businessDescription': return { business_description: v ?? null };
+        case 'siteObjectives': return { site_objectives: v ?? null };
+        case 'companyAnalysis': return { company_analysis: v ?? null };
+        case 'status': return { status: v };
+        case 'currentStep': return { current_step: v };
+        default: return {};
+      }
+    };
+    Object.entries(updates || {}).forEach(([k, v]) => Object.assign(payload, map(k as any, v)));
+
+    const { data, error } = await db
+      .from('projects')
+      .update(payload)
+      .eq('id', id)
+      .eq('aluno_id', alunoId)
+      .select('*')
+      .limit(1);
+    if (error) throw new Error(`Failed to update project: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      name: r.name,
+      clientName: r.client_name,
+      companyName: r.company_name,
+      siteType: r.site_type,
+      segment: r.segment,
+      location: r.location,
+      email: r.email ?? null,
+      whatsapp: r.whatsapp,
+      businessSummary: r.business_summary ?? null,
+      businessProposal: r.business_proposal ?? null,
+      businessDescription: r.business_description ?? null,
+      siteObjectives: r.site_objectives ?? null,
+      companyAnalysis: r.company_analysis ?? null,
+      status: r.status,
+      currentStep: r.current_step,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      completedAt: r.completed_at ? new Date(r.completed_at) : null,
+    } as Project;
   }
 
   async deleteProject(id: number, alunoId: number): Promise<boolean> {
     try {
       // Delete in correct order to handle foreign key constraints
-      // First delete prompts
-      await db.delete(prompts).where(eq(prompts.projectId, id));
-      
-
-      
-      // Then delete content sections
-      await db.delete(contentSections).where(eq(contentSections.projectId, id));
-      
-      // Then delete briefings
-      await db.delete(briefings).where(eq(briefings.projectId, id));
-      
-      // Finally delete the project
-      const result = await db
-        .delete(projects)
-        .where(and(eq(projects.id, id), eq(projects.alunoId, alunoId)));
-      
-      return (result.rowCount ?? 0) > 0;
+      await db.from('prompts').delete().eq('project_id', id);
+      await db.from('content_sections').delete().eq('project_id', id);
+      await db.from('briefings').delete().eq('project_id', id);
+      const { error } = await db.from('projects').delete().eq('id', id).eq('aluno_id', alunoId);
+      if (error) throw error;
+      return true;
     } catch (error) {
       console.error("Error deleting project:", error);
       return false;
@@ -203,64 +389,208 @@ export class DatabaseStorage implements IStorage {
 
   // Briefing operations
   async getBriefing(projectId: number): Promise<Briefing | undefined> {
-    const [briefing] = await db
-      .select()
-      .from(briefings)
-      .where(eq(briefings.projectId, projectId));
-    return briefing;
+    const { data, error } = await db
+      .from('briefings')
+      .select('*')
+      .eq('project_id', projectId)
+      .limit(1);
+    if (error) throw new Error(`Failed to get briefing: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      projectId: r.project_id,
+      siteObjective: r.site_objective ?? null,
+      targetAudience: r.target_audience ?? null,
+      differentials: r.differentials ?? null,
+      preferredColors: r.preferred_colors ?? null,
+      visualStyle: r.visual_style ?? null,
+      features: r.features ?? null,
+      references: r.references ?? null,
+      strategicVariables: r.strategic_variables ?? null,
+      primaryColor: r.primary_color ?? null,
+      secondaryColor: r.secondary_color ?? null,
+      accentColor: r.accent_color ?? null,
+      whatsappNumber: r.whatsapp_number ?? null,
+      emailAddress: r.email_address ?? null,
+      companyLocation: r.company_location ?? null,
+      cta1: r.cta1 ?? null,
+      cta2: r.cta2 ?? null,
+      cta3: r.cta3 ?? null,
+      instagram: r.instagram ?? null,
+      businessHours: r.business_hours ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any;
   }
 
   async upsertBriefing(briefing: InsertBriefing): Promise<Briefing> {
     const existing = await this.getBriefing(briefing.projectId);
-    
+    const payload: any = {
+      project_id: briefing.projectId,
+      site_objective: (briefing as any).siteObjective ?? null,
+      target_audience: (briefing as any).targetAudience ?? null,
+      differentials: (briefing as any).differentials ?? null,
+      preferred_colors: (briefing as any).preferredColors ?? null,
+      visual_style: (briefing as any).visualStyle ?? null,
+      features: (briefing as any).features ?? null,
+      references: (briefing as any).references ?? null,
+      strategic_variables: (briefing as any).strategicVariables ?? null,
+      primary_color: (briefing as any).primaryColor ?? null,
+      secondary_color: (briefing as any).secondaryColor ?? null,
+      accent_color: (briefing as any).accentColor ?? null,
+      whatsapp_number: (briefing as any).whatsappNumber ?? null,
+      email_address: (briefing as any).emailAddress ?? null,
+      company_location: (briefing as any).companyLocation ?? null,
+      cta1: (briefing as any).cta1 ?? null,
+      cta2: (briefing as any).cta2 ?? null,
+      cta3: (briefing as any).cta3 ?? null,
+      instagram: (briefing as any).instagram ?? null,
+      business_hours: (briefing as any).businessHours ?? null,
+      updated_at: new Date().toISOString(),
+    };
     if (existing) {
-      const [updated] = await db
-        .update(briefings)
-        .set({ ...briefing, updatedAt: new Date() })
-        .where(eq(briefings.projectId, briefing.projectId))
-        .returning();
-      return updated;
+      const { data, error } = await db
+        .from('briefings')
+        .update(payload)
+        .eq('project_id', briefing.projectId)
+        .select('*')
+        .limit(1);
+      if (error) throw new Error(`Failed to update briefing: ${error.message}`);
+      const r = data?.[0];
+      return {
+        id: r.id,
+        projectId: r.project_id,
+        siteObjective: r.site_objective ?? null,
+        targetAudience: r.target_audience ?? null,
+        differentials: r.differentials ?? null,
+        preferredColors: r.preferred_colors ?? null,
+        visualStyle: r.visual_style ?? null,
+        features: r.features ?? null,
+        references: r.references ?? null,
+        strategicVariables: r.strategic_variables ?? null,
+        primaryColor: r.primary_color ?? null,
+        secondaryColor: r.secondary_color ?? null,
+        accentColor: r.accent_color ?? null,
+        whatsappNumber: r.whatsapp_number ?? null,
+        emailAddress: r.email_address ?? null,
+        companyLocation: r.company_location ?? null,
+        cta1: r.cta1 ?? null,
+        cta2: r.cta2 ?? null,
+        cta3: r.cta3 ?? null,
+        instagram: r.instagram ?? null,
+        businessHours: r.business_hours ?? null,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as any;
     } else {
-      const [created] = await db
-        .insert(briefings)
-        .values(briefing)
-        .returning();
-      return created;
+      const insertPayload = { ...payload, created_at: new Date().toISOString() };
+      const { data, error } = await db
+        .from('briefings')
+        .insert(insertPayload)
+        .select('*')
+        .limit(1);
+      if (error) throw new Error(`Failed to create briefing: ${error.message}`);
+      const r = data?.[0];
+      return {
+        id: r.id,
+        projectId: r.project_id,
+        siteObjective: r.site_objective ?? null,
+        targetAudience: r.target_audience ?? null,
+        differentials: r.differentials ?? null,
+        preferredColors: r.preferred_colors ?? null,
+        visualStyle: r.visual_style ?? null,
+        features: r.features ?? null,
+        references: r.references ?? null,
+        strategicVariables: r.strategic_variables ?? null,
+        primaryColor: r.primary_color ?? null,
+        secondaryColor: r.secondary_color ?? null,
+        accentColor: r.accent_color ?? null,
+        whatsappNumber: r.whatsapp_number ?? null,
+        emailAddress: r.email_address ?? null,
+        companyLocation: r.company_location ?? null,
+        cta1: r.cta1 ?? null,
+        cta2: r.cta2 ?? null,
+        cta3: r.cta3 ?? null,
+        instagram: r.instagram ?? null,
+        businessHours: r.business_hours ?? null,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as any;
     }
   }
 
   // Content operations
   async getContentSections(projectId: number): Promise<ContentSection[]> {
-    return await db
-      .select()
-      .from(contentSections)
-      .where(eq(contentSections.projectId, projectId));
+    const { data, error } = await db
+      .from('content_sections')
+      .select('*')
+      .eq('project_id', projectId);
+    if (error) throw new Error(`Failed to get content sections: ${error.message}`);
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      projectId: r.project_id,
+      sectionKey: r.section_key,
+      sectionName: r.section_name,
+      content: r.content ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any));
   }
 
   async upsertContentSection(section: InsertContentSection): Promise<ContentSection> {
-    const [existing] = await db
-      .select()
-      .from(contentSections)
-      .where(
-        and(
-          eq(contentSections.projectId, section.projectId),
-          eq(contentSections.sectionKey, section.sectionKey)
-        )
-      );
+    const { data: existingData } = await db
+      .from('content_sections')
+      .select('*')
+      .eq('project_id', section.projectId)
+      .eq('section_key', section.sectionKey)
+      .limit(1);
+
+    const existing = existingData?.[0];
+    const payload: any = {
+      project_id: section.projectId,
+      section_key: section.sectionKey,
+      section_name: (section as any).sectionName,
+      content: (section as any).content ?? null,
+      updated_at: new Date().toISOString(),
+    };
 
     if (existing) {
-      const [updated] = await db
-        .update(contentSections)
-        .set({ ...section, updatedAt: new Date() })
-        .where(eq(contentSections.id, existing.id))
-        .returning();
-      return updated;
+      const { data, error } = await db
+        .from('content_sections')
+        .update(payload)
+        .eq('id', existing.id)
+        .select('*')
+        .limit(1);
+      if (error) throw new Error(`Failed to update content section: ${error.message}`);
+      const r = data?.[0];
+      return {
+        id: r.id,
+        projectId: r.project_id,
+        sectionKey: r.section_key,
+        sectionName: r.section_name,
+        content: r.content ?? null,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as any;
     } else {
-      const [created] = await db
-        .insert(contentSections)
-        .values(section)
-        .returning();
-      return created;
+      const insertPayload = { ...payload, created_at: new Date().toISOString() };
+      const { data, error } = await db
+        .from('content_sections')
+        .insert(insertPayload)
+        .select('*')
+        .limit(1);
+      if (error) throw new Error(`Failed to create content section: ${error.message}`);
+      const r = data?.[0];
+      return {
+        id: r.id,
+        projectId: r.project_id,
+        sectionKey: r.section_key,
+        sectionName: r.section_name,
+        content: r.content ?? null,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as any;
     }
   }
 
@@ -268,134 +598,225 @@ export class DatabaseStorage implements IStorage {
 
   // Prompt operations
   async getPrompt(projectId: number): Promise<Prompt | undefined> {
-    const [prompt] = await db
-      .select()
-      .from(prompts)
-      .where(eq(prompts.projectId, projectId));
-    return prompt;
+    const { data, error } = await db
+      .from('prompts')
+      .select('*')
+      .eq('project_id', projectId)
+      .limit(1);
+    if (error) throw new Error(`Failed to get prompt: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      projectId: r.project_id,
+      content: r.content ?? null,
+      promptLight: r.prompt_light ?? null,
+      businessContext: r.business_context ?? null,
+      promptType: r.prompt_type ?? 'complete',
+      characterCount: r.character_count ?? 0,
+      generated: r.generated ?? true,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any;
   }
 
   async upsertPrompt(prompt: InsertPrompt): Promise<Prompt> {
     const existing = await this.getPrompt(prompt.projectId);
-    
+    const payload: any = {
+      project_id: prompt.projectId,
+      content: (prompt as any).content ?? null,
+      prompt_light: (prompt as any).promptLight ?? null,
+      business_context: (prompt as any).businessContext ?? null,
+      prompt_type: (prompt as any).promptType ?? 'complete',
+      character_count: (prompt as any).characterCount ?? ((prompt as any).content?.length || 0),
+      generated: (prompt as any).generated ?? true,
+      updated_at: new Date().toISOString(),
+    };
+
     if (existing) {
-      const [updated] = await db
-        .update(prompts)
-        .set({ ...prompt, updatedAt: new Date() })
-        .where(eq(prompts.projectId, prompt.projectId))
-        .returning();
-      return updated;
+      const { data, error } = await db
+        .from('prompts')
+        .update(payload)
+        .eq('project_id', prompt.projectId)
+        .select('*')
+        .limit(1);
+      if (error) throw new Error(`Failed to update prompt: ${error.message}`);
+      const r = data?.[0];
+      return {
+        id: r.id,
+        projectId: r.project_id,
+        content: r.content ?? null,
+        promptLight: r.prompt_light ?? null,
+        businessContext: r.business_context ?? null,
+        promptType: r.prompt_type ?? 'complete',
+        characterCount: r.character_count ?? 0,
+        generated: r.generated ?? true,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as any;
     } else {
-      // Ensure characterCount is always a number
-      const promptData = {
-        ...prompt,
-        characterCount: prompt.characterCount || 0
-      };
-      
-      const [created] = await db
-        .insert(prompts)
-        .values(promptData)
-        .returning();
-      return created;
+      const insertPayload = { ...payload, created_at: new Date().toISOString() };
+      const { data, error } = await db
+        .from('prompts')
+        .insert(insertPayload)
+        .select('*')
+        .limit(1);
+      if (error) throw new Error(`Failed to create prompt: ${error.message}`);
+      const r = data?.[0];
+      return {
+        id: r.id,
+        projectId: r.project_id,
+        content: r.content ?? null,
+        promptLight: r.prompt_light ?? null,
+        businessContext: r.business_context ?? null,
+        promptType: r.prompt_type ?? 'complete',
+        characterCount: r.character_count ?? 0,
+        generated: r.generated ?? true,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as any;
     }
   }
 
   // Template operations
   async getTemplateStructure(templateType: string): Promise<TemplateStructure | undefined> {
-    const [template] = await db
-      .select()
-      .from(templateStructures)
-      .where(
-        and(
-          eq(templateStructures.templateType, templateType),
-          eq(templateStructures.isActive, true)
-        )
-      );
-    return template;
+    const { data, error } = await db
+      .from('template_structures')
+      .select('*')
+      .eq('template_type', templateType)
+      .eq('is_active', true)
+      .limit(1);
+    if (error) throw new Error(`Failed to get template structure: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      templateType: r.template_type,
+      templateName: r.template_name,
+      isActive: r.is_active,
+      structure: r.structure,
+      description: r.description ?? null,
+      version: r.version ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any;
   }
 
   async getTemplateByTemplateType(templateType: string): Promise<TemplateStructure | undefined> {
-    const [template] = await db
-      .select()
-      .from(templateStructures)
-      .where(
-        and(
-          eq(templateStructures.templateType, templateType),
-          eq(templateStructures.isActive, true)
-        )
-      )
-      .orderBy(desc(templateStructures.updatedAt))
+    const { data, error } = await db
+      .from('template_structures')
+      .select('*')
+      .eq('template_type', templateType)
+      .eq('is_active', true)
+      .order('updated_at', { ascending: false })
       .limit(1);
-    return template;
+    if (error) throw new Error(`Failed to get template by type: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      templateType: r.template_type,
+      templateName: r.template_name,
+      isActive: r.is_active,
+      structure: r.structure,
+      description: r.description ?? null,
+      version: r.version ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any;
   }
 
   async getActiveTemplates(): Promise<TemplateStructure[]> {
-    return await db
-      .select()
-      .from(templateStructures)
-      .where(eq(templateStructures.isActive, true))
-      .orderBy(templateStructures.templateName);
+    const { data, error } = await db
+      .from('template_structures')
+      .select('*')
+      .eq('is_active', true)
+      .order('template_name');
+    if (error) throw new Error(`Failed to get active templates: ${error.message}`);
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      templateType: r.template_type,
+      templateName: r.template_name,
+      isActive: r.is_active,
+      structure: r.structure,
+      description: r.description ?? null,
+      version: r.version ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any));
   }
 
   // Profile management methods
   async updateAlunoProfile(alunoId: number, data: { name: string; email: string; profilePhotoUrl?: string }): Promise<Aluno> {
     const updateData: any = {
-      name: data.name, 
+      name: data.name,
       email: data.email,
-      updatedAt: new Date()
+      updated_at: new Date().toISOString(),
     };
-    
     if (data.profilePhotoUrl !== undefined) {
-      updateData.profilePhotoUrl = data.profilePhotoUrl;
+      updateData.profile_photo_url = data.profilePhotoUrl;
     }
-
-    const [updatedAluno] = await db
-      .update(alunos)
-      .set(updateData)
-      .where(eq(alunos.id, alunoId))
-      .returning();
-    
-    return updatedAluno;
+    const { data: updated, error } = await db
+      .from('alunos')
+      .update(updateData)
+      .eq('id', alunoId)
+      .select('*')
+      .limit(1);
+    if (error) throw new Error(`Failed to update profile: ${error.message}`);
+    const r = updated?.[0];
+    return {
+      id: r.id,
+      email: r.email,
+      password: r.password,
+      name: r.name,
+      profilePhotoUrl: r.profile_photo_url ?? null,
+      partnershipPlan: r.partnership_plan ?? null,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as Aluno;
   }
 
   async changeAlunoPassword(alunoId: number, currentPassword: string, newPassword: string): Promise<boolean> {
-    // Get current user
-    const [user] = await db
-      .select()
-      .from(alunos)
-      .where(eq(alunos.id, alunoId))
-      .limit(1);
-
-    if (!user) {
-      return false;
-    }
-
-    // Verify current password
+    const { data: user, error: userError } = await db
+      .from('alunos')
+      .select('*')
+      .eq('id', alunoId)
+      .single();
+    if (userError && userError.code !== 'PGRST116') throw new Error(`Failed to fetch user: ${userError.message}`);
+    if (!user) return false;
     const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
-    if (!isCurrentPasswordValid) {
-      return false;
-    }
-
-    // Hash new password and update
+    if (!isCurrentPasswordValid) return false;
     const hashedNewPassword = await bcrypt.hash(newPassword, 10);
-    await db
-      .update(alunos)
-      .set({ 
-        password: hashedNewPassword,
-        updatedAt: new Date()
-      })
-      .where(eq(alunos.id, alunoId));
-
+    const { error } = await db
+      .from('alunos')
+      .update({ password: hashedNewPassword, updated_at: new Date().toISOString() })
+      .eq('id', alunoId);
+    if (error) throw new Error(`Failed to change password: ${error.message}`);
     return true;
   }
 
   // Credits operations
   async getUserCredits(alunoId: number): Promise<UserCredits | undefined> {
-    const [credits] = await db
-      .select()
-      .from(userCredits)
-      .where(eq(userCredits.alunoId, alunoId));
-    return credits;
+    const { data, error } = await db
+      .from('user_credits')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .limit(1);
+    if (error) {
+      console.error('Error fetching user credits:', error);
+      throw new Error(`Failed to fetch user credits: ${error.message}`);
+    }
+    const r = (data && data[0]) || null;
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      totalCredits: r.total_credits,
+      usedCredits: r.used_credits,
+      remainingCredits: r.remaining_credits,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as UserCredits;
   }
 
   // Get total credits based on user's plan
@@ -407,14 +828,14 @@ export class DatabaseStorage implements IStorage {
     if (aluno.partnershipPlan) {
       // Try to get credits from partnership_plans table first
       try {
-        const [plan] = await db
-          .select({ creditsAmount: partnershipPlans.creditsAmount })
-          .from(partnershipPlans)
-          .where(eq(partnershipPlans.planName, aluno.partnershipPlan))
+        const { data, error } = await db
+          .from('partnership_plans')
+          .select('credits_amount')
+          .eq('plan_name', aluno.partnershipPlan)
           .limit(1);
-        
-        if (plan) {
-          return plan.creditsAmount;
+        if (!error) {
+          const p = data?.[0];
+          if (p && typeof p.credits_amount === 'number') return p.credits_amount;
         }
       } catch (error) {
         console.error('Error fetching partnership plan credits:', error);
@@ -442,10 +863,14 @@ export class DatabaseStorage implements IStorage {
   // Monthly limits operations
   async findMonthlyLimit(alunoId: number, month: string): Promise<any | undefined> {
     try {
-      const results = await db.select().from(monthlyLimits)
-        .where(and(eq(monthlyLimits.alunoId, alunoId), eq(monthlyLimits.month, month)))
+      const { data, error } = await db
+        .from('monthly_limits')
+        .select('*')
+        .eq('aluno_id', alunoId)
+        .eq('month', month)
         .limit(1);
-      return results[0];
+      if (error) throw error;
+      return data?.[0];
     } catch (error) {
       console.error("Error finding monthly limit:", error);
       return undefined;
@@ -454,8 +879,10 @@ export class DatabaseStorage implements IStorage {
 
   async createMonthlyLimit(data: any): Promise<any> {
     try {
-      const results = await db.insert(monthlyLimits).values(data).returning();
-      return results[0];
+      const payload = { ...data, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+      const { data: created, error } = await db.from('monthly_limits').insert(payload).select('*').limit(1);
+      if (error) throw error;
+      return created?.[0];
     } catch (error) {
       console.error("Error creating monthly limit:", error);
       throw error;
@@ -464,11 +891,16 @@ export class DatabaseStorage implements IStorage {
 
   async updateMonthlyLimit(alunoId: number, month: string, updates: any): Promise<any> {
     try {
-      const results = await db.update(monthlyLimits)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(and(eq(monthlyLimits.alunoId, alunoId), eq(monthlyLimits.month, month)))
-        .returning();
-      return results[0];
+      const payload = { ...updates, updated_at: new Date().toISOString() };
+      const { data, error } = await db
+        .from('monthly_limits')
+        .update(payload)
+        .eq('aluno_id', alunoId)
+        .eq('month', month)
+        .select('*')
+        .limit(1);
+      if (error) throw error;
+      return data?.[0];
     } catch (error) {
       console.error("Error updating monthly limit:", error);
       throw error;
@@ -477,14 +909,13 @@ export class DatabaseStorage implements IStorage {
 
   async getProjectCountByMonth(alunoId: number, startOfMonth: Date): Promise<number> {
     try {
-      const count = await db
-        .select({ count: sql`count(*)` })
-        .from(projects)
-        .where(and(
-          eq(projects.alunoId, alunoId),
-          gte(projects.createdAt, startOfMonth)
-        ));
-      return parseInt(count[0]?.count?.toString() || '0');
+      const { count, error } = await db
+        .from('projects')
+        .select('*', { count: 'exact', head: true })
+        .eq('aluno_id', alunoId)
+        .gte('created_at', startOfMonth.toISOString());
+      if (error) throw error;
+      return count ?? 0;
     } catch (error) {
       console.error("Error getting project count by month:", error);
       return 0;
@@ -492,27 +923,70 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUserCredits(credits: InsertUserCredits): Promise<UserCredits> {
-    const [created] = await db
-      .insert(userCredits)
-      .values({
-        ...credits,
-        remainingCredits: credits.totalCredits || 100,
-      })
-      .returning();
-    return created;
+    const insertPayload = {
+      aluno_id: credits.alunoId,
+      total_credits: credits.totalCredits,
+      used_credits: credits.usedCredits,
+      remaining_credits: credits.totalCredits || 100,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    } as any;
+
+    const { data, error } = await db
+      .from('user_credits')
+      .insert(insertPayload)
+      .select('*')
+      .limit(1);
+    if (error) {
+      console.error('Error creating user credits:', error);
+      throw new Error(`Failed to create user credits: ${error.message}`);
+    }
+    const r = data?.[0];
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      totalCredits: r.total_credits,
+      usedCredits: r.used_credits,
+      remainingCredits: r.remaining_credits,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as UserCredits;
   }
 
   async updateUserCredits(alunoId: number, newUsedCredits: number): Promise<UserCredits | undefined> {
-    const [updated] = await db
-      .update(userCredits)
-      .set({ 
-        usedCredits: newUsedCredits,
-        remainingCredits: sql`${userCredits.totalCredits} - ${newUsedCredits}`,
-        updatedAt: new Date()
+    // Fetch current total credits to compute remaining
+    const current = await this.getUserCredits(alunoId);
+    if (!current) return undefined;
+    const newRemaining = current.totalCredits - newUsedCredits;
+
+    const { data, error } = await db
+      .from('user_credits')
+      .update({
+        used_credits: newUsedCredits,
+        remaining_credits: newRemaining,
+        updated_at: new Date().toISOString(),
       })
-      .where(eq(userCredits.alunoId, alunoId))
-      .returning();
-    return updated;
+      .eq('aluno_id', alunoId)
+      .select('*')
+      .limit(1);
+
+    if (error) {
+      console.error('Error updating user credits:', error);
+      throw new Error(`Failed to update user credits: ${error.message}`);
+    }
+
+    const r = data?.[0];
+    return r
+      ? {
+          id: r.id,
+          alunoId: r.aluno_id,
+          totalCredits: r.total_credits,
+          usedCredits: r.used_credits,
+          remainingCredits: r.remaining_credits,
+          createdAt: r.created_at ? new Date(r.created_at) : null,
+          updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+        }
+      : undefined;
   }
 
   async addCreditsToUser(alunoId: number, creditsToAdd: number): Promise<UserCredits | undefined> {
@@ -528,174 +1002,446 @@ export class DatabaseStorage implements IStorage {
       return existing;
     }
 
-    const [updated] = await db
-      .update(userCredits)
-      .set({ 
-        totalCredits: existing.totalCredits + creditsToAdd,
-        updatedAt: new Date()
+    const newTotal = existing.totalCredits + creditsToAdd;
+    const newRemaining = newTotal - existing.usedCredits;
+
+    const { data, error } = await db
+      .from('user_credits')
+      .update({
+        total_credits: newTotal,
+        remaining_credits: newRemaining,
+        updated_at: new Date().toISOString(),
       })
-      .where(eq(userCredits.alunoId, alunoId))
-      .returning();
-    return updated;
+      .eq('aluno_id', alunoId)
+      .select('*')
+      .limit(1);
+
+    if (error) {
+      console.error('Error adding credits to user:', error);
+      throw new Error(`Failed to add credits: ${error.message}`);
+    }
+
+    const r = data?.[0];
+    return r
+      ? {
+          id: r.id,
+          alunoId: r.aluno_id,
+          totalCredits: r.total_credits,
+          usedCredits: r.used_credits,
+          remainingCredits: r.remaining_credits,
+          createdAt: r.created_at ? new Date(r.created_at) : null,
+          updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+        }
+      : undefined;
   }
 
   async logCreditUsage(usage: InsertCreditUsageLog): Promise<CreditUsageLog> {
-    const [logged] = await db
-      .insert(creditUsageLog)
-      .values(usage)
-      .returning();
-    return logged;
+    const insertPayload = {
+      aluno_id: usage.alunoId,
+      project_id: (usage as any).projectId ?? null,
+      operation_type: (usage as any).operationType ?? (usage as any).action ?? 'unknown',
+      credits_consumed: usage.creditsConsumed,
+      api_tokens_used: (usage as any).apiTokensUsed ?? 0,
+      operation_details: (usage as any).operationDetails ?? (usage as any).metadata ?? null,
+      created_at: new Date().toISOString(),
+    } as any;
+
+    const { data, error } = await db
+      .from('credit_usage_log')
+      .insert(insertPayload)
+      .select('*')
+      .limit(1);
+    if (error) {
+      console.error('Error logging credit usage:', error);
+      throw new Error(`Failed to log credit usage: ${error.message}`);
+    }
+    const r = data?.[0];
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      projectId: r.project_id,
+      operationType: r.operation_type,
+      creditsConsumed: r.credits_consumed,
+      apiTokensUsed: r.api_tokens_used,
+      operationDetails: r.operation_details,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+    } as CreditUsageLog;
   }
 
   async getCreditUsageHistory(alunoId: number, limit = 50): Promise<CreditUsageLog[]> {
-    return await db
-      .select()
-      .from(creditUsageLog)
-      .where(eq(creditUsageLog.alunoId, alunoId))
-      .orderBy(desc(creditUsageLog.createdAt))
+    const { data, error } = await db
+      .from('credit_usage_log')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .order('created_at', { ascending: false })
       .limit(limit);
+    if (error) {
+      console.error('Error fetching credit usage history:', error);
+      throw new Error(`Failed to fetch credit usage history: ${error.message}`);
+    }
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      alunoId: r.aluno_id,
+      projectId: r.project_id,
+      operationType: r.operation_type,
+      creditsConsumed: r.credits_consumed,
+      apiTokensUsed: r.api_tokens_used,
+      operationDetails: r.operation_details,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+    } as CreditUsageLog));
   }
 
   // Credit packages operations
   async getCreditPackages(): Promise<CreditPackage[]> {
-    return await db
-      .select()
-      .from(creditPackages)
-      .where(eq(creditPackages.isActive, true))
-      .orderBy(creditPackages.creditsAmount);
+    const { data, error } = await db
+      .from('credit_packages')
+      .select('*')
+      .eq('is_active', true)
+      .order('credits_amount', { ascending: true });
+    if (error) {
+      console.error('Error fetching credit packages:', error);
+      throw new Error(`Failed to fetch credit packages: ${error.message}`);
+    }
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      name: r.name,
+      creditsAmount: r.credits_amount,
+      priceCents: r.price_cents,
+      description: r.description,
+      isActive: r.is_active,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as CreditPackage));
   }
 
   async getCreditPackage(id: number): Promise<CreditPackage | undefined> {
-    const [pkg] = await db
-      .select()
-      .from(creditPackages)
-      .where(eq(creditPackages.id, id));
-    return pkg;
+    const { data, error } = await db
+      .from('credit_packages')
+      .select('*')
+      .eq('id', id)
+      .limit(1);
+    if (error) {
+      console.error('Error fetching credit package:', error);
+      throw new Error(`Failed to fetch credit package: ${error.message}`);
+    }
+    const r = data?.[0];
+    return r
+      ? ({
+          id: r.id,
+          name: r.name,
+          creditsAmount: r.credits_amount,
+          priceCents: r.price_cents,
+          description: r.description,
+          isActive: r.is_active,
+          createdAt: r.created_at ? new Date(r.created_at) : null,
+          updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+        } as CreditPackage)
+      : undefined;
   }
 
   async createCreditPackage(packageData: InsertCreditPackage): Promise<CreditPackage> {
-    const [created] = await db
-      .insert(creditPackages)
-      .values(packageData)
-      .returning();
-    return created;
+    const insertPayload = {
+      name: packageData.name,
+      credits_amount: packageData.creditsAmount,
+      price_cents: packageData.priceCents,
+      description: packageData.description ?? null,
+      is_active: packageData.isActive ?? true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    } as any;
+
+    const { data, error } = await db
+      .from('credit_packages')
+      .insert(insertPayload)
+      .select('*')
+      .limit(1);
+    if (error) {
+      console.error('Error creating credit package:', error);
+      throw new Error(`Failed to create credit package: ${error.message}`);
+    }
+    const r = data?.[0];
+    return {
+      id: r.id,
+      name: r.name,
+      creditsAmount: r.credits_amount,
+      priceCents: r.price_cents,
+      description: r.description,
+      isActive: r.is_active,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as CreditPackage;
   }
 
   async updateCreditPackage(id: number, updates: Partial<CreditPackage>): Promise<CreditPackage | undefined> {
-    const [updated] = await db
-      .update(creditPackages)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(creditPackages.id, id))
-      .returning();
-    return updated;
+    const payload: any = {
+      updated_at: new Date().toISOString(),
+    };
+    if (updates.name !== undefined) payload.name = updates.name;
+    if ((updates as any).creditsAmount !== undefined) payload.credits_amount = (updates as any).creditsAmount;
+    if ((updates as any).priceCents !== undefined) payload.price_cents = (updates as any).priceCents;
+    if (updates.description !== undefined) payload.description = updates.description;
+    if ((updates as any).isActive !== undefined) payload.is_active = (updates as any).isActive;
+
+    const { data, error } = await db
+      .from('credit_packages')
+      .update(payload)
+      .eq('id', id)
+      .select('*')
+      .limit(1);
+    if (error) {
+      console.error('Error updating credit package:', error);
+      throw new Error(`Failed to update credit package: ${error.message}`);
+    }
+    const r = data?.[0];
+    return r
+      ? ({
+          id: r.id,
+          name: r.name,
+          creditsAmount: r.credits_amount,
+          priceCents: r.price_cents,
+          description: r.description,
+          isActive: r.is_active,
+          createdAt: r.created_at ? new Date(r.created_at) : null,
+          updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+        } as CreditPackage)
+      : undefined;
   }
 
   // Admin settings operations
   async getAdminSettings(category?: string): Promise<AdminSetting[]> {
+    let query = db
+      .from('admin_settings')
+      .select('*')
+      .eq('is_active', true);
+
     if (category) {
-      return await db
-        .select()
-        .from(adminSettings)
-        .where(and(
-          eq(adminSettings.category, category),
-          eq(adminSettings.isActive, true)
-        ))
-        .orderBy(adminSettings.settingKey);
+      query = query.eq('category', category);
     }
-    
-    return await db
-      .select()
-      .from(adminSettings)
-      .where(eq(adminSettings.isActive, true))
-      .orderBy(adminSettings.category, adminSettings.settingKey);
+
+    const { data, error } = await query.order('setting_key');
+
+    if (error) {
+      throw new Error(`Failed to get admin settings: ${error.message}`);
+    }
+
+    return (data || []).map((r: any) => ({
+      id: r.id,
+      settingKey: r.setting_key,
+      settingValue: r.setting_value,
+      settingType: r.setting_type,
+      category: r.category,
+      description: r.description,
+      isActive: r.is_active,
+      lastModifiedBy: r.last_modified_by,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    }));
   }
 
   async getAdminSetting(key: string): Promise<AdminSetting | undefined> {
-    const [setting] = await db
-      .select()
-      .from(adminSettings)
-      .where(eq(adminSettings.settingKey, key));
-    return setting;
+    const { data, error } = await db
+      .from('admin_settings')
+      .select('*')
+      .eq('setting_key', key)
+      .single();
+
+    if (error && error.code !== 'PGRST116') {
+      throw new Error(`Failed to get admin setting: ${error.message}`);
+    }
+
+    if (!data) return undefined;
+
+    return {
+      id: data.id,
+      settingKey: data.setting_key,
+      settingValue: data.setting_value,
+      settingType: data.setting_type,
+      category: data.category,
+      description: data.description,
+      isActive: data.is_active,
+      lastModifiedBy: data.last_modified_by,
+      createdAt: data.created_at ? new Date(data.created_at) : null,
+      updatedAt: data.updated_at ? new Date(data.updated_at) : null,
+    };
   }
 
   async upsertAdminSetting(setting: InsertAdminSetting): Promise<AdminSetting> {
     const existing = await this.getAdminSetting(setting.settingKey);
-    
+
+    const payload = {
+      setting_key: setting.settingKey,
+      setting_value: setting.settingValue,
+      setting_type: setting.settingType,
+      category: setting.category,
+      description: setting.description,
+      is_active: setting.isActive,
+      last_modified_by: setting.lastModifiedBy ?? null,
+      updated_at: new Date().toISOString(),
+    } as any;
+
     if (existing) {
-      const [updated] = await db
-        .update(adminSettings)
-        .set({ ...setting, updatedAt: new Date() })
-        .where(eq(adminSettings.settingKey, setting.settingKey))
-        .returning();
-      return updated;
+      const { data, error } = await db
+        .from('admin_settings')
+        .update(payload)
+        .eq('setting_key', setting.settingKey)
+        .select('*')
+        .limit(1);
+
+      if (error) throw new Error(`Failed to update admin setting: ${error.message}`);
+
+      const r = data?.[0];
+      return {
+        id: r.id,
+        settingKey: r.setting_key,
+        settingValue: r.setting_value,
+        settingType: r.setting_type,
+        category: r.category,
+        description: r.description,
+        isActive: r.is_active,
+        lastModifiedBy: r.last_modified_by,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as AdminSetting;
     } else {
-      const [created] = await db
-        .insert(adminSettings)
-        .values(setting)
-        .returning();
-      return created;
+      const insertPayload = {
+        ...payload,
+        created_at: new Date().toISOString(),
+      };
+
+      const { data, error } = await db
+        .from('admin_settings')
+        .insert(insertPayload)
+        .select('*')
+        .limit(1);
+
+      if (error) throw new Error(`Failed to create admin setting: ${error.message}`);
+
+      const r = data?.[0];
+      return {
+        id: r.id,
+        settingKey: r.setting_key,
+        settingValue: r.setting_value,
+        settingType: r.setting_type,
+        category: r.category,
+        description: r.description,
+        isActive: r.is_active,
+        lastModifiedBy: r.last_modified_by,
+        createdAt: r.created_at ? new Date(r.created_at) : null,
+        updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+      } as AdminSetting;
     }
   }
 
   async updateAdminSetting(key: string, value: string, modifiedBy?: number): Promise<AdminSetting | undefined> {
-    const [updated] = await db
-      .update(adminSettings)
-      .set({ 
-        settingValue: value,
-        lastModifiedBy: modifiedBy,
-        updatedAt: new Date()
+    const { data, error } = await db
+      .from('admin_settings')
+      .update({
+        setting_value: value,
+        last_modified_by: modifiedBy ?? null,
+        updated_at: new Date().toISOString(),
       })
-      .where(eq(adminSettings.settingKey, key))
-      .returning();
-    return updated;
+      .eq('setting_key', key)
+      .select('*')
+      .limit(1);
+
+    if (error) throw new Error(`Failed to update admin setting: ${error.message}`);
+
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      settingKey: r.setting_key,
+      settingValue: r.setting_value,
+      settingType: r.setting_type,
+      category: r.category,
+      description: r.description,
+      isActive: r.is_active,
+      lastModifiedBy: r.last_modified_by,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as AdminSetting;
   }
 
   // Admin users operations
   async isUserAdmin(alunoId: number): Promise<boolean> {
-    const [admin] = await db
-      .select()
-      .from(adminUsers)
-      .where(and(
-        eq(adminUsers.alunoId, alunoId),
-        eq(adminUsers.isActive, true)
-      ));
-    return !!admin;
+    const { data, error } = await db
+      .from('admin_users')
+      .select('id')
+      .eq('aluno_id', alunoId)
+      .eq('is_active', true)
+      .limit(1);
+    if (error) throw new Error(`Failed to check admin: ${error.message}`);
+    return !!(data && data[0]);
   }
 
   async getAdminUser(alunoId: number): Promise<AdminUser | undefined> {
-    const [admin] = await db
-      .select()
-      .from(adminUsers)
-      .where(eq(adminUsers.alunoId, alunoId));
-    return admin;
+    const { data, error } = await db
+      .from('admin_users')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .limit(1);
+    if (error) throw new Error(`Failed to get admin user: ${error.message}`);
+    const r = data?.[0];
+    if (!r) return undefined;
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      role: r.role ?? null,
+      isActive: r.is_active,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any;
   }
 
   async createAdminUser(adminUser: InsertAdminUser): Promise<AdminUser> {
-    const [created] = await db
-      .insert(adminUsers)
-      .values(adminUser)
-      .returning();
-    return created;
+    const payload: any = {
+      aluno_id: (adminUser as any).alunoId,
+      role: (adminUser as any).role ?? null,
+      is_active: (adminUser as any).isActive ?? true,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    const { data, error } = await db
+      .from('admin_users')
+      .insert(payload)
+      .select('*')
+      .limit(1);
+    if (error) throw new Error(`Failed to create admin user: ${error.message}`);
+    const r = data?.[0];
+    return {
+      id: r.id,
+      alunoId: r.aluno_id,
+      role: r.role ?? null,
+      isActive: r.is_active,
+      createdAt: r.created_at ? new Date(r.created_at) : null,
+      updatedAt: r.updated_at ? new Date(r.updated_at) : null,
+    } as any;
   }
 
   // Credit Analytics
   async getCreditAnalytics() {
-    const query = `
-      SELECT 
-        COUNT(*) as total_transactions,
-        SUM(credits_used) as total_credits_used,
-        AVG(credits_used) as avg_credits_per_transaction,
-        operation_type,
-        COUNT(DISTINCT aluno_id) as unique_users
-      FROM credit_transactions 
-      WHERE created_at >= NOW() - INTERVAL '30 days'
-      GROUP BY operation_type
-      ORDER BY total_credits_used DESC;
-    `;
-    
     try {
-      const result = await db.execute(query);
-      return result.rows;
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await db
+        .from('credit_transactions')
+        .select('*')
+        .gte('created_at', since);
+      if (error) throw error;
+      const rows = (data || []) as any[];
+      const byOp: Record<string, any[]> = {};
+      rows.forEach((r) => {
+        const op = r.operation_type || 'unknown';
+        byOp[op] = byOp[op] || [];
+        byOp[op].push(r);
+      });
+      const result = Object.entries(byOp).map(([operation_type, arr]) => {
+        const total_transactions = arr.length;
+        const total_credits_used = arr.reduce((sum, r) => sum + (r.credits_used ?? 0), 0);
+        const avg_credits_per_transaction = total_transactions ? total_credits_used / total_transactions : 0;
+        const unique_users = new Set(arr.map((r) => r.aluno_id)).size;
+        return { operation_type, total_transactions, total_credits_used, avg_credits_per_transaction, unique_users };
+      });
+      return result;
     } catch (error) {
       console.error('Error fetching credit analytics:', error);
       return [];

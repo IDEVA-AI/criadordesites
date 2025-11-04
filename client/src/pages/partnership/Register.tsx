@@ -54,7 +54,7 @@ export default function PartnershipRegister() {
     } else {
       // Se não há dados de validação, redireciona
       showError("Sessão expirada", "Faça a validação novamente.");
-      setLocation("/partnership/validation");
+      setLocation("/parceiros/validacao");
     }
   }, [setLocation, toast]);
 
@@ -80,7 +80,7 @@ export default function PartnershipRegister() {
           "Conta criada!",
           "Agora vamos selecionar seu plano. Redirecionando..."
         );
-        setTimeout(() => setLocation("/partnership/plans"), 3000);
+        setTimeout(() => setLocation("/parceiros/planos"), 3000);
       } else {
         showError("Erro no cadastro", data.error);
       }
@@ -248,7 +248,7 @@ export default function PartnershipRegister() {
               <Button
                 variant="ghost"
                 className="p-0 h-auto font-normal text-sm"
-                onClick={() => setLocation("/partnership/validation")}
+                onClick={() => setLocation("/parceiros/validacao")}
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Voltar à validação

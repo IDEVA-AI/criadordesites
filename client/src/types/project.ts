@@ -101,6 +101,8 @@ export interface CreateProjectData {
   location: string;
   email?: string;
   whatsapp: string;
+  businessSummary?: string;
+  businessProposal?: string;
   businessDescription?: string;
   siteObjectives?: string;
 }

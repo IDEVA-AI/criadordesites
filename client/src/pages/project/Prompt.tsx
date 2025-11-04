@@ -11,6 +11,7 @@ import { Download, Copy, Check, RefreshCw, Monitor, Rocket, ArrowLeft, ArrowRigh
 import { apiRequest } from '@/lib/queryClient';
 import { useParams, useLocation } from 'wouter';
 import type { Project, Briefing, ContentSection, Prompt } from '@shared/schema';
+import jsPDF from 'jspdf';
 
 export default function PromptPage() {
   const params = useParams();
@@ -1071,6 +1072,121 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
     });
   };
 
+  const downloadAsPDF = (content: string, filename: string) => {
+    try {
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxLineWidth = pageWidth - (margin * 2);
+      const lineHeight = 7;
+      let yPosition = margin;
+
+      const lines = content.split('\n');
+      
+      const addNewPage = () => {
+        doc.addPage();
+        yPosition = margin;
+      };
+
+      const checkNewPage = (lineCount: number = 1) => {
+        if (yPosition + (lineHeight * lineCount) > pageHeight - margin) {
+          addNewPage();
+          return true;
+        }
+        return false;
+      };
+
+      lines.forEach((line, index) => {
+        const isH1 = line.startsWith('# ');
+        const isH2 = line.startsWith('## ');
+        const isH3 = line.startsWith('### ');
+        
+        if (isH1 || isH2 || isH3) {
+          const title = line.replace(/^#+\s*/, '');
+          
+          if (isH1) {
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            checkNewPage(2);
+            if (index > 0) yPosition += 5;
+          } else if (isH2) {
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            checkNewPage(2);
+            if (index > 0) yPosition += 3;
+          } else {
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            checkNewPage(2);
+          }
+          
+          const titleLines = doc.splitTextToSize(title, maxLineWidth);
+          titleLines.forEach((titleLine: string) => {
+            doc.text(titleLine, margin, yPosition);
+            yPosition += lineHeight;
+          });
+          
+          yPosition += 2;
+        } else if (line.trim() === '') {
+          yPosition += 3;
+        } else {
+          doc.setFontSize(9);
+          doc.setFont('helvetica', 'normal');
+          
+          let cleanLine = line
+            .replace(/\*\*(.*?)\*\*/g, '$1')
+            .replace(/\*(.*?)\*/g, '$1')
+            .replace(/`(.*?)`/g, '$1')
+            .replace(/^[-*+]\s+/, '• ')
+            .trim();
+          
+          if (cleanLine.length > 0) {
+            const textLines = doc.splitTextToSize(cleanLine, maxLineWidth);
+            
+            textLines.forEach((textLine: string) => {
+              checkNewPage();
+              doc.text(textLine, margin, yPosition);
+              yPosition += lineHeight;
+            });
+          }
+        }
+      });
+
+      const totalPages = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.text(
+          `Página ${i} de ${totalPages}`,
+          pageWidth / 2,
+          pageHeight - 10,
+          { align: 'center' }
+        );
+      }
+
+      doc.save(filename);
+
+      toast({
+        title: "PDF gerado!",
+        description: "O arquivo PDF foi baixado com sucesso.",
+      });
+    } catch (error) {
+      console.error('Erro ao gerar PDF:', error);
+      toast({
+        title: "Erro ao gerar PDF",
+        description: "Não foi possível gerar o arquivo PDF.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const savePrompt = (templateType: string) => {
     if (generatedPrompt) {
       savePromptMutation.mutate({
@@ -1252,15 +1368,26 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
                 </Button>
                 
                 {promptType === 'complete' && (
-                  <Button 
-                    onClick={() => downloadFile(generatedPrompt, `prompt-completo-${(project as any)?.companyName || 'projeto'}.md`)}
-                    variant="outline"
-                    size="sm"
-                    className="flex items-center gap-2"
-                  >
-                    <Download className="w-4 h-4" />
-                    Baixar Prompt
-                  </Button>
+                  <>
+                    <Button 
+                      onClick={() => downloadFile(generatedPrompt, `prompt-completo-${(project as any)?.companyName || 'projeto'}.md`)}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2"
+                    >
+                      <Download className="w-4 h-4" />
+                      Baixar .MD
+                    </Button>
+                    <Button 
+                      onClick={() => downloadAsPDF(generatedPrompt, `prompt-completo-${(project as any)?.companyName || 'projeto'}.pdf`)}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border-red-300"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Baixar PDF
+                    </Button>
+                  </>
                 )}
                 
                 {promptType === 'light' && (
@@ -1272,7 +1399,16 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
                       className="flex items-center gap-2"
                     >
                       <Download className="w-4 h-4" />
-                      Baixar Prompt
+                      Prompt .MD
+                    </Button>
+                    <Button 
+                      onClick={() => downloadAsPDF(generatedPromptLight, `prompt-leve-${(project as any)?.companyName || 'projeto'}.pdf`)}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border-red-300"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Prompt PDF
                     </Button>
                     <Button 
                       onClick={() => downloadFile(businessContext, `contexto-negocio-${(project as any)?.companyName || 'projeto'}.md`)}
@@ -1281,7 +1417,16 @@ Gere um site institucional completo, responsivo e otimizado para conversão usan
                       className="flex items-center gap-2"
                     >
                       <Download className="w-4 h-4" />
-                      Baixar Contexto
+                      Contexto .MD
+                    </Button>
+                    <Button 
+                      onClick={() => downloadAsPDF(businessContext, `contexto-negocio-${(project as any)?.companyName || 'projeto'}.pdf`)}
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border-red-300"
+                    >
+                      <FileText className="w-4 h-4" />
+                      Contexto PDF
                     </Button>
                   </>
                 )}
