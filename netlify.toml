@@ -1,0 +1,13 @@
+## Netlify build & redirects configuration
+
+[build]
+  command = "npm run build"
+  publish = "dist/public"
+
+## Proxy all API routes to your backend
+## Replace <BACKEND_BASE_URL> with your deployed backend URL (no trailing slash)
+[[redirects]]
+  from = "/api/*"
+  to = "https://<BACKEND_BASE_URL>/api/:splat"
+  status = 200
+  force = true
